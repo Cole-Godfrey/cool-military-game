@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#888;font:12px monospace}canvas{display:block}</style>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0x8a9096);
+s.add(new THREE.HemisphereLight(0xffffff, 0x555544, 2)); const d = new THREE.DirectionalLight(0xffffff, 3); d.position.set(3, 5, 4); s.add(d);
+const c = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.01, 1000);
+const g = await new GLTFLoader().loadAsync(q.get('f'));
+const names = g.animations.map(a => a.name);
+const pick = (q.get('clips') || '').split(',').filter(Boolean);
+const clips = pick.length ? pick.map(n => g.animations.find(a => a.name.endsWith(n))) : [null];
+const cols = +(q.get('cols') || 6);
+const { clone } = await import('three/examples/jsm/utils/SkeletonUtils.js');
+const box = new THREE.Box3().setFromObject(g.scene, true); const size = box.getSize(new THREE.Vector3()); const ctr = box.getCenter(new THREE.Vector3());
+const rows = clips.length; const sx = Math.max(size.x, size.z) * 1.1, sy = size.y * 1.25;
+clips.forEach((clip, row) => { for (let i = 0; i < cols; i++) { const o = clone(g.scene); const h = new THREE.Group(); h.add(o); o.position.sub(ctr); h.rotation.y = +(q.get('yaw') || 90) * Math.PI / 180; h.position.set((i - (cols - 1) / 2) * sx, ((rows - 1) / 2 - row) * sy, 0); s.add(h);
+  if (clip) { const m = new THREE.AnimationMixer(o); m.clipAction(clip).play(); m.setTime(clip.duration * i / cols); } } });
+const H = rows * sy * 1.1, W = cols * sx * 1.05; const dist = Math.max(H, W / c.aspect) / 2 / Math.tan(15 * Math.PI / 180);
+c.position.set(0, 0, dist); c.lookAt(0, 0, 0); r.render(s, c); console.log('# size', size.toArray().map(v => v.toFixed(2)).join(' '), names.length); window.__ready = true;
+</script>
