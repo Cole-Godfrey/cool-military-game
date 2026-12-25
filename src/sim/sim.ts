@@ -46,7 +46,7 @@ const POSTS = [[0.95, 0.9], [-0.95, 0.9], [1.0, -0.4], [-1.0, -0.4], [0, -2.1], 
 export class Sim {
   tick = 0; rng: Rng; g: Ground; units: Unit[] = []; n = 0; sides: number; hostile: boolean[][]; guns: Gun[] = []; ev: number[] = []; done = 0; reason = ''; progress = 0; held = 0; men0: number[] = []; exited: number[] = [];
   x!: Float32Array; z!: Float32Array; vx!: Float32Array; vz!: Float32Array; kx!: Float32Array; kz!: Float32Array; yaw!: Float32Array; hp!: Float32Array; hhp!: Float32Array; sta!: Float32Array; un!: Uint16Array; sd!: Uint8Array; st!: Uint8Array; act!: Uint8Array; actT!: Int32Array; until!: Int32Array; cd!: Float32Array; tg!: Int32Array; hitAt!: Int32Array; slot!: Int32Array; ammo!: Int16Array; nerve!: Float32Array; mounted!: Uint8Array; rel!: Float32Array; foes!: Uint8Array; wpn!: Uint8Array; low!: Uint8Array; might: number[] = []; gunOf!: Int16Array; jx!: Float32Array; jz!: Float32Array; aim!: Float32Array; r!: Float32Array; half!: Float32Array; im!: Float32Array;
-  private head!: Int32Array; private next!: Int32Array; private gw: number; private gh: number;
+  private head!: Int32Array; private next!: Int32Array; private at!: Int32Array; private rest!: Int32Array; private who!: Uint8Array; private foesOf: number[] = []; private gw: number; private gh: number;
   // things in the air
   pn = 0; px = new Float32Array(4096); py = new Float32Array(4096); pz = new Float32Array(4096); pvx = new Float32Array(4096); pvy = new Float32Array(4096); pvz = new Float32Array(4096); pk = new Uint8Array(4096); pd = new Float32Array(4096); pp = new Float32Array(4096); ps = new Uint8Array(4096); pid = new Int32Array(4096); page = new Float32Array(4096); pu = new Uint16Array(4096); private pseq = 0;
 
@@ -66,7 +66,7 @@ export class Sim {
     for (const k of ['x', 'z', 'vx', 'vz', 'kx', 'kz', 'yaw', 'hp', 'hhp', 'sta', 'cd', 'nerve', 'rel', 'jx', 'jz', 'aim', 'r', 'half', 'im'] as const) this[k] = new Float32Array(n);
     this.un = new Uint16Array(n); for (const k of ['sd', 'st', 'act', 'mounted', 'foes', 'wpn', 'low'] as const) this[k] = new Uint8Array(n);
     for (const k of ['actT', 'until', 'tg', 'hitAt', 'slot'] as const) this[k] = new Int32Array(n).fill(-1); this.ammo = new Int16Array(n); this.gunOf = new Int16Array(n).fill(-1);
-    this.head = new Int32Array(this.gw * this.gh); this.next = new Int32Array(n);
+    this.head = new Int32Array(this.gw * this.gh); this.rest = new Int32Array(this.gw * this.gh); this.who = new Uint8Array(this.gw * this.gh); this.next = new Int32Array(n); this.at = new Int32Array(n).fill(-1);
   }
 
   // ---------- raising a unit
@@ -114,11 +114,12 @@ export class Sim {
 
   // ---------- neighbours
   private cell(x: number, z: number) { const h = this.g.size / 2; return clamp(((x + h) / CELL) | 0, 0, this.gw - 1) + clamp(((z + h) / CELL) | 0, 0, this.gh - 1) * this.gw; }
-  private grid() { this.head.fill(-1); const { st, x, z, head, next } = this; for (let i = this.n - 1; i >= 0; i--) { const s = st[i]; if (s === S.dead || s === S.gone || s === S.wait) continue; const c = this.cell(x[i], z[i]); next[i] = head[c]; head[c] = i; } }
+  // every cell holds a list of the men in it, lowest number first, and which sides they are from
+  private grid() { this.head.fill(-1); this.who.fill(0); const { st, x, z, head, next, who, at, sd } = this; for (let i = this.n - 1; i >= 0; i--) { const s = st[i]; at[i] = -1; if (s === S.dead || s === S.gone || s === S.wait) continue; const c = this.cell(x[i], z[i]); next[i] = head[c]; head[c] = i; at[i] = c; who[c] |= 1 << sd[i]; } for (let a = 0; a < this.sides; a++) { let m = 0; for (let b = 0; b < this.sides; b++) if (this.hostile[a][b]) m |= 1 << b; this.foesOf[a] = m; } }
   // closest worthwhile enemy, or -1
   private foe(i: number, R: number, front: boolean): number {
-    const { x, z, st, sd, head, next, gw, foes } = this, X = x[i], Z = z[i], H = this.hostile[sd[i]], h = this.g.size / 2, c = Math.ceil(R / CELL), ci = clamp(((X + h) / CELL) | 0, 0, gw - 1), cj = clamp(((Z + h) / CELL) | 0, 0, this.gh - 1); let best = -1, bd = R * R * 1.4; const s = sin(this.yaw[i]), co = cos(this.yaw[i]);
-    for (let b = Math.max(0, cj - c); b <= Math.min(this.gh - 1, cj + c); b++) for (let a = Math.max(0, ci - c); a <= Math.min(gw - 1, ci + c); a++) for (let j = head[a + b * gw]; j >= 0; j = next[j]) {
+    const { x, z, st, sd, head, next, gw, foes, who } = this, X = x[i], Z = z[i], H = this.hostile[sd[i]], M = this.foesOf[sd[i]], h = this.g.size / 2, c = Math.ceil(R / CELL), ci = clamp(((X + h) / CELL) | 0, 0, gw - 1), cj = clamp(((Z + h) / CELL) | 0, 0, this.gh - 1); let best = -1, bd = R * R * 1.4; const s = sin(this.yaw[i]), co = cos(this.yaw[i]);
+    for (let b = Math.max(0, cj - c); b <= Math.min(this.gh - 1, cj + c); b++) for (let a = Math.max(0, ci - c), e = Math.min(gw - 1, ci + c); a <= e; a++) if (who[a + b * gw] & M) for (let j = head[a + b * gw]; j >= 0; j = next[j]) {
       if (!H[sd[j]] || st[j] > S.down) continue; const dx = x[j] - X, dz = z[j] - Z; let d = dx * dx + dz * dz; if (d > R * R) continue; d += Math.min(foes[j], 4) * 1.1; if (front && dx * s + dz * co < 0) d = d * 1.8 + 1; if (j === this.tg[i]) d *= 0.65; if (st[j] === S.down) d += 2; if (d < bd) { bd = d; best = j; } }
     return best;
   }
@@ -341,11 +342,12 @@ export class Sim {
 
   // ---------- bodies pushing on each other
   private collide() {
-    const { x, z, st, sd, head, next, gw, r, half, yaw, im } = this, h = this.g.size / 2;
+    const { x, z, st, sd, next, gw, r, half, yaw, im, rest, at } = this, h = this.g.size / 2; rest.set(this.head);
     for (let i = 0; i < this.n; i++) {
-      if (st[i] === S.dead || st[i] >= S.gone && st[i] !== S.stray) continue; const X = x[i], Z = z[i], ci = clamp(((X + h) / CELL) | 0, 0, gw - 1), cj = clamp(((Z + h) / CELL) | 0, 0, this.gh - 1), reach = half[i] > 1 ? 2 : 1, si = half[i] ? sin(yaw[i]) : 0, ki = half[i] ? cos(yaw[i]) : 0;
-      for (let b = Math.max(0, cj - reach); b <= Math.min(this.gh - 1, cj + reach); b++) for (let a = Math.max(0, ci - reach); a <= Math.min(gw - 1, ci + reach); a++) for (let j = head[a + b * gw]; j >= 0; j = next[j]) {
-        if (j <= i && !(half[i] > 1 && half[j] < 1)) continue; if (j === i || (half[j] > 1 && half[i] < 1)) continue; let dx = x[j] - x[i], dz = z[j] - z[i]; const lim = r[i] + r[j] + half[i] + half[j]; if (dx * dx + dz * dz > lim * lim) continue;
+      if (at[i] >= 0) rest[at[i]] = next[i]; /* what is left in the lists is everyone after i */ if (st[i] === S.dead || st[i] >= S.gone && st[i] !== S.stray) continue; const X = x[i], Z = z[i], ci = clamp(((X + h) / CELL) | 0, 0, gw - 1), cj = clamp(((Z + h) / CELL) | 0, 0, this.gh - 1), reach = half[i] > 1 ? 2 : 1, si = half[i] ? sin(yaw[i]) : 0, ki = half[i] ? cos(yaw[i]) : 0;
+      const big = half[i] > 1, small = half[i] < 1, own = r[i] + half[i], list = big ? this.head : rest, a0 = Math.max(0, ci - reach), a1 = Math.min(gw - 1, ci + reach), b1 = Math.min(this.gh - 1, cj + reach);
+      for (let b = Math.max(0, cj - reach); b <= b1; b++) for (let a = a0; a <= a1; a++) for (let j = list[a + b * gw]; j >= 0; j = next[j]) {
+        let dx = x[j] - x[i], dz = z[j] - z[i]; const lim = own + r[j] + half[j]; if (dx * dx + dz * dz > lim * lim) continue; if (big ? j === i || (j < i && half[j] >= 1) : small && half[j] > 1) continue;
         let t = 0; if (half[i]) { t = clamp(dx * si + dz * ki, -half[i], half[i]); dx -= si * t; dz -= ki * t; } if (half[j]) { const sj = sin(yaw[j]), kj = cos(yaw[j]), q = clamp(-(dx * sj + dz * kj), -half[j], half[j]); dx += sj * q; dz += kj * q; }
         const foe = this.hostile[sd[i]][sd[j]] || (half[i] > 1 && st[i] === S.flee) || (half[j] > 1 && st[j] === S.flee); let min = r[i] + r[j]; if (st[i] === S.down || st[j] === S.down) min *= 0.6; const d2 = dx * dx + dz * dz; if (d2 >= min * min) continue; let d = Math.sqrt(d2); if (d < 1e-3) { dx = 0.01 * ((i & 1) - 0.5); dz = 0.01; d = len(dx, dz); } const nx = dx / d, nz = dz / d, o = min - d, wi = im[i], wj = im[j], k = (foe ? 0.7 : 0.42) / (wi + wj);
         if (foe && (this.mounted[i] || this.mounted[j] || half[i] > 1 || half[j] > 1)) { const rv = (this.vx[i] - this.vx[j]) * nx + (this.vz[i] - this.vz[j]) * nz; if (rv > 2.4) { if (len(this.vx[i], this.vz[i]) >= len(this.vx[j], this.vz[j])) this.crash(i, j, nx, nz, rv); else this.crash(j, i, -nx, -nz, rv); } else if (half[i] > 1) this.trample(i, j, nx, nz); else if (half[j] > 1) this.trample(j, i, -nx, -nz); }

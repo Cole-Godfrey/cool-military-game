@@ -20,6 +20,9 @@ export function careless(b: Battle, side: number, seed: number): Plan {
   } return p;
 }
 
+// the first things anyone tries: everybody stands, everybody marches, everybody runs
+const simple = (b: Battle, side: number, d: 'hold' | 'advance' | 'charge'): Plan => Object.fromEntries(b.sides[side].units.filter(u => !u.fixed && !TROOPS[u.troop].gun).map(u => [u.id, { orders: { do: d } }]));
+
 async function side(q: ReturnType<typeof chosen>[number]) {
   const play = q.s.play!, st = play.start ?? {}, units = q.s.units, R = dice(units.length * 31 + q.b.id.length + q.i), G = () => (R() + R() + R() - 1.5) * 1.15, round = Math.round, seed = (k: number) => (k ? k * 31 + 5 : seedOf(q.b, q.i)), t0 = Date.now();
   const inZone = (x: number, z: number) => { let b = [x, z], d = 1e9; for (const [x0, z0, x1, z1] of play.zone) { const X = Math.max(x0 + 6, Math.min(x1 - 6, x)), Z = Math.max(z0 + 3, Math.min(z1 - 3, z)), e = (X - x) ** 2 + (Z - z) ** 2; if (e < d) { d = e; b = [X, Z]; } } return b; };
@@ -32,9 +35,11 @@ async function side(q: ReturnType<typeof chosen>[number]) {
     let best = await score(plan, 6, od); for (let g = 0; g < rounds; g++) { const k = g < 1 ? 1.2 : g < 3 ? 0.9 : 0.6, tries = await Promise.all(Array.from({ length: 12 }, () => score(mutate(best.p, k), 2, od))); tries.sort((x, y) => y.v - x.v); const top = await Promise.all(tries.slice(0, 2).map(t => score(t.p, 6, od))); top.sort((x, y) => y.v - x.v); if (top[0].v > best.v) best = top[0]; if (best.won > 0.8) { od *= 0.92; best = await score(best.p, 6, od); } } plan = best.p;
     lo = L(od * 0.85); hi = L(Math.min(2.6, od * 1.9)); for (let k = 0; k < 4; k++) { m = (lo + hi) / 2; const s = await score(plan, 8, E(m)); if (s.won >= 0.86 && s.first) hi = m; else lo = m; } const need = E(hi); // the weakest army the model plan still wins with
     let want = need; if ((await rough(need, 16)) < 0.05) { lo = L(need); hi = L(need * 1.6); for (let k = 0; k < 3; k++) { m = (lo + hi) / 2; if ((await rough(E(m), 16)) > 0.1) hi = m; else lo = m; } want = E(lo); }
-    const low = Math.ceil(need * 100) / 100; od = Math.max(low, +want.toFixed(2)); while (od > low && ((await play1({}, 0, od)).won || !(await play1(plan, 0, od)).won)) od = Math.max(low, +(od - 0.04).toFixed(2)); if (plan !== play.best || book[q.key]) book[q.key] = plan; odds[q.key] = od; save();
+    // a hair more or less can turn one particular battle, so look around for a strength where the model plan wins and the first things anyone tries don't
+    const low = Math.ceil(need * 100) / 100, mid = Math.max(low, +want.toFixed(2)), near = Array.from({ length: 25 }, (_, k) => +(mid + (k & 1 ? 1 : -1) * ((k + 1) >> 1) * 0.01).toFixed(2)).filter(v => v >= low - 0.021); let pick = mid, bp = -1;
+    for (let k = 0; k < near.length && bp < 9; k += 5) { const l = await Promise.all(near.slice(k, k + 5).map(async v => { const [m, ...o] = await Promise.all([play1(plan, 0, v), play1({}, 0, v), play1(simple(q.b, q.i, 'advance'), 0, v), play1(simple(q.b, q.i, 'charge'), 0, v), play1(simple(q.b, q.i, 'hold'), 0, v)]); return [v, m.won ? 6 - (o[0].won ? 4 : 0) + o.slice(1).filter(x => !x.won).length : 0]; })); for (const [v, p] of l) if (p > bp) { bp = p; pick = v; } } od = pick; if (plan !== play.best || book[q.key]) book[q.key] = plan; odds[q.key] = od; save();
   }
-  const [b, c, s] = await Promise.all([score(plan, 8, od), rough(od, 24), play1({}, 0, od)]); const bad = [s.won ? 'START WINS' : '', !b.first ? 'MODEL FAILS' : b.won < 0.75 ? 'model shaky' : '', c > 0.25 ? 'EASY' : c === 0 ? 'HARD' : ''].filter(Boolean).join(', ');
-  console.log(`${q.key.padEnd(16)} odds ${od.toFixed(2)}  model ${b.won.toFixed(2)} careless ${c.toFixed(2)} start ${s.why.padEnd(6)}  ${b.r[0].t.toFixed(0)}s/${s.t.toFixed(0)}s  ${[...new Set(b.r.map(o => o.why))].join(' ')}  ${bad}  [${((Date.now() - t0) / 1000) | 0}s]`);
+  const [b, c, s, ...tries] = await Promise.all([score(plan, 8, od), rough(od, 24), play1({}, 0, od), ...(['hold', 'advance', 'charge'] as const).map(d => play1(simple(q.b, q.i, d), 0, od))]); const bad = [s.won ? 'START WINS' : '', !b.first ? 'MODEL FAILS' : b.won < 0.75 ? 'model shaky' : '', c > 0.25 ? 'EASY' : c === 0 ? 'HARD' : ''].filter(Boolean).join(', ');
+  console.log(`${q.key.padEnd(16)} odds ${od.toFixed(2)}  model ${b.won.toFixed(2)} careless ${c.toFixed(2)} start ${s.why.padEnd(6)} all ${tries.map((t, k) => (t.won ? 'HAC'[k] : '-')).join('')}  ${b.r[0].t.toFixed(0)}s/${s.t.toFixed(0)}s  ${[...new Set(b.r.map(o => o.why))].join(' ')}  ${bad}  [${((Date.now() - t0) / 1000) | 0}s]`);
 }
 const todo = chosen(a); let at = 0; await Promise.all(Array.from({ length: many }, async () => { while (at < todo.length) { const q = todo[at++]; if (q.s.play!.best || book[q.key]) await side(q); } })); process.exit(0);
