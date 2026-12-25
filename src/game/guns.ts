@@ -1,0 +1,26 @@
+import type { GunType } from '../sim/sim.ts';
+// ball = damage of a round shot or shell, can = canister bullets per blast, rapid = shots a second for machine guns
+export const GUNS: Record<string, GunType> = {
+  scorpion: { name: 'Scorpion', ball: 130, can: 0, reload: 9, range: 190, canister: 0, crew: 3, bolt: true, spread: 0.012 },
+  falcon: { name: 'Falconet', ball: 150, can: 14, reload: 24, range: 260, canister: 55, crew: 4, spread: 0.018 },
+  threelb: { name: '3-pounder', ball: 170, can: 20, reload: 13, range: 300, canister: 75, crew: 5, spread: 0.014 },
+  twelve17: { name: 'Heavy gun', ball: 260, can: 30, reload: 28, range: 420, canister: 90, crew: 6, spread: 0.016 },
+  sixlb: { name: '6-pounder', ball: 200, can: 26, reload: 14, range: 360, canister: 90, crew: 5, spread: 0.012 },
+  eightlb: { name: '8-pounder', ball: 220, can: 30, reload: 14, range: 380, canister: 95, crew: 5, spread: 0.011 },
+  ninelb: { name: '9-pounder', ball: 230, can: 32, reload: 14, range: 390, canister: 95, crew: 5, spread: 0.011 },
+  twelvelb: { name: '12-pounder', ball: 270, can: 36, reload: 17, range: 440, canister: 105, crew: 6, spread: 0.011 },
+  napoleon: { name: '12-pounder Napoleon', ball: 250, can: 40, reload: 13, range: 440, canister: 110, crew: 6, spread: 0.01 },
+  rml: { name: '7-pounder', ball: 190, can: 24, reload: 13, range: 420, canister: 90, shell: true, crew: 5, spread: 0.01 },
+  mountain: { name: 'Mountain gun', ball: 190, can: 24, reload: 12, range: 420, canister: 90, shell: true, crew: 5, spread: 0.01 },
+  fk96: { name: 'Field gun', ball: 240, can: 0, reload: 9, range: 600, canister: 0, shell: true, crew: 5, spread: 0.009 },
+  maxim: { name: 'Machine gun', ball: 0, can: 0, reload: 2.6, range: 330, canister: 0, crew: 3, spread: 0.013, rapid: 9 },
+  mg08: { name: 'MG 08', ball: 0, can: 0, reload: 2.6, range: 340, canister: 0, crew: 3, spread: 0.012, rapid: 9 },
+  mg42: { name: 'MG 42', ball: 0, can: 0, reload: 2.4, range: 330, canister: 0, crew: 3, spread: 0.015, rapid: 14 },
+  browning: { name: 'M1919', ball: 0, can: 0, reload: 2.5, range: 330, canister: 0, crew: 3, spread: 0.013, rapid: 9 },
+  pak40: { name: 'Anti-tank gun', ball: 620, can: 0, reload: 7, range: 520, canister: 0, crew: 5, spread: 0.0055 },
+  zis3: { name: 'ZiS-3', ball: 560, can: 0, reload: 6, range: 520, canister: 0, crew: 5, spread: 0.006 },
+  howitzer: { name: 'Pack howitzer', ball: 260, can: 0, reload: 9, range: 600, canister: 0, shell: true, crew: 5, spread: 0.011 },
+  tank57: { name: '6-pounder', ball: 180, can: 0, reload: 6, range: 260, canister: 0, shell: true, crew: 1, spread: 0.014 },
+  tank75: { name: '75 mm', ball: 480, can: 0, reload: 8, range: 480, canister: 0, crew: 1, spread: 0.0085 },
+  tank88: { name: '88 mm', ball: 800, can: 0, reload: 8, range: 560, canister: 0, crew: 1, spread: 0.006 },
+};

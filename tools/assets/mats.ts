@@ -65,24 +65,27 @@ export const band = (v: number, a: number, b: number, soft = 0.0015) => step(a, 
 
 // ---------- relief patterns, heights in metres
 const wrap = (x: number, z: number, cz = 0.035) => Math.atan2(x, z - cz);
+// fine patterns fade to their average once a texel is too coarse to hold them
+export const detail = { ppm: 2000 };
+const keep = (size: number) => smooth(1.8, 4.2, size * detail.ppm);
 // interlocked rings in rows around the body
 export const mailBump = (scale = 1): Bump => (x, y, z) => {
   const p = 0.0088 * scale, row = Math.floor(y / p), r = Math.hypot(x, z) + 1e-6, u = (wrap(x, z) * Math.max(r, 0.06)) / p + (row & 1 ? 0.5 : 0), a = u - Math.floor(u) - 0.5, b = y / p - row - 0.5;
-  const d = Math.hypot(a, b * 0.9); return 0.0009 * (1 - smooth(0.05, 0.2, Math.abs(d - 0.33)));
+  const d = Math.hypot(a, b * 0.9); return 0.0009 * (1 - smooth(0.05, 0.2, Math.abs(d - 0.33))) * keep(p);
 };
 export const mailMat = (color = '#80858b'): Mat => {
   const c = hex(color), b = mailBump();
-  return s => { const h = b(s.x, s.y, s.z) / 0.0009, n = fbm(s.x * 10, s.y * 10, s.z * 10, 3); put(s, c, 0.3 + h * 0.55 + n * 0.2); s.rough = 0.62 - h * 0.08; s.metal = 0.8; s.tint = 0; };
+  return s => { const q = keep(0.0088), h = b(s.x, s.y, s.z) / 0.0009 + 0.4 * (1 - q), n = fbm(s.x * 10, s.y * 10, s.z * 10, 3), f = (1 - q) * noise(s.x * 130, s.y * 130, s.z * 130); put(s, c, 0.3 + h * 0.55 + n * 0.2 + (1 - q) * 0.2 + f * 0.45); s.rough = 0.62 - h * 0.08 + (1 - q) * 0.08; s.metal = 0.8 - 0.3 * (1 - q); s.tint = 0; };
 };
 // overlapping scales or lamellae
 export const scaleCell = (x: number, y: number, z: number, w: number, h: number) => {
   const r = Math.max(Math.hypot(x, z - 0.035), 0.07), row = Math.floor(y / h), n = Math.max(6, Math.round((Math.PI * 2 * 0.17) / w)), u = (wrap(x, z) / (Math.PI * 2)) * n * (r > 0 ? 1 : 1) + (row & 1 ? 0.5 : 0);
   return { a: u - Math.floor(u) - 0.5, b: y / h - row, id: hash(Math.floor(u) * 13.7 + row * 7.31) };
 };
-export const scaleBump = (w = 0.022, h = 0.024): Bump => (x, y, z) => { const { a, b } = scaleCell(x, y, z, w, h); const e = 1 - smooth(0.36, 0.5, Math.abs(a)); return 0.0032 * (1 - b * 0.75) * e * smooth(0, 0.14, b + 0.28 - Math.abs(a) * Math.abs(a) * 1.4); };
+export const scaleBump = (w = 0.022, h = 0.024): Bump => (x, y, z) => { const { a, b } = scaleCell(x, y, z, w, h); const e = 1 - smooth(0.36, 0.5, Math.abs(a)); return 0.0032 * keep(w) * (1 - b * 0.75) * e * smooth(0, 0.14, b + 0.28 - Math.abs(a) * Math.abs(a) * 1.4); };
 export const scaleMat = (color: string, w = 0.022, h = 0.024, o: { metal?: number; rough?: number; lace?: string } = {}): Mat => {
   const c = hex(color), l = o.lace ? hex(o.lace) : null;
-  return s => { const { a, b, id } = scaleCell(s.x, s.y, s.z, w, h); const e = smooth(0.34, 0.5, Math.abs(a)), n = fbm(s.x * 20, s.y * 20, s.z * 20, 3); put(s, c, (0.86 + id * 0.3 + n * 0.25) * (1 - e * 0.55) * (1 - smooth(0.8, 1, b) * 0.5)); s.rough = (o.rough ?? 0.42) + n * 0.15; s.metal = o.metal ?? 1; s.tint = 0; if (l) { const k = band(b, 0.52, 0.86, 0.05) * band(Math.abs(a), 0.1, 0.3, 0.05); paint(s, l, k); s.metal *= 1 - k; s.rough = mix(s.rough, 0.9, k); } };
+  return s => { const { a, b, id } = scaleCell(s.x, s.y, s.z, w, h); const e = smooth(0.34, 0.5, Math.abs(a)), n = fbm(s.x * 20, s.y * 20, s.z * 20, 3); put(s, c, (0.86 + id * 0.3 + n * 0.25) * (1 - e * 0.55 * keep(w) - 0.1 * (1 - keep(w))) * (1 - smooth(0.8, 1, b) * 0.5 * keep(w))); s.rough = (o.rough ?? 0.42) + n * 0.15; s.metal = o.metal ?? 1; s.tint = 0; if (l) { const k = band(b, 0.52, 0.86, 0.05) * band(Math.abs(a), 0.1, 0.3, 0.05); paint(s, l, k); s.metal *= 1 - k; s.rough = mix(s.rough, 0.9, k); } };
 };
 export const foldBump = (amp = 0.004, fx = 13, fy = 5): Bump => (x, y, z) => { const w = noise(x * 6, y * 6, z * 6) * 0.9; const n = noise(x * fx + w, y * fy + w, z * fx + 5.2); return amp * (1 - Math.abs(n) * 2.4) + amp * 0.5 * noise(x * 30, y * 11, z * 30); };
 export const creases = (amp = 0.003): Bump => (x, y, z) => { const n = noise(x * 9 + y * 7, y * 21, z * 9 + 3); return amp * (0.5 - Math.abs(n) * 2.2); };

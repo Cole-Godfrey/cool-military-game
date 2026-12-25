@@ -4,7 +4,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import type { AnyArray } from '../../src/shared/pack.ts';
 import { clamp, gradient, hash, type Sdf, type V3 } from './sdf.ts';
-import type { Bump, Mat, Surf } from './mats.ts';
+import { detail, type Bump, type Mat, type Surf } from './mats.ts';
 import type { MeshPart } from './mesh3.ts';
 
 export type Weights = (x: number, y: number, z: number) => [number, number][]; // [bone, weight]
@@ -113,7 +113,7 @@ export async function build(m: Model, lods: Lod[], log = false): Promise<BuiltLo
       let w: [number, number][]; if (raw.src[r] >= 0) { const p = props[raw.src[r]]; w = [[m.boneIndex(raw.vb[r]), 1]]; vis[i] = p.vis; } else { F.at(x, y, z); const p = F.parts[F.hit]; w = p.w(x, y, z); vis[i] = p.vis ?? 0; }
       w = w.filter(e => e[1] > 0.01).sort((a, b) => b[1] - a[1]).slice(0, L >= 2 ? 2 : 4); const s = w.reduce((a, b) => a + b[1], 0); let left = 255; w.forEach(([b, k], j) => { const q = j === w.length - 1 ? left : Math.min(left, Math.round((k / s) * 255)); left -= q; bi[i * 4 + j] = b; bw[i * 4 + j] = q; });
     }
-    const img = await bake(m, F, props, raw, nrm, idx, xr, uv, tex);
+    detail.ppm = tpu; const img = await bake(m, F, props, raw, nrm, idx, xr, uv, tex);
     out.push({ pos, uv: quv, bi, bw, vis, idx: new Uint16Array(idx), img, tex });
     if (log) console.log(`  lod${L}: ${idx.length / 3} tris, ${V} verts, ${charts} charts, ${(tpu | 0)} px/m, ${(img.length / 1024) | 0} KB`);
   }

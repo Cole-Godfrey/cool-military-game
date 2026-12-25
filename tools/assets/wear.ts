@@ -62,7 +62,7 @@ export class Kit {
 
   // ---------- clothes
   tunic(o: { mat: Mat; hem?: number; sleeve?: number; loose?: number; flare?: number; pleats?: number; neck?: number; slope?: number; bump?: Bump; amp?: number; cuff?: number; slit?: number; name?: string; waist?: number; under?: boolean }): Part {
-    const { mat, hem = 0.56, sleeve = 0.62, loose = 0.013, flare = 0.05, pleats = 11, amp = 0.012, cuff = 0.006, waist = 1.04 } = o, k = this;
+    const { mat, hem = 0.56, sleeve = 0.62, loose = 0.013, flare = 0.05, pleats = 11, amp = 0.012, cuff = 0.006, waist = 1.04 } = o, k = this; k.cover = Math.min(k.cover, hem);
     const u = o.under ? 0.5 : 1, lo = o.under ? 0.001 : loose, fl = flare * (o.under ? 0.42 : 1); // worn under armour, so keep it slim
     const t = k.torso(0, sleeve, waist - 0.03, o.neck, o.slope, o.under), sk = k.bell(waist, hem, 0.15 + lo, 0.108 + lo, 0.175 + lo + fl, 0.135 + lo + fl, pleats, amp * u, o.slit); const fold = M.foldBump(0.005, 9, 4);
     const f: Sdf = (x, y, z) => { const a = k.arm(x, y, z), g = a > 0 ? cuff * smooth(0.1, sleeve, a) : 0; const d = o.under && (a < 0.12 || y > 1.36) ? t(x, y, z) - 0.004 : t(x, y, z) - loose - g - fold(x, y, z) * smooth(0, 0.02, loose); return y > waist + 0.08 ? d : smin(d, sk(x, y, z), 0.022); };
@@ -74,9 +74,10 @@ export class Kit {
     return this.part('sleeves', (x, y, z) => smax(f(x, y, z) - fold(x, y, z), pl(x, y, z), 0.01), mat, this.body, { bump: M.foldBump(0.004, 26, 18) });
   }
   belt(mat: Mat, y = 1.045, h = 0.02, off = 0.021): Part { const c = this.f.clothD; return this.part('belt', (x, yy, z) => smax(c(x, yy, z) - off, Math.max(Math.abs(yy - y - z * 0.05) - h, Math.abs(x) - 0.3), 0.005), mat); }
+  cover = 9; // lowest hem worn over the legs
   trousers(o: { mat: Mat; loose?: number; end?: number; knee?: number; ankle?: number; bump?: Bump; top?: number }): Part {
     const { mat, loose = 0.012, end = 0.09, knee = 0.066, ankle = 0.055, top = 1.05 } = o, { H, K, A } = this; const l = mirrorX(sunion(0.03, limb([H[0], 0.86, H[2] + 0.012], [K[0], K[1], K[2] + 0.004], 0.088, knee), limb([K[0], K[1], K[2] + 0.004], [A[0], A[1], A[2] - 0.004], knee, ankle))); const c = this.f.clothD, fold = M.foldBump(0.007, 11, 12);
-    return this.part('trousers', (x, y, z) => { if (Math.abs(x) > 0.32) return 0.1; const d = smin(c(x, y, z) - loose, l(x, y, z) - loose * 0.55, 0.02) - fold(x, y, z) * clamp(loose / 0.012); return Math.max(d, end - y, y - top); }, mat, this.body, { bump: o.bump ?? M.foldBump(0.0036, 22, 20) });
+    return this.part('trousers', (x, y, z) => { if (Math.abs(x) > 0.32) return 0.1; const u = this.cover < 0.9 ? 1 - smooth(this.cover - 0.05, this.cover + 0.09, y) : 1, lo = mix(0.004, loose, u); const d = smin(c(x, y, z) - lo, l(x, y, z) - loose * 0.55 + (1 - u) * 0.05, 0.02) - fold(x, y, z) * clamp(loose / 0.012) * u; return Math.max(d, end - y, y - top); }, mat, this.body, { bump: o.bump ?? M.foldBump(0.0036, 22, 20) });
   }
   // cloth or leather strips wound round the lower leg
   wraps(mat: Mat, y0 = 0.1, y1 = 0.47, off = 0.011): Part { const c = this.f.clothD; return this.part('wraps', (x, y, z) => (Math.abs(x) > 0.32 ? 0.1 : Math.max(c(x, y, z) - off, y0 - y, y - y1)), mat, this.body, { bump: (x, y, z) => { const a = Math.atan2(Math.abs(x) - 0.17, z - 0.02), t = (y + a * 0.008) / 0.046; return 0.003 * (t - Math.floor(t)); } }); }

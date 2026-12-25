@@ -107,7 +107,7 @@ void main(){
   ${depth ? '' : `mat3 S = transpose(mat3(A.xyz, B.xyz, C.xyz)); vN = mat3(c, 0., -s, 0., 1., 0., s, 0., c) * S; vUv = uv; vW = w; vT = t6; vH = position.y;`}
   gl_Position = uVP * vec4(w, 1.);
 }`;
-const DEPTH_FS = `${HEAD} void main(){}`;
+const DEPTH_FS = `${HEAD} out vec4 o; void main(){ o = vec4(1.); }`;
 const SKIN_FS = (beast: boolean) => `${HEAD}
 in vec2 vUv; in vec3 vW; in mat3 vN; flat in vec4 vT; in float vH; layout(location = 0) out vec4 o; uniform sampler2D uMap, uNrm; uniform vec4 uDirt; ${LIGHT_UNIFORMS} ${LIGHT}
 void main(){
@@ -122,7 +122,7 @@ export class Batch { // one mesh at one detail level
   attr: THREE.InstancedBufferAttribute; geo: THREE.InstancedBufferGeometry; mesh: THREE.Mesh; n = 0;
   constructor(src: LodMesh, sheet: PoseSheet, cap: number, inf: number, shared: Shared, depth: boolean, beast = false) {
     const g = (this.geo = new THREE.InstancedBufferGeometry()); g.index = src.geo.index; for (const k in src.geo.attributes) g.setAttribute(k, src.geo.attributes[k]); this.attr = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1); this.attr.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aI', this.attr); g.instanceCount = 0;
-    const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SKIN_VS(inf, depth), fragmentShader: depth ? DEPTH_FS : SKIN_FS(beast), side: THREE.DoubleSide, uniforms: { ...shared, uPose: { value: sheet.target.texture }, uInst: { value: sheet.instTex }, uMap: { value: src.map }, uNrm: { value: src.nrm } } }); this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.visible = false;
+    const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SKIN_VS(inf, depth), fragmentShader: depth ? DEPTH_FS : SKIN_FS(beast), side: THREE.DoubleSide, colorWrite: !depth, uniforms: { ...shared, uPose: { value: sheet.target.texture }, uInst: { value: sheet.instTex }, uMap: { value: src.map }, uNrm: { value: src.nrm } } }); this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.visible = false;
   }
   begin() { this.n = 0; }
   add(i: number) { if (this.n < this.attr.array.length) this.attr.array[this.n++] = i; }
