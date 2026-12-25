@@ -17,7 +17,8 @@ export function Help() {
         <li><h3>Give orders</h3><p>Tell each unit what to do, when to move off, and which way to go. Once the battle starts you can only watch.</p></li>
         <li><h3>Think about nerve</h3><p>Armies break long before they are wiped out. Being hit from the side or behind, seeing friends run, or losing a commander will all do it.</p></li>
       </ul>
-      <table class="keys"><tbody><tr><th scope="row">Look around</th><td>Drag the ground, or W A S D</td></tr><tr><th scope="row">Turn the camera</th><td>Drag with the right button, or Q and E</td></tr><tr><th scope="row">Zoom</th><td>Scroll or pinch</td></tr><tr><th scope="row">Add a route point</th><td>Right-click with a unit chosen</td></tr><tr><th scope="row">Pause</th><td>Space</td></tr><tr><th scope="row">Speed</th><td>1, 2 and 3</td></tr><tr><th scope="row">Sound on or off</th><td>M</td></tr></tbody></table>
+      <table class="keys touch"><tbody><tr><th scope="row">Look around</th><td>Drag the ground</td></tr><tr><th scope="row">Turn the camera</th><td>Twist two fingers</td></tr><tr><th scope="row">Zoom</th><td>Pinch</td></tr><tr><th scope="row">Move a unit</th><td>Tap it, then drag it</td></tr></tbody></table>
+      <table class="keys mouse"><tbody><tr><th scope="row">Look around</th><td>Drag the ground, or W A S D</td></tr><tr><th scope="row">Turn the camera</th><td>Drag with the right button, or Q and E</td></tr><tr><th scope="row">Zoom</th><td>Scroll or pinch</td></tr><tr><th scope="row">Add a route point</th><td>Right-click with a unit chosen</td></tr><tr><th scope="row">Pause</th><td>Space</td></tr><tr><th scope="row">Speed</th><td>1, 2 and 3</td></tr><tr><th scope="row">Sound on or off</th><td>M</td></tr></tbody></table>
     </Dialog>);
 }
 export function Settings() {

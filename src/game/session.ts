@@ -20,7 +20,7 @@ import { TROOPS } from './troops.ts';
 export type Phase = 'load' | 'brief' | 'plan' | 'fight' | 'over';
 export interface UnitView { i: number; id: string; name: string; what: string; kind: Kind; shot: boolean; side: number; mine: boolean; color: string; n: number; alive: number; ready: number; kills: number; lost: number; mor: number; broken: boolean; gone: boolean; waiting: boolean; moving: boolean; charging: boolean; boss: boolean; leader?: string; note?: string; fixed: boolean; x: number; z: number; yaw: number; hw: number; hd: number; ammo: number; contact: number; first: number }
 export interface Line { id: number; t: number; text: string; color: string; loud: boolean }
-export interface Outcome { won: boolean; why: string; secs: number; mine: Count; theirs: Count; units: UnitView[]; rec: Rec; replay: boolean }
+export interface Outcome { won: boolean; why: string; secs: number; mine: Count; theirs: Count; units: UnitView[]; broke: Record<string, number>; rec: Rec; replay: boolean }
 export interface Count { n: number; dead: number; fled: number; stand: number }
 
 export const ui = {
@@ -38,7 +38,7 @@ export class Session {
   world!: World; rig!: Rig; marks!: MarksT; field!: Field; ground!: Ground; sides: SideSpec[] = []; specs: { spec: UnitSpec; side: number; first: number; n: number }[] = []; private worker!: Worker; private queue: Tick[] = []; private back: Float32Array[] = []; private flying = 0; private run = 0; private acc = 0; private raf = 0; private last = 0; private dead = false; private sim0!: Sim; private snap0!: Float32Array; private lineId = 0; private uiT = 0; private overAt = 0; private slow = 0; private fast = 0; director!: Director; onTags: ((s: Session) => void) | null = null; onEvents: ((ev: Float32Array, t: Tick) => void) | null = null; onPhase: ((p: Phase) => void) | null = null; onFrame: ((dt: number) => void) | null = null;
   // how much of each edge the panels cover, in pixels: left, top, right, bottom
   cover = [0, 0, 0, 0]; private aim: [number, number] = [0, 0];
-  size = [1, 1]; private k = 1; private kDrawn = 0; private redraw = true; ro!: ResizeObserver; private exited = 0;
+  size = [1, 1]; private k = 1; private kDrawn = 0; private redraw = true; ro!: ResizeObserver; private exited = 0; private broke: Record<string, number> = {}; hands = 0; // when the player last moved the camera
   constructor(private canvas: HTMLCanvasElement) {}
 
   // ---------- opening
@@ -90,9 +90,9 @@ export class Session {
 
   // ---------- fighting
   begin(plan = ui.plan.value, replay = false) {
-    batch(() => { ui.phase.value = 'fight'; ui.sel.value = null; ui.route.value = false; ui.paused.value = false; ui.speed.value = 1; ui.time.value = 0; ui.progress.value = 0; ui.feed.value = []; ui.out.value = null; ui.shown.value = false; ui.replay.value = replay; ui.bad.value = false; }); this.preview(plan); this.run++; this.queue = []; this.flying = 0; this.acc = 0; this.overAt = 0; this.exited = 0; this.redraw = true; this.send({ t: 'start', me: ui.me.value, plan, seed: this.seed, run: this.run }); this.ask(10); this.director.reset(); this.onPhase?.('fight');
+    batch(() => { ui.phase.value = 'fight'; ui.sel.value = null; ui.route.value = false; ui.paused.value = false; ui.time.value = 0; ui.progress.value = 0; ui.feed.value = []; ui.out.value = null; ui.shown.value = false; ui.replay.value = replay; ui.bad.value = false; }); this.preview(plan); this.run++; this.queue = []; this.flying = 0; this.acc = 0; this.overAt = 0; this.exited = 0; this.broke = {}; this.redraw = true; this.send({ t: 'start', me: ui.me.value, plan, seed: this.seed, run: this.run }); this.ask(10); this.director.reset(); this.onPhase?.('fight');
   }
-  again() { batch(() => { ui.phase.value = 'plan'; ui.shown.value = false; ui.out.value = null; ui.replay.value = false; ui.paused.value = false; ui.speed.value = 1; ui.cam.value = 'free'; }); this.run++; this.queue = []; this.flying = 0; this.preview(); this.home(); this.onPhase?.('plan'); }
+  again() { batch(() => { ui.phase.value = 'plan'; ui.shown.value = false; ui.out.value = null; ui.replay.value = false; ui.paused.value = false; ui.cam.value = 'free'; }); this.run++; this.queue = []; this.flying = 0; this.preview(); this.home(); this.onPhase?.('plan'); }
   toPlan() { ui.phase.value = 'plan'; this.home(); this.redraw = true; this.onPhase?.('plan'); }
   private ask(n: number) { this.flying += n; const back = this.back.splice(0); this.send({ t: 'run', ticks: n, run: this.run, back }, back.map(b => b.buffer)); }
   private take(run: number, list: Tick[]) { if (run !== this.run) return; this.flying -= list.length; this.queue.push(...list); }
@@ -103,13 +103,13 @@ export class Session {
   }
   // short news from the field
   private tell(q: Tick) {
-    const add: Line[] = []; for (let k = 0; k < q.ev.length; k += ESTRIDE) { if (q.ev[k] !== E.unit) continue; const u = this.specs[q.ev[k + 1]], w = q.ev[k + 2]; if (!u) continue; const side = q.units[q.ev[k + 1] * USTATE + 5] >> 5, color = this.sides[side]?.color ?? '#888', n = u.spec.name, many = /s$/.test(n) || / and /.test(n), v = (a: string, b: string) => (many ? a : b); let text = ''; if (w === U.breaks) text = `${the(n)} ${v('break', 'breaks')} and ${v('run', 'runs')}`; else if (w === U.rallies) text = `${the(n)} ${v('rally', 'rallies')}`; else if (w === U.gone) text = `${the(n)} ${v('are', 'is')} wiped out`; else if (w === U.arrives) text = `${the(n)} ${v('arrive', 'arrives')} on the field`; else if (w === U.leader) text = `${u.spec.leader?.name ?? 'The commander'} is down`; if (text) add.push({ id: ++this.lineId, t: q.tick / HZ, text, color, loud: w === U.breaks || w === U.leader }); }
+    const add: Line[] = []; for (let k = 0; k < q.ev.length; k += ESTRIDE) { if (q.ev[k] !== E.unit) continue; const u = this.specs[q.ev[k + 1]], w = q.ev[k + 2]; if (!u) continue; if (!this.overAt) { if (w === U.breaks || w === U.gone) this.broke[u.spec.id] ??= q.tick / HZ; else if (w === U.rallies) delete this.broke[u.spec.id]; } const side = q.units[q.ev[k + 1] * USTATE + 5] >> 5, color = this.sides[side]?.color ?? '#888', n = u.spec.name, many = /s$/.test(n) || / and /.test(n), v = (a: string, b: string) => (many ? a : b); let text = ''; if (w === U.breaks) text = `${the(n)} ${v('break', 'breaks')} and ${v('run', 'runs')}`; else if (w === U.rallies) text = `${the(n)} ${v('rally', 'rallies')}`; else if (w === U.gone) text = `${the(n)} ${v('are', 'is')} wiped out`; else if (w === U.arrives) text = `${the(n)} ${v('arrive', 'arrives')} on the field`; else if (w === U.leader) text = `${u.spec.leader?.name ?? 'The commander'} is down`; if (text) add.push({ id: ++this.lineId, t: q.tick / HZ, text, color, loud: w === U.breaks || w === U.leader }); }
     if (add.length) ui.feed.value = [...ui.feed.value, ...add].slice(-5);
   }
   private count(mine: boolean, st: Float32Array): Count { const o = { n: 0, dead: 0, fled: 0, stand: 0 }; this.specs.forEach((q, i) => { const foe = this.foe(q.side); if (foe === mine) return; const a = i * USTATE; o.n += q.n; o.dead += st[a + 14]; o.stand += (st[a + 5] & 1) ? 0 : st[a + 1]; }); o.fled = Math.max(0, o.n - o.dead - o.stand - (mine ? this.exited : 0)); return o; }
   private foe(side: number) { if (!side) return false; const b = ui.battle.value; if (b.hostile) { const o = [ui.me.value, ...b.sides.map((_, i) => i).filter(i => i !== ui.me.value)]; return b.hostile[o[0]][o[side]]; } const a = this.sides[0].ally; return !(a !== undefined && this.sides[side].ally === a); }
   private finish(q: Tick) {
-    this.overAt = performance.now(); this.exited = q.exited; const won = q.reason[0] === '+', t: Try = { won, share: won ? 1 : Math.min(0.97, q.progress), mine: 0, theirs: 0, secs: Math.round(q.tick / HZ), why: q.reason.slice(1) }, mine = this.count(true, q.units), theirs = this.count(false, q.units); t.mine = mine.dead; t.theirs = theirs.dead; const p = { battle: ui.battle.value.id, side: ui.me.value }, rec = ui.replay.value ? recOf(ui.day.value, p) : record(ui.day.value, p, t, ui.plan.value); this.views(q.units); ui.out.value = { won, why: t.why, secs: t.secs, mine, theirs, units: ui.units.value, rec, replay: ui.replay.value }; this.onPhase?.('over');
+    this.overAt = performance.now(); this.exited = q.exited; const won = q.reason[0] === '+', t: Try = { won, share: won ? 1 : Math.min(0.97, q.progress), mine: 0, theirs: 0, secs: Math.round(q.tick / HZ), why: q.reason.slice(1) }, mine = this.count(true, q.units), theirs = this.count(false, q.units); t.mine = mine.dead; t.theirs = theirs.dead; const p = { battle: ui.battle.value.id, side: ui.me.value }, rec = ui.replay.value ? recOf(ui.day.value, p) : record(ui.day.value, p, t, ui.plan.value); this.views(q.units); ui.out.value = { won, why: t.why, secs: t.secs, mine, theirs, units: ui.units.value, broke: this.broke, rec, replay: ui.replay.value }; this.onPhase?.('over');
   }
   skip() { if (ui.phase.value === 'fight') ui.speed.value = ui.speed.value >= 4 ? 1 : ui.speed.value * 2; }
 
@@ -126,7 +126,7 @@ export class Session {
   // ---------- every frame
   private frame = (now: number) => {
     if (this.dead) return; this.raf = requestAnimationFrame(this.frame); const real = Math.min(0.1, (now - this.last) / 1000); this.last = now; if (document.hidden) return; const ph = ui.phase.value, live = ph === 'fight' || ph === 'over', dt = live && !ui.paused.value ? real * ui.speed.value : live ? 0 : real; const w = this.world;
-    if (live && dt) this.advance(dt); if (ph === 'brief') this.director.brief(real); else if (live && ui.cam.value !== 'free') this.director.update(real);
+    if (live && dt) this.advance(dt); if (ph === 'brief') this.director.brief(real); else if (live && ui.cam.value !== 'free') this.director.update(real); else if (ph === 'over' && this.hands < this.overAt - 2500) this.director.end(real, ui.out.value?.won ?? false);
     if (this.overAt && ph === 'fight' && now - this.overAt > 2600) { ui.phase.value = 'over'; ui.shown.value = true; }
     this.onFrame?.(real); this.centre(ph === 'brief' && this.director.snap ? 1 : real); this.rig.update(real); this.k = Math.max(0.75, Math.min(3.2, this.rig.now.dist / 62)); if (this.redraw || Math.abs(this.k - this.kDrawn) > 0.06) this.draw(); w.update(live ? Math.min(1, this.acc) : 1, dt); w.draw(real); this.onTags?.(this); this.pace(real);
   };

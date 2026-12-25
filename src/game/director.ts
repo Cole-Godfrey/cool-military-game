@@ -6,11 +6,11 @@ import { ui } from './session.ts';
 
 type Shot = { kind: 'side' | 'over' | 'face' | 'chase' | 'gun' | 'high'; u: number; t: number; for: number; side: 1 | -1 };
 export class Director {
-  private t = 0; private shot: Shot | null = null; private seed = 7;
+  private t = 0; private shot: Shot | null = null; private after = ""; private seed = 7;
   constructor(private s: Session) {}
   private r() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; }
   private heat: number[] = []; private seen = new Map<number, number>(); private cuts = 1; private away = 0;
-  reset() { this.shot = null; this.heat = ui.units.value.map(() => 0); this.seen.clear(); this.cuts = 1; }
+  reset() { this.shot = null; this.last = null; this.heat = ui.units.value.map(() => 0); this.seen.clear(); this.cuts = 1; }
   // nothing tall between the camera and what it looks at
   private clear(v: View): boolean {
     const f = this.s.field, H = this.s.world.height, [x, y, z, ty] = eye(v, H), n = Math.ceil(v.dist / 0.8);
@@ -37,9 +37,15 @@ export class Director {
   }
   update(dt: number) {
     const L = ui.units.value, live = L.filter(u => !u.gone && !u.waiting), rig = this.s.rig; if (!live.length) return; const cool = Math.exp(-dt / 3); for (let i = 0; i < this.heat.length; i++) this.heat[i] *= cool;
-    if (ui.cam.value === 'follow') { const u = L.find(q => q.id === ui.sel.value) ?? live.find(q => q.mine); if (!u || u.gone) { ui.cam.value = 'free'; return; } rig.stiff = 3; rig.set({ x: u.x + Math.sin(u.yaw) * u.hd, z: u.z + Math.cos(u.yaw) * u.hd, lift: 0 }); return; }
+    if (ui.cam.value === 'follow') { const u = L.find(q => q.id === ui.sel.value) ?? live.find(q => q.mine); if (!u || u.gone) { ui.cam.value = 'free'; return; } if (this.after !== u.id) { this.after = u.id; if (rig.want.dist > 62) rig.set({ dist: 30 + u.hw * 0.9 + u.hd, pitch: 0.34 }); } rig.stiff = 3; rig.set({ x: u.x + Math.sin(u.yaw) * u.hd, z: u.z + Math.cos(u.yaw) * u.hd, lift: 0 }); return; } this.after = '';
     const q = this.shot; if (!q || (q.t += dt) > q.for || L[q.u].gone || (q.kind !== 'high' && L[q.u].broken && q.t > 3)) { this.cut(live); return; } rig.stiff = 3; rig.set(this.frame(q, q.t / q.for));
   }
+  // when it is over, come down to whoever is left standing
+  end(dt: number, won: boolean) {
+    if (!this.last) { this.last = { v: null, u: 0, t: 0 }; const l = ui.units.value.filter(u => !u.gone && !u.broken && !u.waiting && u.mine === won && u.ready > 4).sort((a, b) => b.ready + b.kills * 2 - a.ready - a.kills * 2); search: for (const u of l.slice(0, 5)) for (const off of [0.6, -0.6, 2.5, -2.5, 1.4, -1.4]) { const v: View = { x: u.x, z: u.z, yaw: u.yaw + off, pitch: 0.17, dist: 17 + Math.min(14, u.hw * 0.55), lift: 0.4 }; if (this.clear(v) && this.clear({ ...v, yaw: v.yaw + 0.25 }) && this.clear({ ...v, yaw: v.yaw - 0.25 })) { this.last.v = v; this.last.u = u.i; break search; } } }
+    const q = this.last; if (!q.v) return; q.t += dt; this.s.rig.stiff = 1.3; const u = ui.units.value[q.u]; if (!u.gone) { q.v.x = u.x; q.v.z = u.z; } this.s.rig.set({ ...q.v, yaw: q.v.yaw + Math.sin(q.t * 0.07) * 0.25 });
+  }
+  private last: { v: View | null; u: number; t: number } | null = null;
   private frame(q: Pick<Shot, 'kind' | 'u' | 'side'>, p: number): View {
     const u = ui.units.value[q.u], f = u.yaw, s = Math.sin(f), c = Math.cos(f), edge = { x: u.x + s * (u.hd + 0.8), z: u.z + c * (u.hd + 0.8) }, k = q.side, big = u.kind === 'horse' || u.kind === 'elephant' || u.kind === 'tank' ? 4 : 0;
     if (q.kind === 'side') return { ...edge, yaw: f + k * (1.2 - p * 0.35), pitch: 0.1 + p * 0.05, dist: 10 + big + Math.min(9, u.hw * 0.3) + p * 3, lift: 0.3 };
