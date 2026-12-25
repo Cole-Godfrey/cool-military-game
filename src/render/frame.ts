@@ -51,7 +51,7 @@ export class Frame {
   }
   onCascade?: (c: number, m: THREE.Matrix4) => void;
   render(time: number, dt: number) {
-    const r = this.r; this.dt = dt; r.info.reset(); this.shared.uTime.value = time; this.matrices(); for (const f of this.pre) f(); if ((this.shared.uSunCol.value as THREE.Vector3).x > 0.02) this.shadows(); (this.shared.uVP.value as THREE.Matrix4).copy(this.vp); this.onCascade?.(-1, this.vp);
+    const r = this.r; this.dt = dt; r.info.reset(); this.shared.uTime.value = time; this.matrices(); for (const f of this.pre) f(); this.shadows(); (this.shared.uVP.value as THREE.Matrix4).copy(this.vp); this.onCascade?.(-1, this.vp);
     r.setRenderTarget(this.hdr); r.setClearColor(0x000000, 1); r.clear(true, true, false); r.render(this.scene, this.cam); r.render(this.clear, this.cam);
     if (this.fx.children.some(c => c.visible)) { this.dep.mat.uniforms.t.value = this.hdr.depthTexture; this.dep.run(r, this.depth); r.setRenderTarget(this.half); r.setClearColor(0x000000, 0); r.clear(true, false, false); r.render(this.fx, this.cam); this.mix.mat.uniforms.t.value = this.half.texture; const keep = this.hdr.resolveDepthBuffer; this.hdr.resolveDepthBuffer = false; this.mix.run(r, this.hdr); this.hdr.resolveDepthBuffer = keep; }
     let src: THREE.Texture = this.hdr.texture, w = this.w, h = this.h; this.bloom.forEach((b, i) => { this.down.mat.uniforms.t.value = src; this.down.mat.uniforms.px.value.set(1 / w, 1 / h); this.down.mat.uniforms.first.value = i ? 0 : 1; this.down.run(r, b); src = b.texture; w = b.width; h = b.height; }); for (let i = this.bloom.length - 1; i > 0; i--) { const b = this.bloom[i]; this.up.mat.uniforms.t.value = b.texture; this.up.mat.uniforms.px.value.set(1 / b.width, 1 / b.height); this.up.run(r, this.bloom[i - 1]); }

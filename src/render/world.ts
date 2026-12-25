@@ -6,6 +6,7 @@ import { TROOPS } from '../game/troops.ts';
 import { ESTRIDE, E, type Sim } from '../sim/sim.ts';
 import type { SideSpec } from '../sim/types.ts';
 import { onDeck, type Field } from '../world/field.ts';
+import { Air } from './air.ts';
 import { Army, type ArmyUnit } from './army.ts';
 import { Banners } from './banners.ts';
 import { Frame } from './frame.ts';
@@ -17,7 +18,7 @@ import { Mats, Props } from './props.ts';
 import { Tanks } from './tanks.ts';
 
 export class World {
-  frame: Frame; army!: Army; terrain!: Terrain; sky!: Sky; grass!: Grass; forest!: Forest; fx!: Fx; props!: Props; mats!: Mats; guns!: Guns; tanks!: Tanks; banners!: Banners; time = 0; private dirty = false; private dirtyT = 0; private state!: Uint8Array;
+  frame: Frame; army!: Army; terrain!: Terrain; sky!: Sky; grass!: Grass; forest!: Forest; fx!: Fx; props!: Props; mats!: Mats; guns!: Guns; tanks!: Tanks; banners!: Banners; air!: Air; time = 0; private dirty = false; private dirtyT = 0; private state!: Uint8Array;
   constructor(canvas: HTMLCanvasElement, public battle: Battle, public field: Field, public quality = 1) { this.frame = new Frame(canvas, quality); }
   height = (x: number, z: number): number => { const y = this.land(x, z), b = this.field.bridges; return b.length ? Math.max(y, onDeck(b, x, z)) : y; };
   land = (x: number, z: number): number => { const f = this.field, e = f.span / 2 - 0.01; if (x < e && x > -e && z < e && z > -e) { const s = (f.n - 1) / f.span, u = (x + f.span / 2) * s, v = (z + f.span / 2) * s, i = Math.min(f.n - 2, u | 0), j = Math.min(f.n - 2, v | 0), a = u - i, b = v - j, p = i + j * f.n, h = f.h; return (h[p] * (1 - a) + h[p + 1] * a) * (1 - b) + (h[p + f.n] * (1 - a) + h[p + f.n + 1] * a) * b; } const N = f.farN, u = Math.max(0, Math.min(N - 1.01, (x / f.farSpan + 0.5) * (N - 1))), v = Math.max(0, Math.min(N - 1.01, (z / f.farSpan + 0.5) * (N - 1))), i = u | 0, j = v | 0, p = i + j * N, k = f.far; return (k[p] * (1 - u + i) + k[p + 1] * (u - i)) * (1 - v + j) + (k[p + N] * (1 - u + i) + k[p + N + 1] * (u - i)) * (v - j); };
@@ -28,7 +29,7 @@ export class World {
     this.forest = new Forest(f, this.height, bio.snow ? 0.8 : 0); const land = (async () => { const tex = await groundTextures(bio, 8); up(1, 0.6); this.terrain = new Terrain(field, bio, sh, tex, 1, b.field.forest ?? 0); f.scene.add(this.terrain.mesh); f.caster.add(this.terrain.shadow); for (const m of waterMeshes(field, sh, bio)) f.clear.add(m); await this.forest.build(field.trees, this.quality); this.grass = new Grass(field, bio, sh, this.quality); f.scene.add(...this.grass.meshes, this.sky.mesh); up(1, 1); })();
     this.mats = new Mats(sh); this.mats.wet.set(b.field.weather === 'rain' ? 1 : 0, bio.snow ? 1 : 0, 0, 0); this.props = new Props(f, field, this.land, bio, sides.map(s => s.color)); this.guns = new Guns(f, this.height, units, this.mats); this.tanks = new Tanks(f, this.height, this.army, this.mats); this.banners = new Banners(f, this.army, this.height, sides.map(s => (s as { flag?: string }).flag ?? ''), this.mats, this.quality); const solid = this.mats.load([...new Set([...this.props.used, ...this.guns.used, ...this.tanks.used, ...this.banners.used])]).then(() => { this.props.build(this.mats); this.guns.build(this.mats); this.tanks.build(this.mats); this.banners.build(this.mats); });
     await Promise.all([land, solid, this.army.load((d, n) => up(2, d / n))]);
-    const wet = b.field.weather === 'rain' || b.field.weather === 'snow' || !!bio.snow; this.fx = new Fx(f, this.army, this.height, { dust: bio.dust, dusty: wet ? 0.25 : /desert|sand|india|africa|steppe$|prairie|greece/.test(b.field.biome) ? 1.5 : 0.8, snow: !!bio.snow, quality: this.quality }); new CrowdShade(f, this.army, this.army.n);
+    const wet = b.field.weather === 'rain' || b.field.weather === 'snow' || !!bio.snow; this.fx = new Fx(f, this.army, this.height, { dust: bio.dust, dusty: wet ? 0.25 : /desert|sand|india|africa|steppe$|prairie|greece/.test(b.field.biome) ? 1.5 : 0.8, snow: !!bio.snow, quality: this.quality }); new CrowdShade(f, this.army, this.army.n); this.air = new Air(f, this.fx, field, this.height, { weather: b.field.weather, sky: b.field.sky, snow: !!bio.snow, quality: this.quality });
     f.pre.unshift(() => { this.terrain.update(f.cam, f.vp, this.quality); this.sky.update(f.inv); this.grass.update(f.cam, f.vp); this.forest.update(f.cam, f.vp); });
   }
   // everything that happened in one step of the battle
@@ -52,7 +53,7 @@ export class World {
   reset(snap: Float32Array) { this.army.reset(snap); this.tanks.reset(); this.banners.reset(); this.props.mend(); this.fx.clear(); this.state.fill(0); this.frame.shared.uState.value.needsUpdate = true; }
   update(alpha: number, dt: number) { this.time += dt; this.army.update(alpha, this.time, dt); this.guns.update(this.time); this.tanks.update(this.time, dt, this.fx); this.banners.update(this.time, dt); if (dt > 0.001) { this.wear(dt); this.rattle(dt); } this.fx.update(this.time); }
   clock = 0;
-  draw(dt: number) { this.clock += dt; const ck = this.frame.shared.uCloudK.value as THREE.Vector4, wd = this.frame.shared.uWind.value as THREE.Vector3; ck.x -= wd.x * dt * 0.013; ck.y -= wd.y * dt * 0.013; this.frame.height = Math.max(2, this.frame.cam.position.y - this.height(this.frame.cam.position.x, this.frame.cam.position.z)); this.frame.render(this.clock, dt); }
+  draw(dt: number) { this.clock += dt; this.air.update(this.clock); const ck = this.frame.shared.uCloudK.value as THREE.Vector4, wd = this.frame.shared.uWind.value as THREE.Vector3; ck.x -= wd.x * dt * 0.013; ck.y -= wd.y * dt * 0.013; this.frame.height = Math.max(2, this.frame.cam.position.y - this.height(this.frame.cam.position.x, this.frame.cam.position.z)); this.frame.render(this.clock, dt); }
 }
 export type { Sim };
 export const look = (cam: THREE.PerspectiveCamera, x: number, y: number, z: number, yaw: number, pitch: number) => { cam.position.set(x, y, z); cam.lookAt(x + Math.sin(yaw) * Math.cos(pitch), y + Math.sin(pitch), z + Math.cos(yaw) * Math.cos(pitch)); };
