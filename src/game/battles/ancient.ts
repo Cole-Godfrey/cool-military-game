@@ -497,12 +497,12 @@ export const watling: Battle = {
 export const trasimene: Battle = {
   id: 'trasimene', name: 'Lake Trasimene', date: '21 June 217 BC', day: [6, 21], year: -217, place: 'Umbria, Italy', era: 'Second Punic War', men: 40,
   field: {
-    size: 460, geo: [43.205, 12.065, 190, 5], relief: 0.12, biome: 'italy', sky: 'mist', sun: 262, wind: 0.12, forest: 0.32, forestKind: ['oak', 'olive', 'poplar'], bushes: 5, rocks: 2,
+    size: 460, geo: [43.205, 12.065, 190, 5], relief: 0.12, biome: 'italy', sky: 'mist', sun: 262, haze: 10, wind: 0.12, forest: 0.32, forestKind: ['oak', 'olive', 'poplar'], bushes: 5, rocks: 2,
     edits: [{ t: 'level', at: [0, 20], r: 270, k: 0.88 }, { t: 'tilt', dir: 180, from: -10, to: 130, h: 30 }, { t: 'hill', at: [214, 6], r: 66, h: 22 }, { t: 'hill', at: [-222, -26], r: 70, h: 22 }],
     paint: [
       { t: 'sea', edge: 'n', at: 98, wob: 9 }, { t: 'road', pts: [[-232, 68], [-150, 58], [-50, 64], [40, 60], [130, 66], [232, 62]], w: 5 },
       { t: 'crop', poly: [[-126, 2], [-52, -4], [-46, 42], [-120, 46]], crop: 'wheat' }, { t: 'crop', poly: [[-36, -6], [40, -10], [48, 40], [-30, 44]], crop: 'stubble' }, { t: 'crop', poly: [[62, -4], [128, 0], [122, 44], [66, 42]], crop: 'wheat' },
-      { t: 'crop', poly: [[-196, 86], [-70, 90], [-66, 112], [-200, 110]], crop: 'reeds' }, { t: 'crop', poly: [[30, 90], [120, 88], [126, 110], [24, 112]], crop: 'reeds' },
+      { t: 'crop', poly: [[-196, 88], [-70, 92], [-66, 122], [-200, 120]], crop: 'reeds' }, { t: 'crop', poly: [[30, 92], [120, 90], [126, 120], [24, 122]], crop: 'reeds' },
       { t: 'wood', poly: [[-90, -100], [20, -112], [60, -88], [40, -66], [-80, -72]], n: 22, kind: 'oak' }, { t: 'wood', poly: [[-210, -120], [-120, -130], [-110, -96], [-200, -84]], n: 20, kind: 'oak' }, { t: 'trees', at: [[-150, 30], [-138, 22], [-22, 52], [54, 50], [140, 34], [150, 44], [60, -40], [-60, -36]], kind: 'olive' }, { t: 'trees', at: [[-98, 78], [-20, 80], [66, 78], [160, 80]], kind: 'poplar' },
       ...props('campfire', [188, -58], [204, -66], [172, -70], [214, -48]), ...props('tent', [182, -72, 10], [196, -80, -20], [210, -74, 40], [166, -82, 70], [220, -60, 15]), ...props('boat', [10, 101, 200], [18, 104, 160]), ...props('cart', [-196, 60, 86], [-210, 66, 94], [-182, 66, 80]),
       { t: 'house', at: [92, -30], w: 6, l: 9, h: 2.8, rot: 20, style: 'roman' }, { t: 'house', at: [104, -40], w: 5, l: 6, h: 2.5, rot: -30, style: 'roman' },

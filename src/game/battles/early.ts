@@ -483,7 +483,7 @@ export const austerlitz: Battle = {
 export const neworleans: Battle = {
   id: 'neworleans', name: 'New Orleans', date: '8 January 1815', day: [1, 8], year: 1815, place: 'Chalmette, Louisiana', era: 'War of 1812', men: 6,
   field: {
-    size: 420, geo: [29.9425, -89.9905, 120, 3], relief: 0.05, biome: 'meadow', sky: 'fog', sun: 30, wind: 0.2, forest: 0.5, forestKind: ['bare', 'oak'], bushes: 2, rocks: 0,
+    size: 420, geo: [29.9425, -89.9905, 120, 3], relief: 0.05, biome: 'meadow', sky: 'fog', sun: 30, haze: 7, wind: 0.2, forest: 0.5, forestKind: ['bare', 'oak'], bushes: 2, rocks: 0,
     edits: [{ t: 'level', at: [0, 0], r: 260, k: 1 }],
     paint: [
       { t: 'sea', edge: 'e', at: 172, wob: 4, wide: 260 }, { t: 'river', pts: [[-172, -42], [-40, -44], [124, -42]], w: 4.4, d: 1.3, shallow: true }, { t: 'breastwork', pts: [[-166, -51], [-40, -53], [124, -51]], style: 'cotton' }, { t: 'crop', poly: [[-140, 20], [100, 16], [104, 110], [-144, 116]], crop: 'stubble' }, { t: 'mud', poly: [[-150, -36], [110, -38], [112, -6], [-152, -2]] },
