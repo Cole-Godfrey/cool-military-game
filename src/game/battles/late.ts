@@ -342,7 +342,7 @@ function town(): Paint[] {
 export const edsonsridge: Battle = {
   id: 'edsonsridge', name: 'Edson\'s Ridge', date: '13 September 1942', day: [9, 13], year: 1942, place: 'Guadalcanal, Solomon Islands', era: 'Second World War', men: 4,
   field: {
-    size: 420, geo: [-9.4469, 160.0475, 190, 2.4], relief: 0.15, biome: 'jungle', sky: 'darkness', sun: 40, haze: 2, wind: 0.2, forest: 0.9, forestKind: ['mango', 'palm'], bushes: 10, rocks: 0.5,
+    size: 420, geo: [-9.4469, 160.0475, 190, 2.4], relief: 0.15, biome: 'jungle', sky: 'darkness', sun: 40, haze: 2, wind: 0.2, flares: [[-52, 62], [58, 34], [-44, 14], [40, 78]], forest: 0.9, forestKind: ['mango', 'palm'], bushes: 10, rocks: 0.5,
     edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.9 }, { t: 'ridge', pts: [[10, -230], [2, -130], [-6, -50], [4, 30], [0, 96]], w: 46, h: 12 }, { t: 'hill', at: [-4, -56], r: 44, h: 9, flat: 0.25 }, { t: 'hill', at: [2, 54], r: 36, h: 6, flat: 0.25 }],
     paint: [
       { t: 'wood', poly: [[-208, -230], [-58, -230], [-52, -90], [-58, 0], [-50, 70], [-26, 112], [28, 112], [48, 70], [52, 0], [48, -90], [58, -230], [208, -230], [208, 210], [-208, 210]], n: 78, kind: 'mango' }, { t: 'wood', poly: [[-208, -230], [-54, -230], [-48, -90], [-54, 0], [-46, 70], [-24, 108], [26, 108], [44, 70], [48, 0], [44, -90], [54, -230], [208, -230], [208, 210], [-208, 210]], n: 46, kind: 'palm' }, { t: 'crop', poly: [[-208, -230], [-60, -230], [-54, -90], [-60, 0], [-52, 72], [-28, 114], [30, 114], [50, 72], [54, 0], [50, -90], [60, -230], [208, -230], [208, 210], [-208, 210]], crop: 'scrub' },

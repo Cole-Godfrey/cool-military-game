@@ -11,6 +11,7 @@ uniform mat4 uShadowM[3];
 uniform vec4 uShadowS;             // texel size, bias scale, far edge, strength
 uniform sampler2D uCrowd; uniform vec4 uCrowdK; uniform sampler2D uHill; uniform float uHillK; // shade thrown by distant hills, and the width it covers
 uniform sampler2D uCloud; uniform vec4 uCloudK; // drifting cloud shade: offset, scale, strength
+uniform vec4 uFlare; // a flare that lights the field: where it hangs, and its height squared (0 = none)
 `;
 
 export const LIGHT = `
@@ -20,6 +21,7 @@ float gBias = 1., gSpec = 1.; // flat hard things need a wider gap to their own 
 float shadowTap(int c, vec3 s){ return texture(uShadow, vec3(s.xy * .5 + vec2(c == 1 ? .5 : 0., c == 2 ? .5 : 0.), s.z)); }
 float sunShadow(vec3 wp, vec3 n, vec2 frag){
   float hill = texture(uHill, wp.xz * uHillK + .5).r * (1. - uCloudK.w * smoothstep(.47, .64, texture(uCloud, wp.xz * uCloudK.z + uCloudK.xy).r));
+  if (uFlare.w > 0.) { vec3 q = uFlare.xyz - wp; hill *= min(uFlare.w / dot(q, q), 1.4); }
   for (int c = 0; c < 3; c++) {
     vec4 q = uShadowM[c] * vec4(wp + n * (.02 + .05 * float(c * c)) * gBias, 1.); vec3 s = q.xyz * .5 + .5; vec2 e = abs(s.xy - .5);
     if (max(e.x, e.y) > .49 || s.z > 1.) continue;

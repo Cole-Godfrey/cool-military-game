@@ -31,7 +31,7 @@ export interface FieldSpec {
   relief?: number;      // how much of the real relief to keep on the field itself
   lift?: number;        // vertical exaggeration of the far landscape
   edits?: Edit[]; paint?: Paint[]; bumps?: number;
-  biome: string; sky: string; sun?: number; haze?: number; weather?: 'rain' | 'snow' | 'dust' | 'ash'; wind?: number;
+  biome: string; sky: string; sun?: number; haze?: number; weather?: 'rain' | 'snow' | 'dust' | 'ash'; wind?: number; flares?: [number, number][]; // places where parachute flares are lit one after the other
   forest?: number; forestKind?: string[]; bushes?: number; rocks?: number; clear?: number; // trees outside the field, and loose cover on it
 }
 export interface Land { near: Int16Array; far: Int16Array; nn: number; fn: number; ns: number; fs: number; unit: number }
