@@ -339,6 +339,55 @@ function town(): Paint[] {
   let k = 11; const r = () => (k = (k * 16807) % 2147483647) / 2147483647, o: Paint[] = [];
   for (let z = -60; z <= 640; z += 34) for (let x = -660; x <= 660; x += 33) { const a = r(), b = r(), c = r(), d = r(), out = Math.max(Math.abs(x), Math.abs(z)), far = out > 245; if ((Math.abs(x) < 206 && z < 206) || a < (far ? 0.3 : 0.16) || (Math.abs(x) < 9 && z < 320) || (out > 460 && b < 0.4)) continue; o.push({ t: 'house', at: [Math.round(x + b * 9), Math.round(z + c * 9)], w: 11 + Math.round(d * 6), l: 10 + Math.round(b * 4), h: c < 0.5 ? 8.7 : 5.8, rot: Math.round(d * 10 - 5), style: far ? 'husk' : a < 0.34 ? 'burnt' : 'ruin' }); }
   return o; }
+export const edsonsridge: Battle = {
+  id: 'edsonsridge', name: 'Edson\'s Ridge', date: '13 September 1942', day: [9, 13], year: 1942, place: 'Guadalcanal, Solomon Islands', era: 'Second World War', men: 4,
+  field: {
+    size: 420, geo: [-9.4469, 160.0475, 190, 2.4], relief: 0.15, biome: 'jungle', sky: 'darkness', sun: 40, haze: 2, wind: 0.2, forest: 0.9, forestKind: ['mango', 'palm'], bushes: 10, rocks: 0.5,
+    edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.9 }, { t: 'ridge', pts: [[10, -230], [2, -130], [-6, -50], [4, 30], [0, 96]], w: 46, h: 12 }, { t: 'hill', at: [-4, -56], r: 44, h: 9, flat: 0.25 }, { t: 'hill', at: [2, 54], r: 36, h: 6, flat: 0.25 }],
+    paint: [
+      { t: 'wood', poly: [[-208, -230], [-58, -230], [-52, -90], [-58, 0], [-50, 70], [-26, 112], [28, 112], [48, 70], [52, 0], [48, -90], [58, -230], [208, -230], [208, 210], [-208, 210]], n: 78, kind: 'mango' }, { t: 'wood', poly: [[-208, -230], [-54, -230], [-48, -90], [-54, 0], [-46, 70], [-24, 108], [26, 108], [44, 70], [48, 0], [44, -90], [54, -230], [208, -230], [208, 210], [-208, 210]], n: 46, kind: 'palm' }, { t: 'crop', poly: [[-208, -230], [-60, -230], [-54, -90], [-60, 0], [-52, 72], [-28, 114], [30, 114], [50, 72], [54, 0], [50, -90], [60, -230], [208, -230], [208, 210], [-208, 210]], crop: 'scrub' },
+      { t: 'trench', pts: [[-42, -66], [-40, -36], [-20, -18], [2, -14], [24, -20], [38, -40], [38, -68]], w: 1.1 }, { t: 'trench', pts: [[-26, 62], [-8, 78], [12, 78], [30, 60]], w: 1.1 }, { t: 'wire', pts: [[-40, -4], [0, 2], [40, -8]] }, { t: 'road', pts: [[14, -210], [4, -120], [-2, -60], [4, 20], [0, 84]], w: 3 },
+      ...props('crates', [6, -94], [-12, -98]), ...props('ammo', [0, -78], [10, -74]), ...props('sacks', [-10, -40], [8, -38], [-2, -30]), ...props('tent', [18, -140, 20], [-12, -150, 80]), shells(31, 26, [-44, -80, 44, 100]),
+    ],
+  },
+  sides: [
+    {
+      name: '1st Marine Raiders and Parachutists', short: 'Marines', color: '#5f7a3e', flag: 'usa44', music: 'marines',
+      units: [
+        mine('rb', 'Raiders, B Company', 'marine', 32, -22, -22, 26, { face: 340, note: 'Sixty of them are left. They have been in the line for two days without sleep.' }), mine('rc', 'Raiders, A and C Companies', 'marine', 38, 26, -28, 28, { face: 25 }), mine('par', '1st Parachute Battalion', 'marine', 54, 0, 68, 44, { note: 'They have not jumped out of an aeroplane since they got here. They have walked.' }), mine('hq', 'Edson\'s command post', 'marine', 18, -2, -54, 10, { leader: { name: 'Merritt Edson', look: 'marine42' }, note: 'He stands ten metres behind the line all night with bullet holes in his collar.' }),
+        mine('mg1', 'Machine guns', 'browning42', 9, 0, -20, 3), mine('mg2', 'Machine guns on Hill 80', 'browning42', 6, 2, 72, 2), mine('mor', 'Mortars', 'mortar42', 9, 0, -96, 3), mine('m5', '2nd Battalion, 5th Marines', 'marine', 46, 10, -190, 23, { arrive: 130, fixed: true, note: 'The last reserve on the island.', ai: [hold(start, [0, -70])] }),
+      ],
+      play: {
+        who: 'Lieutenant Colonel Merritt Edson', goal: { kind: 'hold', zone: [-4, -54, 26], t: 230 }, time: 232,
+        task: 'Hold Hill 123, the last high ground before the airfield.',
+        brief: 'You told headquarters that they would come along this ridge, and headquarters called it a rest area. The airfield is a mile behind you, and whoever has the airfield has the island. You stood on a grenade box this afternoon and told your men that there was nobody else. There are 840 of you. It is dark, what light there is comes from flares, and somebody down in the jungle is shouting.',
+        tip: 'The front hill has jungle on three sides. You can hold it for a while, or you can have those men back on the next hill where the machine guns are. The machine guns are what counts.',
+        zone: [[-46, -120, 46, 92]],
+        start: { rb: plan(hold(), -34, 40, 26, 320), rc: plan(hold(), 34, 40, 28, 40), par: plan(hold(), 0, 72, 44), hq: plan(hold(), 0, 30, 10), mg1: plan(hold(), 0, 60, 3), mg2: plan(hold(), 2, 74, 2), mor: plan(hold(), 0, 10, 3) },
+        best: { rb: plan(hold(), -26, -26, 26, 330), rc: plan(hold(), 26, -28, 28, 30), par: plan(hold(near(46), [0, -34]), 0, 30, 36), hq: plan(hold(), 0, -48, 12), mg1: plan(hold(), 0, -20, 3), mg2: plan(hold(), 0, -28, 2), mor: plan(hold(), 0, -88, 3) },
+      },
+    },
+    {
+      name: 'Kawaguchi\'s brigade', short: 'Japanese', color: '#b0342b', flag: 'japan', music: 'battotai',
+      units: [
+        theirs('k1', 'Kokusho\'s battalion', 'ija', 110, -110, 40, 28, { face: 130, note: 'Major Kokusho goes first, with his sword drawn. He will not live through the night.' }, charge(at(3))), theirs('k2', 'Kokusho\'s second company', 'ija', 100, -90, 90, 26, { face: 145 }, charge(at(20))), theirs('t1', 'Tamura\'s battalion', 'ija', 110, 10, 136, 28, { note: 'Six hundred men. A quarter of them will be on their feet tomorrow.' }, charge(at(34))), theirs('t2', 'Tamura\'s second company', 'ija', 110, -20, 164, 28, charge(at(62))),
+        theirs('w1', 'Watanabe\'s company', 'ija', 80, 110, 30, 22, { face: 240, note: 'The rest of this battalion got lost in the jungle and never came.' }, charge(at(48))), theirs('t3', 'Tamura\'s last company', 'ija', 110, 24, 182, 28, charge(at(104))), theirs('k3', 'Kokusho\'s survivors', 'ija', 60, -120, -30, 20, { face: 100 }, charge(at(140))),
+      ],
+      play: {
+        who: 'Major General Kiyotake Kawaguchi', goal: { kind: 'take', zone: [-4, -54, 26], t: 220 }, time: 222,
+        task: 'Take the hill and open the way to the airfield.',
+        brief: 'You were told there were two thousand Americans on this island. There are twelve thousand. Your men have cut their way through the jungle for a week with bayonets, and the food for the march was left behind at a village the Americans have since burned. The rice runs out tomorrow. But the ridge is narrow, the wire is one strand, and your soldiers are very good at night.',
+        tip: 'The guns on that hill can kill one battalion at a time. Give them three.',
+        zone: [[-150, 100, 150, 196], [-150, -20, -60, 100], [60, -20, 150, 100]],
+        start: { k1: plan(charge()), k2: plan(charge(at(40))), t1: plan(charge(at(80))), t2: plan(charge(at(110))), w1: plan(hold()), t3: plan(hold()), k3: plan(hold()) },
+        best: { k1: plan(charge(at(14), [-50, -20]), -110, 20, 26, 120), k2: plan(charge(at(10), [-40, 10]), -84, 70, 26, 140), t1: plan(charge(at(4)), 0, 116, 30), t2: plan(charge(at(8)), -30, 126, 28), w1: plan(charge(at(14), [50, -20]), 104, 10, 22, 250), t3: plan(charge(at(8)), 34, 126, 28), k3: plan(charge(at(18), [-50, -50]), -110, -14, 20, 110) },
+      },
+    },
+  ],
+  numbers: 'About 840 Marines on the ridge against 3,000 Japanese. Kawaguchi lost around 830 killed in the whole attack, the Marines a little over 100.',
+  after: 'The Parachutists were pushed off the front hill, and Edson pulled everything back round the last one. The big guns behind the airfield fired 2,000 rounds, closer and closer to their own line. A few Japanese got through to the runway and died there. The survivors walked back through the jungle for a week without food. Three weeks earlier Tokyo had thought of Guadalcanal as a small job, and from then on it sent everything it had.',
+};
+
 export const stalingrad: Battle = {
   id: 'stalingrad', name: 'Stalingrad', date: '15 September 1942', day: [9, 15], year: 1942, place: 'Stalingrad, on the Volga', era: 'Second World War', men: 5,
   field: {
@@ -438,6 +487,57 @@ export const snipe: Battle = {
   after: 'They held all day with no water, no doctor and no artillery support, because the radio had been hit. By evening gun crews were down to three rounds each. Turner, wounded in the head, got the Victoria Cross. A committee was sent out later to count the wrecks, because nobody at headquarters believed the numbers. Rommel had lost the tanks he needed to stop the breakthrough a week later.',
 };
 
+export const omaha: Battle = {
+  id: 'omaha', name: 'Omaha Beach', date: '6 June 1944', day: [6, 6], year: 1944, place: 'Colleville-sur-Mer, Normandy', era: 'Second World War', men: 3,
+  field: {
+    size: 480, geo: [49.3635, -0.8735, 205, 2], relief: 0.15, biome: 'coast', sky: 'overcast', sun: 100, haze: 2.6, wind: 0.8, forest: 0.12, forestKind: ['oak', 'bush'], bushes: 7, rocks: 0,
+    edits: [{ t: 'level', at: [0, 0], r: 270, k: 0.95 }, { t: 'tilt', dir: 0, from: 36, to: 116, h: 26 }, { t: 'cut', pts: [[116, 30], [110, 80], [92, 130], [70, 200], [66, 240]], w: 20, d: 0, soft: 26, grade: [1, 25] }, { t: 'cut', pts: [[-196, 30], [-190, 90], [-206, 150], [-200, 240]], w: 18, d: 0, soft: 26, grade: [1, 25] }, { t: 'ridge', pts: [[-240, 5], [-80, 7], [90, 4], [240, 7]], w: 5, h: 1.3 }, { t: 'cut', pts: [[-70, 34], [-58, 52], [-60, 70], [-46, 88], [-40, 112]], w: 2, d: 2.2, soft: 9, wild: 0.7 }],
+    paint: [
+      { t: 'sea', edge: 's', at: 112, wob: 4, beach: 112 }, { t: 'road', pts: [[104, 24], [106, 80], [90, 130], [70, 200], [64, 240]], w: 4 }, { t: 'road', pts: [[-240, 178], [-80, 172], [70, 180], [240, 170]], w: 5 }, { t: 'marsh', poly: [[-140, 16], [-30, 18], [-34, 38], [-136, 36]] }, { t: 'crop', poly: [[-120, 130], [20, 128], [24, 168], [-116, 166]], crop: 'wheat' }, { t: 'crop', poly: [[-150, 46], [40, 48], [36, 104], [-146, 102]], crop: 'scrub' },
+      { t: 'wire', pts: [[-230, 13], [-120, 15]] }, { t: 'wire', pts: [[-96, 15], [-34, 14]] }, { t: 'wire', pts: [[-12, 14], [70, 15]] }, { t: 'wire', pts: [[92, 14], [228, 13]] },
+      { t: 'trench', pts: [[30, 92], [48, 84], [66, 86], [82, 78]], w: 1.5 }, { t: 'trench', pts: [[142, 62], [158, 54], [176, 58]], w: 1.5 }, { t: 'trench', pts: [[-172, 96], [-154, 88], [-136, 94]], w: 1.5 }, { t: 'trench', pts: [[-58, 122], [-36, 116], [-16, 120]], w: 1.5 },
+      ...houses('bunker', [90, 60, 215, 7, 6, 2.7], [132, 50, 160, 7, 6, 2.7], [-166, 74, 185, 7, 6, 2.7]), ...houses('stone', [30, 196, 10, 7, 12, 4.4], [52, 206, 84, 7, 11, 4.4], [-10, 200, 96, 7, 13, 4.4], [10, 214, 20, 6, 10, 4]), ...houses('church', [84, 212, 90, 9, 22, 7]), { t: 'hedge', pts: [[-116, 170], [-60, 168], [20, 170]] }, { t: 'hedge', pts: [[-122, 128], [-118, 166]] },
+      ...props('lcvp', ...[-176, -134, -92, -50, -8, 34, 76, 118, 160].map((x, i): [number, number, number] => [x, -136 - ((i * 5) % 7), 262 + ((i * 7) % 15)])), ...props('hedgehog', ...Array.from({ length: 34 }, (_, i): [number, number, number] => [-198 + (i % 17) * 25 + ((i * 7) % 11), i > 16 ? -84 - ((i * 5) % 9) : -60 - ((i * 3) % 8), i * 37])), ...props('beachlog', ...Array.from({ length: 26 }, (_, i): [number, number, number] => [-200 + i * 16 + ((i * 5) % 7), -92 - ((i * 7) % 8), 80 + ((i * 13) % 21)])), ...props('beachgate', ...[-170, -118, -60, 4, 52, 108, 166].map((x, i): [number, number, number] => [x, -101 - ((i * 3) % 4), 84 + i * 3])), ...props('wreck_sherman', [-24, -78, 100]), ...props('fire', [-24, -78]), ...props('crates', [-70, -30], [48, -44], [102, -36]), shells(3, 9, [-150, 40, 150, 120]),
+    ],
+  },
+  sides: [
+    {
+      name: '16th Infantry Regiment', short: 'Americans', color: '#2f5da8', flag: 'usa44', music: 'allies',
+      units: [
+        mine('e', 'E Company', 'gi', 48, 60, -112, 24, { note: 'Every man carries at least thirty kilos and has been seasick since three in the morning.' }), mine('f', 'F Company', 'gi', 48, 124, -112, 24), mine('eng', 'Gap assault teams', 'gi', 26, 10, -112, 14, { note: 'Engineers and sailors. Their job is to blow up the obstacles while everybody hides behind them.' }), mine('tk', 'Tanks of the 741st', 'sherman', 4, -40, -108, 4, { note: 'Twenty-nine were fitted with canvas floats and sent to swim the last three miles. Twenty-seven of those sank.' }),
+        mine('g', 'G Company', 'gi', 52, -20, -112, 26, { arrive: 34, leader: { name: 'Joe Dawson', look: 'gi' }, note: 'They land between two strongpoints, by luck.' }), mine('h', 'H Company machine guns', 'browninggi', 9, 60, -110, 3, { arrive: 38 }), mine('l', 'L Company', 'gi', 44, 150, -112, 22, { arrive: 58, note: 'Half an hour late, with 125 men left out of 200.' }), mine('i', 'I Company', 'gi', 48, 90, -112, 24, { arrive: 84 }), mine('k', 'K Company', 'gi', 48, -70, -112, 24, { arrive: 96 }),
+      ],
+      play: {
+        who: 'Colonel George Taylor', goal: { kind: 'take', zone: [-20, 140, 30], t: 240 }, time: 242,
+        task: 'Get to the top of the bluff.',
+        brief: 'The bombers waited an extra few seconds so as not to hit your boats, and dropped 13,000 bombs on the fields behind the beach. There is not one crater in the sand to hide in. The two ways off the beach are valleys, and the plan is to go up them. The Germans know that too, and have put a strongpoint on each side of both. There are 300 metres of open sand, and the tide is coming in.',
+        tip: 'The plan says to take the valleys. Everything in the valleys was built to kill people who take the valleys. Look at the slope in between.',
+        zone: [[-206, -121, 206, -103]],
+        start: { e: plan(charge(start, [100, 0], [108, 80])), f: plan(charge(start, [112, 0], [110, 80])), eng: plan(advance(start, [40, -60])), tk: plan(advance(start, [0, -50])), g: plan(charge(start, [90, 0], [108, 80])), h: plan(hold()), l: plan(charge(start, [120, 0], [110, 80])), i: plan(charge(start, [110, 0], [108, 80])), k: plan(charge(start, [90, 0], [106, 80])) },
+        best: { e: plan(charge(start, [-24, 10], [-30, 80], [-20, 140]), -20, -112, 20), f: plan(charge(start, [-60, 10], [-50, 80], [-24, 140]), -76, -112, 20), eng: plan(charge(at(4), [-22, 14], [-20, 90]), 18, -112, 12), tk: plan(advance(start, [30, -40]), 40, -110, 4), g: plan(charge(start, [-20, 12], [-24, 90], [-16, 140]), -20, -112, 22), h: plan(hold(), 40, -106, 3), l: plan(charge(start, [-50, 10], [-46, 90], [-24, 140]), -66, -112, 20), i: plan(charge(start, [-20, 12], [-20, 90], [-10, 140]), -14, -112, 20), k: plan(charge(start, [-60, 12], [-50, 90], [-20, 140]), -60, -112, 20) },
+      },
+    },
+    {
+      name: '352nd Infantry Division', short: 'Germans', color: '#59615a', flag: 'reich', music: 'axis',
+      units: [
+        theirs('r62', 'Strongpoint 62', 'wehr', 16, 58, 90, 16, { note: 'Twenty-seven soldiers, and thirteen men from the artillery who came to look through the range-finder.' }), theirs('m62', 'Machine guns of 62', 'mg42', 9, 58, 84, 3, { note: 'One of the gunners will say later that he fired 13,000 rounds this morning.' }), theirs('p62', '75 mm gun', 'pak', 5, 88, 72, 1), theirs('r61', 'Strongpoint 61', 'wehr', 12, 158, 60, 12), theirs('m61', 'Machine guns of 61', 'mg42', 6, 158, 54, 2), theirs('r64', 'Strongpoint 64', 'wehr', 12, -152, 96, 12), theirs('m64', 'Machine guns of 64', 'mg42', 6, -154, 88, 2),
+        theirs('gap', 'Outposts between the strongpoints', 'wehr', 12, -36, 122, 12, { note: 'A mile of slope and a dozen men. The minefield was supposed to do the rest.' }), theirs('mgp', 'Machine gun in the gap', 'mg42', 3, -36, 116, 1), theirs('res', 'Reserve company', 'wehr', 34, 40, 190, 17, { arrive: 110, fixed: true, note: 'The rest of the reserve was sent west at three in the morning, after some dummies on parachutes.', ai: [advance(start, [0, 150])] }),
+      ],
+      play: {
+        who: 'The officers of the 726th and 916th Regiments', goal: { kind: 'hold', zone: [-20, 140, 30], t: 230 }, time: 232,
+        task: 'Keep them off the bluff.',
+        brief: 'You are few, and you have had four months to dig. Every gun here points along the sand and not out to sea, so that nobody can see the flash and nobody can walk between two of them. The sea is full of ships from one side of the world to the other. The first boats have let their ramps down.',
+        tip: 'The valleys look after themselves. They will find the gap between the strongpoints in the end, because that is the only place where they are not being shot. Have somebody waiting there.',
+        zone: [[-180, 60, 190, 170]],
+        start: { r62: plan(hold(), 100, 100), m62: plan(hold(), 90, 90), p62: plan(hold()), r61: plan(hold()), m61: plan(hold()), r64: plan(hold()), m64: plan(hold()), gap: plan(hold(), 60, 100), mgp: plan(hold(), 40, 100) },
+        best: { r62: plan(hold(), 30, 96, 16), m62: plan(hold(), 56, 86, 3), p62: plan(hold()), r61: plan(hold(start, [90, 100]), 150, 66, 12), m61: plan(hold(), 156, 56, 2), r64: plan(hold(start, [-70, 118]), -130, 100, 12), m64: plan(hold(), -96, 108, 2), gap: plan(hold(), -36, 119, 12), mgp: plan(hold(), -20, 118, 1) },
+      },
+    },
+  ],
+  numbers: 'About 1,100 men of the 16th Infantry in the first two waves here, against some 300 Germans in the strongpoints. On the whole beach the Americans lost at least 2,000 that day, and more than 3,000 by some counts.',
+  after: 'For two hours nobody got off the sand. Then small groups who had landed in the wrong places started up the slope between the strongpoints, in single file, stepping where the man in front had stepped. Colonel Taylor told his men that two kinds of people were staying on this beach, the dead and those who were going to die. By nine they were coming down on the strongpoints from behind. The valleys were opened from the top.',
+};
+
 export const bastogne: Battle = {
   id: 'bastogne', name: 'Bastogne', date: '25 December 1944', day: [12, 25], year: 1944, place: 'Hemroulle, near Bastogne, Belgium', era: 'Second World War', men: 5,
   field: {
@@ -482,4 +582,52 @@ export const bastogne: Battle = {
   ],
   numbers: 'About 18 tanks and a regiment of infantry attacked. Not one of the tanks got back. Around 18,000 Americans were surrounded in Bastogne, by parts of seven German divisions.',
   after: 'The tanks broke through and split up. The paratroopers let them go by, shot the infantry off the backs and turned round. One group was finished off at the edge of Hemroulle by tank destroyers hidden behind a haystack, in time for breakfast. On the 26th Patton\'s first Sherman reached the town. The division has claimed ever since that it did not need rescuing.',
+};
+
+export const foxhill: Battle = {
+  id: 'foxhill', name: 'Fox Hill', date: '28 November 1950', day: [11, 28], year: 1950, place: 'Toktong Pass, North Korea', era: 'Korean War', men: 1,
+  field: {
+    size: 360, geo: [40.394, 127.161, 330, 1.5], relief: 0.3, biome: 'snow', sky: 'moon', sun: 215, haze: 1.6, wind: 0.5, forest: 0.12, forestKind: ['snowpine', 'bare'], bushes: 1.5, rocks: 2,
+    edits: [{ t: 'level', at: [0, 0], r: 220, k: 0.8 }, { t: 'hill', at: [0, 2], r: 104, rz: 88, h: 24, flat: 0.34 }, { t: 'ridge', pts: [[0, 60], [8, 110], [4, 180]], w: 30, h: 13 }, { t: 'hill', at: [10, 178], r: 62, h: 22, flat: 0.1, crag: 0.5 }, { t: 'hill', at: [150, 120], r: 60, h: 18 }],
+    paint: [
+      { t: 'road', pts: [[-180, -112], [-60, -118], [40, -112], [180, -122]], w: 5 }, { t: 'trench', pts: [[-62, -26], [-60, 12], [-36, 40], [0, 50], [36, 40], [60, 12], [62, -26]], w: 1.1 }, ...houses('hut', [26, -130, 10, 5, 7, 2.4], [-10, -132, 80, 5, 7, 2.4]), { t: 'wood', poly: [[66, -96], [130, -90], [126, 10], [84, 20]], n: 40, kind: 'snowpine' }, { t: 'wood', poly: [[-150, -20], [-104, -30], [-96, 60], [-146, 70]], n: 26, kind: 'snowpine' },
+      ...props('tent', [-16, -46, 10], [-4, -50, 90], [10, -46, 170]), ...props('crates', [22, -42], [-28, -38]), ...props('ammo', [4, -30], [-10, -26]), ...props('campfire', [-6, -40]), ...props('sacks', [-22, -30], [18, -28]), shells(23, 10, [-90, 20, 90, 150]),
+    ],
+  },
+  sides: [
+    {
+      name: 'Fox Company, 7th Marines', short: 'Marines', color: '#5f7a3e', flag: 'usa44', music: 'marines',
+      units: [
+        mine('p3', '3rd Platoon', 'marine50', 54, 0, 46, 40, { note: 'They have the top of the hill and the saddle in front of it. The ground was frozen so hard that a foxhole took six hours.' }), mine('p2', '2nd Platoon', 'marine50', 48, 58, 2, 36, { face: 80 }), mine('p1', '1st Platoon', 'marine50', 48, -58, 2, 36, { face: 280 }), mine('hq', 'Headquarters and drivers', 'marine50', 34, 0, -28, 18, { leader: { name: 'William Barber', look: 'marine50' }, note: 'He took over the company three weeks ago and told them they looked like bums.' }),
+        mine('mg1', 'Machine guns, right', 'browning50', 6, -30, 38, 2), mine('mg2', 'Machine guns, left', 'browning50', 6, 30, 38, 2), mine('mg3', 'Machine guns in reserve', 'browning50', 6, 4, -14, 2, { note: 'The oil freezes. They keep the guns going by firing a few rounds every half hour.' }), mine('mor', 'Mortars', 'mortar', 9, 0, -54, 3),
+      ],
+      play: {
+        who: 'Captain William Barber', goal: { kind: 'hold', zone: [0, 8, 26], t: 230 }, time: 232,
+        task: 'Hold the hill until daylight.',
+        brief: 'Eight thousand Marines are up the road at a frozen lake, and this pass is their only way out. You have one company, on one hill, at thirty below zero. The morphine has to be kept in the medics\' mouths so that it does not freeze. It is seven minutes past two in the morning, and in the moonlight the saddle to the north looks as if it is moving.',
+        tip: 'They come over the saddle first, and then from both sides. Bend the line round the hill like a horseshoe, and keep one platoon in hand for the place that breaks.',
+        zone: [[-78, -76, 78, 58]],
+        start: { p3: plan(hold(), 0, -50, 40), p2: plan(hold(), 60, -40, 30, 80), p1: plan(hold(), -60, -40, 30, 280), hq: plan(hold(), 0, -66, 18), mg1: plan(hold(), -30, -30, 2), mg2: plan(hold(), 30, -30, 2), mg3: plan(hold(), 0, -26, 2), mor: plan(hold(), 40, -66, 3) },
+        best: { p3: plan(hold(), 0, 46, 44), p2: plan(hold(), 54, 14, 34, 60), p1: plan(hold(), -54, 14, 34, 300), hq: plan(hold(once('p3', 'breaks'), [0, 24]), 0, 6, 20), mg1: plan(hold(), -24, 42, 2), mg2: plan(hold(), 24, 42, 2), mg3: plan(hold(), 0, 36, 2), mor: plan(hold(), 0, -40, 3) },
+      },
+    },
+    {
+      name: '59th Division', short: 'Chinese', color: '#b03a2f', flag: 'china', music: 'china',
+      units: [
+        theirs('a1', 'First company, over the saddle', 'pva', 120, 4, 128, 24, { note: 'They have marched here at night for two weeks, in canvas shoes. Many already have frostbite.' }, charge(at(2))), theirs('a2', 'Assault company', 'pvasmg', 80, 6, 164, 20, charge(at(16))), theirs('b1', 'Company on the west slope', 'pva', 120, 150, 40, 24, { face: 265 }, charge(at(38))), theirs('b2', 'Company on the east slope', 'pva', 120, -156, 30, 24, { face: 95 }, charge(at(64))),
+        theirs('a3', 'Second wave over the saddle', 'pva', 110, -30, 160, 22, charge(at(92))), theirs('c1', 'Reserve assault company', 'pvasmg', 80, 60, 150, 20, charge(at(118))), theirs('mg', 'Maxim guns on the rocky ridge', 'pvamaxim', 6, 14, 118, 2), theirs('c2', 'Last company', 'pva', 110, -80, 140, 22, charge(at(146))),
+      ],
+      play: {
+        who: 'The officers of the 59th Division', goal: { kind: 'take', zone: [0, 8, 26], t: 220 }, time: 222,
+        task: 'Take the hill and close the road.',
+        brief: 'Nobody believed that 120,000 men could cross these mountains without being seen, and you did it by lying still under white sheets whenever a plane came over. Now the road south has to be cut, and one company of Americans is sitting on the place where you would cut it. You have no artillery and no radios below the regiment. You have bugles, and whistles, and seven hundred men.',
+        tip: 'Their machine guns point at the saddle. If you only come over the saddle, they will stop you there. Come from three sides in the same minute.',
+        zone: [[-170, 104, 170, 172], [120, -60, 172, 104], [-172, -60, -120, 104]],
+        start: { a1: plan(charge()), a2: plan(charge(at(30))), b1: plan(charge(at(60))), b2: plan(charge(at(90))), a3: plan(charge(at(120))), c1: plan(hold()), c2: plan(hold()), mg: plan(hold()) },
+        best: { a1: plan(charge(at(10)), 2, 116, 26), a2: plan(charge(at(14)), 4, 140, 20), b1: plan(charge(at(6)), 132, 30, 24, 265), b2: plan(charge(at(6)), -134, 26, 24, 95), a3: plan(charge(at(12)), -50, 124, 22), c1: plan(charge(at(20)), 60, 120, 20), c2: plan(charge(at(22)), -128, 80, 22, 110), mg: plan(hold(), 10, 112, 2) },
+      },
+    },
+  ],
+  numbers: 'About 240 men, Marines and a few Navy medics, against a force that grew to more than 1,400. They held for five nights. Eighty-two of them could still walk down.',
+  after: 'The first night cost the company 74 men and the attackers around 450. Barber was shot in the leg and ran the rest of the battle from a stretcher. He was told he could leave and said that if he did, nobody would get out. On the sixth day a battalion that had climbed over the mountains in the dark reached him. The road stayed open, and the division came down it with its wounded and most of its trucks.',
 };

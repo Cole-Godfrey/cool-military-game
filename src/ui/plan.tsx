@@ -4,7 +4,7 @@ import { play, ui, type UnitView } from '../game/session.ts';
 import { TROOPS } from '../game/troops.ts';
 import type { Order, Orders, Shape, When } from '../sim/types.ts';
 import { session, sheet } from './app.tsx';
-import { Btn, Mute, num, Pick, round, Sym } from './bits.tsx';
+import { Btn, mmss, Mute, num, Pick, round, Sym } from './bits.tsx';
 import { useCover } from './cover.ts';
 
 const ORDER: Record<Order, string> = { hold: 'Hold', advance: 'Advance', charge: 'Charge', skirmish: 'Skirmish' };
@@ -38,7 +38,7 @@ function Card({ u }: { u: UnitView }) {
   const orders: Order[] = T.kind === 'crew' ? ['hold'] : shooter ? ['hold', 'advance', 'charge', 'skirmish'] : ['hold', 'advance', 'charge'];
   return (
     <section class="card" aria-label={u.name}>
-      <div class="who"><div class="name"><h2>{u.name}</h2><button type="button" class="link" onClick={() => { ui.sel.value = null; ui.route.value = false; }}>Close</button></div><p>{strength}{u.leader ? `, led by ${u.leader}` : ''}. {u.note}</p>{!u.fixed && T.kind !== 'crew' && <p class="files">{sp.files ? `${sp.files} wide, ${Math.ceil(u.n / sp.files)} deep. ` : ''}{canWiden(u, o.shape) ? 'Pull the side handles to make the line wider or narrower.' : ''}</p>}{u.fixed && <p class="files">This unit has to stay where it is.</p>}</div>
+      <div class="who"><div class="name"><h2>{u.name}</h2><button type="button" class="link" onClick={() => { ui.sel.value = null; ui.route.value = false; }}>Close</button></div><p>{strength}{u.leader ? `, led by ${u.leader}` : ''}.{u.arrive ? ` Arrives ${mmss(u.arrive)} into the battle.` : ''} {u.note}</p>{!u.fixed && T.kind !== 'crew' && <p class="files">{sp.files ? `${sp.files} wide, ${Math.ceil(u.n / sp.files)} deep. ` : ''}{canWiden(u, o.shape) ? 'Pull the side handles to make the line wider or narrower.' : ''}</p>}{u.fixed && <p class="files">This unit has to stay where it is.</p>}</div>
       <div class="set">
         {orders.length > 1 && <div class="field-row"><h3>Orders</h3><Pick label="Orders" value={act} set={v => set({ do: v })} items={orders.map(k => [k, ORDER[k]])} /><p>{TELL[act]}</p></div>}
         {shapes.length > 1 && <div class="field-row"><h3>Formation</h3><Pick label="Formation" value={o.shape ?? 'line'} set={v => set({ shape: v })} items={shapes.map(k => [k, SHAPE[k][0]])} /><p>{SHAPE[o.shape ?? 'line'][1]}</p></div>}

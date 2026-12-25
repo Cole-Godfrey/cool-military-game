@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { save } from '../game/daily.ts';
 import { type Session, ui, type UnitView } from '../game/session.ts';
 import { session } from './app.tsx';
-import { Sym } from './bits.tsx';
+import { mmss, Sym } from './bits.tsx';
 
 type Box = [left: number, top: number, right: number, bottom: number];
 const hits = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
@@ -20,7 +20,7 @@ function place(s: Session, box: HTMLElement, lift: number[]) {
     const i = q.u.i; lift[i] = (lift[i] ?? 0) + (up - (lift[i] ?? 0)) * 0.25; q.y -= lift[i]; q.el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`;
   }
   if (plan) shown.sort((a, b) => +(b.u.id === ui.sel.value) - +(a.u.id === ui.sel.value) || +b.u.mine - +a.u.mine);
-  for (const q of shown) { let name = plan && (near || (q.u.mine && q.u.id === ui.sel.value)); if (name) { const w = q.u.name.length * 3.5 + 9, b: Box = [q.x - w, q.y - 43, q.x + w, q.y - 21]; if (q.u.id !== ui.sel.value && taken.some(t => hits(b, t))) name = false; else taken.push(b); } q.el.classList.toggle('named', name); }
+  for (const q of shown) { let name = plan && (near || (q.u.mine && q.u.id === ui.sel.value)); if (name) { const w = (q.u.name.length + (q.u.arrive ? 9 : 0)) * 3.5 + 9, b: Box = [q.x - w, q.y - 43, q.x + w, q.y - 21]; if (q.u.id !== ui.sel.value && taken.some(t => hits(b, t))) name = false; else taken.push(b); } q.el.classList.toggle('named', name); }
 }
 // the little signs that float over each unit
 export function Tags() {
@@ -31,6 +31,6 @@ export function Tags() {
   return (
     <div class="tags" ref={box}>{ui.units.value.map(u => (
       <button type="button" key={u.i} tabIndex={-1} class={`tag${u.broken ? ' broke' : ''}${u.mine && ui.sel.value === u.id ? ' on' : ''}`} onClick={() => press(u)} aria-label={u.name}>
-        <Sym kind={u.kind} shot={u.shot} color={u.color} off={u.broken} />{ph !== 'plan' && !u.broken && <i class={u.mor < 38 ? 'low' : ''} style={{ width: `${Math.max(0, u.ready / u.n) * 100}%` }} />}<b>{u.name}</b>
+        <Sym kind={u.kind} shot={u.shot} color={u.color} off={u.broken} />{ph !== 'plan' && !u.broken && <i class={u.mor < 38 ? 'low' : ''} style={{ width: `${Math.max(0, u.ready / u.n) * 100}%` }} />}<b>{u.name}{ph === 'plan' && u.arrive ? `, at ${mmss(u.arrive)}` : ''}</b>
       </button>))}</div>);
 }

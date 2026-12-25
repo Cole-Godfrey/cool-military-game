@@ -99,6 +99,58 @@ export const rocroi: Battle = {
   after: 'Each side won on its own right. Enghien, instead of chasing, led his horsemen all the way round behind the Spanish army and hit the other wing from the back. The tercios stood in a square and threw back three assaults before cannon broke it. Asked how many they had been, a Spanish captain answered: count the dead.',
 };
 
+export const naseby: Battle = {
+  id: 'naseby', name: 'Naseby', date: '14 June 1645', day: [6, 14], year: 1645, place: 'Northamptonshire, England', era: 'English Civil War', men: 15,
+  field: {
+    size: 480, geo: [52.413, -0.99, 350, 4], relief: 0.3, biome: 'green', sky: 'gusty', sun: 118, wind: 0.8, forest: 0.3, forestKind: ['oak', 'beech'], bushes: 3, rocks: 0,
+    edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.85 }, { t: 'ridge', pts: [[-250, -76], [-80, -68], [80, -66], [250, -78]], w: 58, h: 8 }, { t: 'ridge', pts: [[-250, 104], [-60, 96], [80, 98], [250, 108]], w: 56, h: 8 }],
+    paint: [
+      { t: 'hedge', pts: [[158, -96], [154, -40], [159, 20], [154, 84]] }, { t: 'hedge', pts: [[158, -96], [204, -100]] }, { t: 'hedge', pts: [[154, 84], [214, 90]] }, { t: 'rough', poly: [[-206, -20], [-112, -26], [-106, 36], [-198, 44]] }, { t: 'crop', poly: [[-204, -18], [-120, -24], [-112, 34], [-198, 40]], crop: 'scrub' }, { t: 'crop', poly: [[-90, -170], [-10, -176], [-6, -116], [-86, -110]], crop: 'wheat' }, { t: 'crop', poly: [[20, -178], [110, -172], [104, -118], [24, -114]], crop: 'plough' }, { t: 'crop', poly: [[-60, 140], [40, 136], [44, 196], [-56, 200]], crop: 'wheat' }, { t: 'marsh', poly: [[60, 2], [124, -2], [128, 26], [66, 30]] }, { t: 'river', pts: [[-250, 26], [-170, 12], [-104, 20], [-52, 6], [-10, 16], [44, 6], [92, 16], [150, 4], [250, 22]], w: 2.2, d: 0.5, shallow: true },
+      { t: 'road', pts: [[-20, -240], [-14, -160], [4, -90], [-4, 20], [10, 120], [0, 240]], w: 4 }, ...houses('windmill', [58, -158, 20, 6, 6, 9]), ...houses('farm', [-128, -196, 10, 7, 12, 3.4], [-146, -186, 80, 6, 10, 3], [-120, -214, 40, 6, 11, 3.2]), ...houses('church', [-160, -210, 0, 9, 22, 7]), ...props('wagonopen', [140, -186, 30], [152, -178, 70], [164, -190, 10], [146, -198, 100], [176, -180, 40]), ...props('wagon', [158, -202, 80], [170, -206, 20]), { t: 'trees', at: [[-180, -170], [-104, -180], [190, -140], [200, 40], [176, 130], [-190, 90], [-176, 150]], kind: 'oak' },
+    ],
+  },
+  sides: [
+    {
+      name: 'Parliament', short: 'Parliament', color: '#c2572b', flag: 'parliament', music: 'psalm',
+      units: [
+        mine('cr1', 'Cromwell\'s Ironsides', 'ironside', 100, -108, -42, 34, { leader: { name: 'Oliver Cromwell', look: 'ironside' }, note: 'He arrived yesterday. The whole army cheered.' }), mine('cr2', 'Rossiter and Fiennes', 'nmahorse', 80, -108, -74, 30), mine('cr3', 'Cromwell\'s reserve', 'nmahorse', 60, -108, -104, 26),
+        mine('ir1', 'Ireton\'s horse', 'nmahorse', 100, 102, -42, 34, { leader: { name: 'Henry Ireton', look: 'ironside' }, note: 'He was made commander of this wing this morning.' }), mine('ir2', 'Ireton\'s second line', 'nmahorse', 70, 102, -76, 28),
+        mine('mu1', 'Musketeers of Fairfax and Montagu', 'nmafoot', 100, -40, -42, 28), mine('pik', 'Pikemen of the front line', 'nmapike', 96, 2, -42, 16, { leader: { name: 'Philip Skippon', look: 'musketeer' }, note: 'More than half of the foot are new men, taken off the street this spring.' }), mine('mu2', 'Musketeers of Waller and Skippon', 'nmafoot', 100, 44, -42, 28),
+        mine('res', 'Rainsborough, Hammond and Pride', 'nmafoot', 110, 4, -84, 30, { note: 'The second line of foot.' }), mine('oke', 'Okey\'s dragoons', 'nmadrag', 46, 174, -10, 23, { face: 270, note: 'They have left their horses with every tenth man and lined the hedge.' }), mine('gun', 'Field guns', 'nmagun', 15, 2, -34, 3),
+      ],
+      play: {
+        who: 'Sir Thomas Fairfax', goal: { kind: 'rout', share: 0.7 }, time: 230,
+        task: 'Destroy the king\'s army.',
+        brief: 'Parliament has thrown out its lords and built a new army on regular pay, with red coats and Bible readings. The king\'s officers call it the New Noddle. It has never fought a battle. Across the shallow valley stand the king, his nephew Rupert, who has not lost a charge in three years, and foot regiments that have been doing this since 1642. You have half as many men again as they do.',
+        tip: 'Rupert will break the wing he hits, and then he will not be able to stop his men. The question is what your own other wing does after it has won.',
+        zone: [[-200, -190, 150, -24], [160, -92, 210, 80]],
+        start: { cr1: plan(hold(), -60, -100, 34), cr2: plan(hold(), 0, -120, 30), cr3: plan(hold(), 60, -120, 26), ir1: plan(hold(), 110, -60, 34), ir2: plan(hold(), 110, -90, 28), mu1: plan(hold(), -60, -50, 28), pik: plan(hold(), -20, -50, 16), mu2: plan(hold(), 20, -50, 28), res: plan(hold(), 60, -50, 30), oke: plan(hold()), gun: plan(hold(), -100, -50, 3) },
+        best: { cr1: plan(charge(start, [-108, 20]), -108, -36, 34), cr2: plan(charge(at(26), [-90, 60], [-20, 80]), -108, -62, 30), cr3: plan(charge(at(40), [-80, 60], [0, 90]), -108, -88, 26), ir1: plan(hold(), 104, -46, 38), ir2: plan(charge(once('ir1', 'fights')), 104, -78, 28), mu1: plan(hold(), -42, -38, 30), pik: plan(hold(), 0, -38, 18), mu2: plan(hold(), 42, -38, 30), res: plan(advance(once('mu1', 'fights')), 4, -70, 34), oke: plan(hold(), 172, -10, 23, 270), gun: plan(hold(), 0, -30, 3) },
+      },
+    },
+    {
+      name: 'The king\'s army', short: 'Royalists', color: '#2f5da8', flag: 'royalist', music: 'cavalier',
+      units: [
+        theirs('ru1', 'Rupert\'s horse', 'cavalier', 100, 104, 62, 34, { leader: { name: 'Prince Rupert of the Rhine', look: 'cavalier' }, note: 'He is twenty-five and commands the whole army. He is about to lead the charge himself and command none of it.' }, charge(at(3))), theirs('ru2', 'Northampton\'s horse', 'cavalier', 56, 104, 94, 28, charge(at(12))),
+        theirs('lan', 'Langdale\'s Northern Horse', 'northern', 100, -108, 60, 34, { note: 'They wanted to go home to Yorkshire and were brought here instead.' }, charge(at(16))),
+        theirs('ast', 'Astley\'s foot', 'royalmusk', 90, 46, 54, 26, { leader: { name: 'Lord Astley', look: 'musketeer' }, note: 'He is sixty-six. Before one battle he prayed: "If I forget thee, do not thou forget me. March on, boys."' }, charge(at(5))), theirs('bar', 'Bard\'s pikemen', 'pikeman', 72, 2, 54, 14, charge(at(5))), theirs('lis', 'Lisle\'s foot', 'royalmusk', 84, -42, 54, 26, charge(at(7))),
+        theirs('blu', 'Rupert\'s Bluecoats', 'bluecoat', 56, 20, 92, 16, { note: 'They will not leave the field alive, and it will take three attacks to make sure of it.' }, advance(at(40), [10, 40])), theirs('kin', 'The King\'s Lifeguard', 'cavalier', 50, -24, 118, 20, { leader: { name: 'Charles I', look: 'gustavus' }, note: 'The last reserve.' }, charge(once('lan', 'breaks'))), theirs('gun', 'Royalist guns', 'roygun', 10, 24, 64, 2),
+      ],
+      play: {
+        who: 'Charles I and Prince Rupert', goal: { kind: 'rout', share: 0.6 }, time: 240, rules: [{ kind: 'keep', unit: 'kin' }],
+        task: 'Beat the New Model Army and keep the king alive.',
+        brief: 'You have 9,000 men and they have at least 13,000. Your scouts could not find them this morning, so Rupert rode out himself and found all of them. You could still walk away to the north. But these are raw recruits, the wind is behind you, and your foot are the best soldiers left in England.',
+        tip: 'Your foot can beat twice their number of recruits, but only if nobody rides into their side. Somebody has to keep Cromwell busy, and somebody has to stop Rupert\'s men from chasing all the way to the baggage.',
+        zone: [[-170, 40, 144, 160]],
+        start: { ru1: plan(charge()), ru2: plan(charge()), lan: plan(charge()), ast: plan(hold()), bar: plan(hold()), lis: plan(hold()), blu: plan(hold()), kin: plan(charge()), gun: plan(hold()) },
+        best: { ru1: plan(charge(), 104, 48, 34), ru2: plan(charge(at(16), [90, -20], [50, -70]), 100, 76, 26), lan: plan(hold(), -100, 84, 40), ast: plan(charge(), 42, 46, 26), bar: plan(charge(at(1)), 2, 48, 14), lis: plan(charge(), -40, 46, 26), blu: plan(advance(at(14)), -66, 62, 14), kin: plan(hold(), -60, 110, 24), gun: plan(hold(), 24, 60, 2) },
+      },
+    },
+  ],
+  numbers: 'About 13,500 men for Parliament and 9,000 for the king. A thousand royalists were killed and 4,500 taken prisoner. Parliament lost around 400.',
+  after: 'Rupert broke Ireton\'s wing and rode on for the baggage train a mile behind, where the guards refused to surrender. Cromwell beat the Northern Horse, stopped, and turned on the king\'s foot. Charles wanted to lead his lifeguard in. A Scottish earl grabbed his bridle, swore at him and turned the horse round, and the whole reserve took it for an order to leave. In the king\'s baggage they found his letters asking for Irish and French troops, and printed them. The war was over within a year.',
+};
+
 export const vienna: Battle = {
   id: 'vienna', name: 'Vienna', date: '12 September 1683', day: [9, 12], year: 1683, place: 'Kahlenberg, above Vienna', era: 'Great Turkish War', men: 70,
   field: {
@@ -195,6 +247,58 @@ export const culloden: Battle = {
   ],
   numbers: 'About 7,800 government troops against 5,500 Jacobites. Up to 2,000 Jacobites died in under an hour. The army reported 50 killed.',
   after: 'The clans stood under cannon fire for longer than anyone should, then charged through bog and grapeshot. Some reached Barrell\'s regiment and cut into it, and died there. The rest was a chase. Charles escaped to Skye dressed as a maid. Tartan and bagpipes were restricted, the chiefs lost their power, and the emptying of the Highlands began.',
+};
+
+export const plassey: Battle = {
+  id: 'plassey', name: 'Plassey', date: '23 June 1757', day: [6, 23], year: 1757, place: 'Palashi, Bengal', era: 'Seven Years\' War', men: 12,
+  field: {
+    size: 480, geo: [23.79, 88.255, 0, 4], relief: 0.1, biome: 'india', sky: 'storm', sun: 215, haze: 1.6, weather: 'rain', wind: 0.6, forest: 0.18, forestKind: ['mango', 'palm'], bushes: 4, rocks: 0,
+    edits: [{ t: 'level', at: [0, 0], r: 260, k: 0.95 }, { t: 'ridge', pts: [[-6, 36], [-10, 60], [6, 76], [32, 74], [44, 56]], w: 6, h: 2.2 }],
+    paint: [
+      { t: 'sea', edge: 'w', at: 168, wob: 8, wide: 150 }, { t: 'wood', poly: [[-78, -196], [112, -196], [112, -66], [-78, -66]], n: 58, kind: 'mango' }, { t: 'breastwork', pts: [[-82, -58], [16, -60], [114, -58]], style: 'earth' }, { t: 'breastwork', pts: [[-84, -190], [-84, -60]], style: 'earth' },
+      { t: 'river', pts: [[8, 52], [28, 54]], w: 22, d: 1.6 }, { t: 'river', pts: [[70, 6], [80, 8]], w: 14, d: 1.4 }, { t: 'mud', poly: [[-60, -30], [60, -34], [70, 20], [-70, 24]] }, { t: 'crop', poly: [[-170, -40], [-90, -44], [-86, 60], [-166, 66]], crop: 'plough' }, { t: 'crop', poly: [[-60, 90], [60, 96], [54, 150], [-66, 146]], crop: 'stubble' },
+      { t: 'breastwork', pts: [[130, 182], [60, 178], [-40, 180]], style: 'earth' }, ...houses('lodge', [140, -32, 200, 12, 9, 5]), ...houses('mud', [-150, -150, 10, 6, 9, 2.8], [-134, -164, 60, 6, 8, 2.6], [-160, -170, 100, 6, 9, 2.8], [-142, -138, 30, 5, 7, 2.6]), { t: 'trees', at: [[-146, -146], [-130, -178], [148, 40], [150, 96], [-110, 120], [90, 130]], kind: 'palm' }, ...props('tentround', [20, 206], [44, 212], [-10, 208], [70, 204]), ...props('otag', [0, 226, 0]), ...props('boat', [160, -80, 80], [162, -96, 95], [159, -112, 84]), ...props('cart', [30, -90, 40], [60, -96, 100]), ...props('barrels', [0, -72], [44, -72]),
+      { t: 'road', pts: [[-240, -90], [-120, -96], [-90, -40], [-70, 60], [-50, 240]], w: 5 },
+    ],
+  },
+  sides: [
+    {
+      name: 'The East India Company', short: 'British', color: '#b0342b', flag: 'eic', music: 'grenadiers',
+      units: [
+        mine('f39', '39th Foot', 'redcoat', 40, 10, -66, 14, { leader: { name: 'Robert Clive', look: 'redcoat' }, note: 'Primus in Indis, their colours will say, first in India. They are here because the Company hired them.' }), mine('eur', 'Madras and Bengal Europeans', 'redcoat', 46, 44, -66, 16, { note: 'The Company\'s own white soldiers.' }), mine('sp1', 'Madras sepoys', 'sepoy', 60, 86, -66, 20), mine('sp2', 'Bengal sepoys', 'sepoy', 60, -28, -66, 20, { note: 'The new Red Battalion, six months old.' }), mine('sp3', 'Sepoys of the left', 'sepoy', 56, -62, -72, 19),
+        mine('g1', 'Right-hand guns', 'eicgun', 15, -10, -64, 3, { note: 'The gunners brought tarpaulins. It will turn out to matter.' }), mine('g2', 'Left-hand guns', 'eicgun', 15, 64, -64, 3, { note: 'Fifty sailors help to pull them.' }),
+      ],
+      play: {
+        who: 'Colonel Robert Clive', goal: { kind: 'take', zone: [18, 60, 24], t: 230 }, time: 232,
+        task: 'Take the pond and its earth bank, where the French guns are.',
+        brief: 'You have 3,000 men in a mango orchard with a mud wall round it. The Nawab of Bengal has 50,000 in a half circle around you. One of his generals, Mir Jafar, has a signed agreement with you to change sides, and has sent word that he will. He has been sending word for weeks. If he does not, you have marched here to be wiped out. It has just started to rain.',
+        tip: 'His cavalry has to cross open mud to reach you, and wet powder does not burn. Let them come to the wall first, and go forward when they are gone.',
+        zone: [[-78, -190, 112, -56]],
+        start: { f39: plan(advance()), eur: plan(advance()), sp1: plan(advance()), sp2: plan(advance()), sp3: plan(advance()), g1: plan(hold(), 0, -100, 3), g2: plan(hold(), 40, -100, 3) },
+        best: { f39: plan(advance(at(96), [16, 20]), 8, -64, 14), eur: plan(advance(at(96), [36, 20]), 46, -64, 16), sp1: plan(advance(at(104), [60, 30]), 88, -64, 20), sp2: plan(advance(at(100), [-10, 20]), -30, -64, 20), sp3: plan(hold(), -64, -64, 19), g1: plan(hold(), -10, -62, 3), g2: plan(hold(), 66, -62, 3) },
+      },
+    },
+    {
+      name: 'The Nawab of Bengal', short: 'Bengal', color: '#2f7a5a', flag: 'bengal', music: 'india',
+      units: [
+        theirs('mir', 'Mir Madan\'s horse', 'mughalcav', 130, -20, 100, 34, { leader: { name: 'Mir Madan', look: 'e_lodi' }, note: 'The one general whose loyalty nobody has asked about, because nobody had to.' }, charge(at(10))), theirs('mi2', 'Horse of Bahadur Khan', 'mughalcav', 110, 70, 104, 32, charge(at(26))),
+        theirs('moh', 'Mohan Lal\'s swordsmen', 'nawabfoot', 160, -56, 60, 32, { leader: { name: 'Mohan Lal', look: 'saracen' } }, charge(at(48))), theirs('mo2', 'Bengal swordsmen', 'nawabfoot', 150, 92, 60, 30, charge(at(64))), theirs('mat', 'Matchlockmen at the pond', 'nawabgun', 100, 22, 86, 28), theirs('ma2', 'Matchlockmen of the left', 'nawabgun', 90, -26, 34, 26, hold()),
+        theirs('stf', 'St Frais and his Frenchmen', 'stfrais', 20, 18, 34, 4, { note: 'Fifty Frenchmen from Chandernagore, which the British burned in March. They have their own reasons for being here.' }), theirs('gun', 'The Nawab\'s heavy guns', 'nawabcannon', 12, 84, 40, 3, { note: 'Each one sits on a stage six feet high, pulled by forty oxen and pushed by an elephant.' }),
+        theirs('jaf', 'Mir Jafar\'s division', 'mughalbow', 90, -196, 40, 30, { face: 90, fixed: true, note: 'He commands a third of the army. He has not moved all morning, and he has not said why.' }), theirs('yar', 'Yar Lutuf Khan\'s division', 'nawabfoot', 90, -200, -40, 26, { face: 90, fixed: true, note: 'Also standing still.' }), theirs('dur', 'Rai Durlabh\'s division', 'nawabfoot', 90, -150, 130, 26, { face: 130, fixed: true, note: 'Standing still as well.' }),
+      ],
+      play: {
+        who: 'Siraj ud-Daulah, Nawab of Bengal', goal: { kind: 'take', zone: [16, -96, 30], t: 230 }, time: 232,
+        task: 'Take the mango grove.',
+        brief: 'You are twenty-four and have ruled Bengal, the richest province in India, for fourteen months. Fifty thousand men stood in line this morning. More than half of them belong to three generals who are not answering your messages. What you really have is Mir Madan, Mohan Lal and a few Frenchmen, and that should still be enough. The clouds are coming up. Nobody has covered the powder.',
+        tip: 'Do not count on the men who are standing still. One wave after another will be shot down at the wall, so everybody who is still yours has to reach it together.',
+        zone: [[-110, 26, 150, 160]],
+        start: { mir: plan(charge()), mi2: plan(charge(at(30))), moh: plan(charge(at(50))), mo2: plan(charge(at(70))), mat: plan(hold()), ma2: plan(hold()), stf: plan(hold()), gun: plan(hold()) },
+        best: { mir: plan(charge(at(22), [-96, 0]), -80, 60, 28), mi2: plan(charge(at(24), [110, 0]), 120, 60, 24), moh: plan(charge(at(4)), -30, 34, 36), mo2: plan(charge(at(4)), 60, 34, 34), mat: plan(advance(at(6)), 16, 90, 28), ma2: plan(advance(at(2)), -70, 34, 26), stf: plan(hold(), 18, 32, 4), gun: plan(hold(), 96, 40, 3) },
+      },
+    },
+  ],
+  numbers: 'About 3,000 on the British side, two thirds of them Indian sepoys, against around 50,000, of whom perhaps 12,000 fought. The Company lost 22 killed. The Nawab lost about 500.',
+  after: 'At noon it rained for half an hour and the Nawab\'s powder was soaked. Mir Madan thought the British guns must be wet too and charged them. They had been covered. He was killed, the Nawab asked Mir Jafar for advice, and Mir Jafar told him to call the army back. Siraj ud-Daulah was caught and killed nine days later. Mir Jafar got his throne and paid for it with most of the treasury, and a trading company found that it owned a country.',
 };
 
 export const leuthen: Battle = {
@@ -575,6 +679,54 @@ export const waterloo: Battle = {
   ],
   numbers: '68,000 under Wellington, 73,000 French, and 50,000 Prussians by evening. Some 45,000 men were killed or wounded in an area of three square miles.',
   after: 'The French went at the farm all day, at the ridge with infantry at two, and with ten thousand horsemen at four. The squares held. At seven the Guard walked up the slope and, for the first time ever, walked back down. By then the Prussians were behind the French right. "The nearest run thing you ever saw in your life," said Wellington. Napoleon died on an island six years later.',
+};
+
+export const chacabuco: Battle = {
+  id: 'chacabuco', name: 'Chacabuco', date: '12 February 1817', day: [2, 12], year: 1817, place: 'North of Santiago, Chile', era: 'Spanish American wars of independence', men: 5,
+  field: {
+    size: 460, geo: [-32.995, -70.69, 185, 3.5], relief: 0.4, biome: 'mexico', sky: 'summer', sun: 250, wind: 0.4, forest: 0.1, forestKind: ['acacia', 'cypress'], bushes: 9, rocks: 3,
+    edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.8 }, { t: 'hill', at: [-104, 112], r: 58, h: 19, flat: 0.15 }, { t: 'hill', at: [112, 104], r: 60, h: 23, flat: 0.15 }, { t: 'ridge', pts: [[-60, 92], [0, 82], [70, 90]], w: 34, h: 5 }, { t: 'hill', at: [-200, -90], r: 74, h: 30, flat: 0.1 }, { t: 'hill', at: [196, -80], r: 80, h: 32, flat: 0.1 }, { t: 'tilt', dir: 180, from: 60, to: 210, h: 16 }],
+    paint: [
+      { t: 'road', pts: [[30, -230], [16, -140], [-6, -40], [8, 60], [0, 230]], w: 4.5 }, { t: 'river', pts: [[-230, 20], [-110, 34], [-20, 26], [90, 40], [230, 30]], w: 3, d: 0.7, shallow: true }, { t: 'rough', poly: [[-130, -30], [-40, -36], [-34, 16], [-124, 20]] }, { t: 'crop', poly: [[-40, 160], [50, 164], [46, 212], [-44, 208]], crop: 'wheat' },
+      ...houses('mission', [10, 146, 90, 8, 24, 4.4], [-18, 158, 0, 7, 14, 4]), { t: 'wall', pts: [[34, 136], [-30, 134]], style: 'mud' }, { t: 'trees', at: [[40, 150], [46, 164], [-40, 150], [-46, 166], [-30, 172]], kind: 'poplar' }, ...props('cart', [24, 158, 40]), ...props('well', [-4, 162]), ...props('barrels', [-24, 142]),
+    ],
+  },
+  sides: [
+    {
+      name: 'The Army of the Andes', short: 'Patriots', color: '#3f8fc0', flag: 'andes', music: 'andes',
+      units: [
+        mine('b7', '7th Battalion', 'andes', 116, -34, -60, 40, { note: 'Freed slaves from Mendoza and San Juan. Their owners were paid, and they were promised that the freedom would last.' }), mine('b8', '8th Battalion', 'andes', 116, 34, -60, 40, { leader: { name: 'Bernardo O\'Higgins', look: 'sanmartin' }, note: 'Also freed slaves. O\'Higgins is the son of an Irishman who became viceroy of Peru.' }), mine('gr1', 'Grenadiers of Zapiola', 'andesgren', 66, 0, -96, 22, { leader: { name: 'José de San Martín', look: 'sanmartin' }, note: 'He built this army for three years to do this one thing. He is so ill that he rides holding on to the saddle.' }), mine('gun', 'Mountain guns', 'andesgun', 10, 0, -52, 2, { note: 'Carried over the mountains slung from poles.' }),
+        mine('b1', '1st Light Battalion', 'andes', 110, -214, 62, 22, { face: 90, arrive: 80, fixed: true, leader: { name: 'Miguel Estanislao Soler', look: 'sanmartin' }, note: 'Soler\'s division took the longer road round.', ai: [advance(start)] }), mine('b11', '11th Battalion', 'andes', 116, -214, 100, 22, { face: 90, arrive: 88, fixed: true, ai: [advance(start)] }), mine('gr2', 'Necochea\'s grenadiers', 'andesgren', 44, -214, 136, 15, { face: 90, arrive: 84, fixed: true, ai: [charge(start)] }),
+      ],
+      play: {
+        who: 'General José de San Martín', goal: { kind: 'rout', share: 0.75 }, time: 220,
+        task: 'Break the royalist army before it can fall back on Santiago.',
+        brief: 'You have brought 4,000 men over the Andes by passes more than four kilometres up, in three weeks, with cattle, cannon and onions against the thin air. Half the mules and most of the horses died. Below you is the road to Santiago with a royalist army across it. Soler is taking half the men round by the west. O\'Higgins has the other half here in front, and orders to wait for him.',
+        tip: 'Soler comes in on your right after about a minute and a half. If the men in front attack before that, they will be outnumbered and uphill.',
+        zone: [[-150, -150, 150, -28]],
+        start: { b7: plan(charge()), b8: plan(charge()), gr1: plan(charge()), gun: plan(hold(), 0, -130, 2) },
+        best: { b7: plan(advance(at(72)), -40, -34, 40), b8: plan(advance(at(72)), 30, -34, 40), gr1: plan(charge(at(98), [60, 10]), 84, -50, 22), gun: plan(hold(), -4, -30, 2) },
+      },
+    },
+    {
+      name: 'The royalist army', short: 'Royalists', color: '#b5892e', flag: 'spain', music: 'realista',
+      units: [
+        theirs('tal', 'Talavera Regiment', 'royalist', 110, 24, 76, 38, { leader: { name: 'Rafael Maroto', look: 'wellington' }, note: 'Veterans from Spain, and hated here. Maroto took command yesterday.' }), theirs('chi', 'Chiloé Battalion', 'royalist', 104, -44, 80, 36, { note: 'Islanders from the far south of Chile, loyal to the king to the end.' }), theirs('val', 'Valdivia Battalion', 'royalist', 84, 72, 92, 30), theirs('com', 'Light companies', 'royalist', 40, -100, 106, 20, { note: 'On the hill that covers the left.' }),
+        theirs('car', 'Carabineers of Abascal', 'royalcav', 56, 10, 116, 20, {}, charge(once('tal', 'fights'))), theirs('gun', 'Two guns', 'royalgun', 10, -8, 72, 2),
+      ],
+      play: {
+        who: 'Brigadier Rafael Maroto', goal: { kind: 'hold', zone: [6, 86, 30], t: 210 }, time: 212,
+        task: 'Hold the road to Santiago.',
+        brief: 'They told you nobody could bring an army over those mountains, and that the real attack would come in the south. So the king\'s soldiers are spread over four hundred miles of Chile, and you have been given fifteen hundred of them and one night to find a place to stand. Reinforcements are on the way. They will be here tomorrow.',
+        tip: 'The first attack comes from the front and you can beat it. The dangerous one comes down on your left a little later. Keep something back for it.',
+        zone: [[-130, 56, 130, 150]],
+        start: { tal: plan(advance()), chi: plan(advance()), val: plan(advance()), com: plan(advance()), car: plan(charge()), gun: plan(hold()) },
+        best: { tal: plan(hold(), 20, 74, 38), chi: plan(hold(), -46, 78, 36), val: plan(hold(at(86), [-60, 104]), 10, 100, 20), com: plan(hold(), -92, 100, 20, 250), car: plan(charge(once('b1', 'fights')), 50, 104, 20), gun: plan(hold(), -8, 70, 2) },
+      },
+    },
+  ],
+  numbers: 'About 3,600 patriots in two columns against 1,500 to 2,000 royalists. Five hundred royalists were killed and 600 captured. The patriots counted 12 dead on the day, and another 120 who died of their wounds.',
+  after: 'O\'Higgins did not wait. He attacked uphill, was thrown back, and attacked again with his sword in his hand, and at that moment Soler came over the western ridge. The royalists formed a square round the farm and were cut down in it. San Martín walked into Santiago two days later and was offered the government. He said no, and it went to O\'Higgins. The freed men of the 7th and 8th marched on to Peru. Of the 2,500 Black soldiers who started over the mountains with him, 143 are said to have come home.',
 };
 
 export const alamo: Battle = {

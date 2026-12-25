@@ -25,7 +25,7 @@ export class Unit {
   first = 0; n0 = 0; alive = 0; ready = 0; fleeing = 0; kills = 0; lost = 0;
   ax = 0; az = 0; face = 0; vx = 0; vz = 0; speed = 0; snugged = false; snug = new Float32Array(0);
   files = 1; shape: Shape = 'line'; owner: Int32Array = new Int32Array(0); ox: Float32Array = new Float32Array(0); oz: Float32Array = new Float32Array(0); of: Float32Array = new Float32Array(0); behind: Int32Array = new Int32Array(0);
-  order: Order = 'hold'; path: [number, number][] = []; leg = 0; when: When = { on: 'start' }; begun = false; arrived = false; script: Script[] = []; holdFire = 0;
+  order: Order = 'hold'; path: [number, number][] = []; leg = 0; when: When = { on: 'start' }; begun = false; arrived = false; script: Script[] = []; holdFire = 0; boats = 0; // boats: how many it is still climbing out of
   mor = 60; mor0 = 60; shock = 0; seen = 0; broken = false; brokeAt = -1; rallied = false;
   contact = 0; lag = 0; cx = 0; cz = 0; rad = 5; hw = 5; hd = 2; // hw, hd: half the width and depth it really covers
   front = 0; ammo = 0;
@@ -103,7 +103,7 @@ export class Sim {
   private place(u: Unit, k: number): [number, number] { const s = sin(u.face), c = cos(u.face), i = u.owner[k], j = u.shape === 'wall' ? 0.4 : 1; const ox = u.ox[k] + (i >= 0 ? this.jx[i] * j : 0), oz = u.oz[k] + (i >= 0 ? this.jz[i] * j : 0) + (u.snugged ? u.snug[k] : 0); return [u.ax + ox * c + oz * s, u.az - ox * s + oz * c]; }
   // hand out places again so nobody has to cross the unit
   dress(u: Unit) {
-    const l: number[] = []; for (let i = u.first; i < u.first + u.n0; i++) if (this.st[i] === S.form || this.st[i] === S.fight || this.st[i] === S.down) l.push(i); u.owner.fill(-1); u.alive = l.length + u.fleeing; const keep = u.alive; u.alive = l.length; this.shapeUp(u); u.alive = keep; const s = sin(u.face), c = cos(u.face), F = (i: number) => (this.x[i] - u.ax) * s + (this.z[i] - u.az) * c, L = (i: number) => (this.x[i] - u.ax) * c - (this.z[i] - u.az) * s;
+    const l: number[] = []; for (let i = u.first; i < u.first + u.n0; i++) if (this.st[i] === S.form || this.st[i] === S.fight || this.st[i] === S.down || (u.boats && this.st[i] === S.wait)) l.push(i); u.owner.fill(-1); u.alive = l.length + u.fleeing; const keep = u.alive; u.alive = l.length; this.shapeUp(u); u.alive = keep; const s = sin(u.face), c = cos(u.face), F = (i: number) => (this.x[i] - u.ax) * s + (this.z[i] - u.az) * c, L = (i: number) => (this.x[i] - u.ax) * c - (this.z[i] - u.az) * s;
     if (u.shape === 'square' || u.shape === 'wedge') { const free = new Set(l); for (let k = 0; k < l.length; k++) { const [px, pz] = this.place(u, k); let b = -1, bd = 1e9; for (const i of free) { const d = len(this.x[i] - px, this.z[i] - pz); if (d < bd) { bd = d; b = i; } } free.delete(b); u.owner[k] = b; this.slot[b] = k; } }
     else { const key = new Map(l.map(i => [i, F(i)])); l.sort((a, b) => key.get(b)! - key.get(a)! || a - b); const f = Math.max(1, Math.min(u.files, l.length)); for (let r = 0; r * f < l.length; r++) { const row = l.slice(r * f, (r + 1) * f).sort((a, b) => L(a) - L(b) || a - b); row.forEach((i, q) => { u.owner[r * f + q] = i; this.slot[i] = r * f + q; }); } }
     u.deadSince = 0; u.dressed = this.tick; u.snugged = false;
@@ -130,7 +130,7 @@ export class Sim {
   // ---------- one step
   step() {
     if (this.done && this.tick > this.done + 12 * HZ) return; this.tick++; this.grid(); this.foes.fill(0); for (let i = 0; i < this.n; i++) if (this.st[i] === S.fight && this.tg[i] >= 0) this.foes[this.tg[i]]++;
-    for (const u of this.units) { if (u.spec.arrive && this.st[u.first] === S.wait && this.tick >= u.spec.arrive * HZ) this.arrive(u); if (u.alive <= 0) continue; if ((this.tick + u.i) % 6 === 0) this.survey(u); if ((this.tick + u.i) % 6 === 3) { this.command(u); this.spirit(u); if (u.T.low) this.stoop(u); if (u.T.kind === 'foot') this.shelter(u); } this.march(u); if (u.T.gun) this.serve(u, false); else if (u.T.kind === 'tank') this.tanks(u); else if (u.T.shot) this.volley(u); }
+    for (const u of this.units) { if (u.spec.arrive) { const t = this.tick - u.spec.arrive * HZ; if (t === -20 || (this.tick === 1 && t > -20)) this.board(u); if (t >= 0 && this.st[u.first] === S.wait) this.arrive(u); if (t >= 0 && u.boats) this.unload(u, t); } if (u.alive <= 0) continue; if ((this.tick + u.i) % 6 === 0) this.survey(u); if ((this.tick + u.i) % 6 === 3) { this.command(u); this.spirit(u); if (u.T.low) this.stoop(u); if (u.T.kind === 'foot') this.shelter(u); } this.march(u); if (u.T.gun) this.serve(u, false); else if (u.T.kind === 'tank') this.tanks(u); else if (u.T.shot) this.volley(u); }
     for (let i = 0; i < this.n; i++) if (this.st[i] < S.dead || this.st[i] === S.stray) this.soldier(i);
     this.collide(); this.fly(); this.setup.tick?.(this, this.tick * DT); if (this.tick % 15 === 0) this.judge();
   }
@@ -155,13 +155,19 @@ export class Sim {
       if (!w) this.low[i] = 0; else if (this.low[i] !== w && (L === 3 || !this.tick || this.rng.chance(0.3))) this.low[i] = w;
     }
   }
-  private arrive(u: Unit) { u.when = u.when ?? { on: 'start' }; for (let q = 0; q < u.n0; q++) { const i = u.first + q; this.st[i] = S.form; } this.emit(E.unit, u.i, U.arrives); this.dress(u); }
+  private arrive(u: Unit) { u.when = u.when ?? { on: 'start' }; for (let q = 0; q < (u.boats || u.n0); q++) { const i = u.first + q; this.st[i] = S.form; } this.emit(E.unit, u.i, U.arrives); this.dress(u); }
+  // people who come by water wait at the bows of the nearest boats and run out one after the other
+  private board(u: Unit) {
+    if (u.T.kind !== 'foot') return; const B = this.g.boats.map(b => ({ b, d: len(b[0] - u.cx, b[1] - u.cz) })).filter(q => q.d < 45).sort((a, b) => a.d - b.d).slice(0, 3); u.boats = B.length;
+    if (B.length) for (let q = 0; q < u.n0; q++) { const i = u.first + q, [x, z, a] = B[q % B.length].b, w = Math.floor(q / B.length) % 2 ? 0.6 : -0.6; this.x[i] = x + sin(a) * 8 + cos(a) * w; this.z[i] = z + cos(a) * 8 - sin(a) * w; this.yaw[i] = a; this.vx[i] = sin(a) * 2; this.vz[i] = cos(a) * 2; }
+  }
+  private unload(u: Unit, t: number) { const out = Math.min(u.n0, (1 + Math.floor(t / (HZ * 0.3))) * u.boats); for (let q = 0; q < out; q++) { const i = u.first + q; if (this.st[i] === S.wait) this.st[i] = S.form; } if (out >= u.n0) { u.boats = 0; this.dress(u); } }
 
   // where the unit is, how tidy it is, who is close
   private survey(u: Unit) {
-    let sx = 0, sz = 0, n = 0, lag = 0, m = 0, fight = 0, fr = 0, front = 0, flee = 0, ammo = 0, down = 0; const { st, x, z } = this; if (st[u.first] === S.wait) return;
-    for (let i = u.first; i < u.first + u.n0; i++) { const s = st[i]; if (s === S.flee) { flee++; continue; } if (s >= S.dead) continue; sx += x[i]; sz += z[i]; n++; ammo += this.ammo[i]; if (s === S.down) down++; if (s === S.fight) fight++; if (s === S.form) { const [px, pz] = this.place(u, this.slot[i]); lag += Math.min(12, len(px - x[i], pz - z[i])); m++; } if (this.slot[i] >= 0 && this.slot[i] < u.files) { fr++; if (s === S.fight) front++; } }
-    u.ready = n; u.fleeing = flee; u.alive = n + flee; u.ammo = ammo; if (!n) { u.contact = 0; if (!u.broken && !flee) return; return; }
+    let sx = 0, sz = 0, n = 0, lag = 0, m = 0, fight = 0, fr = 0, front = 0, flee = 0, ammo = 0, down = 0, aboard = 0; const { st, x, z } = this; if (st[u.first] === S.wait) return;
+    for (let i = u.first; i < u.first + u.n0; i++) { const s = st[i]; if (s === S.flee) { flee++; continue; } if (s === S.wait) aboard++; if (s >= S.dead) continue; sx += x[i]; sz += z[i]; n++; ammo += this.ammo[i]; if (s === S.down) down++; if (s === S.fight) fight++; if (s === S.form) { const [px, pz] = this.place(u, this.slot[i]); lag += Math.min(12, len(px - x[i], pz - z[i])); m++; } if (this.slot[i] >= 0 && this.slot[i] < u.files) { fr++; if (s === S.fight) front++; } }
+    u.ready = n + aboard; u.fleeing = flee; u.alive = n + flee + aboard; u.ammo = ammo; if (!n) { u.contact = 0; if (!u.broken && !flee) return; return; }
     u.cx = sx / n; u.cz = sz / n; u.lag = m ? lag / m : 0; u.contact = Math.max(fr ? front / fr : 0, fight / n); let rad = 0, ll = 0, ff = 0; const sf = sin(u.face), cf = cos(u.face); for (let i = u.first; i < u.first + u.n0; i++) if (st[i] < S.flee) { const dx = x[i] - u.cx, dz = z[i] - u.cz, d = dx * dx + dz * dz, l = dx * cf - dz * sf, f = dx * sf + dz * cf; if (d > rad) rad = d; ll += l * l; ff += f * f; } u.rad = Math.sqrt(rad); u.hw = Math.min(u.rad, Math.sqrt(ll / n) * 1.73); u.hd = Math.min(u.rad, Math.sqrt(ff / n) * 1.73);
     if (u.contact > 0.08) { if (this.tick - u.foughtAt > HZ * 12) { this.emit(E.unit, u.i, U.fights); u.fightT = this.tick; } u.foughtAt = this.tick; }
     let bd = 1e9, bu = -1; for (const o of this.units) { if (!this.hostile[u.side][o.side] || o.alive <= 0 || st[o.first] === S.wait) continue; const g = this.gap(u, o), d = g + (o.broken ? 60 : 0) + (o.i === u.tgt ? -4 : 0); if (d < bd) { bd = d; bu = o.i; } } u.near = Math.max(0, bd); u.nearU = bu;

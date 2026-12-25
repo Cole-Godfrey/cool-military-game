@@ -2,7 +2,7 @@
 import { clamp } from './math.ts';
 import { G } from './types.ts';
 
-export interface GroundData { size: number; n: number; h: Float32Array; kn: number; kind: Uint8Array }
+export interface GroundData { size: number; n: number; h: Float32Array; kn: number; kind: Uint8Array; boats?: [number, number, number][] }
 
 //                     open wood deep  shal  mud   road  block trench ditch stakes ice   rough
 const FOOT = Float32Array.of(1, 0.72, 0, 0.5, 0.52, 1.06, 0, 0.55, 0.34, 0.5, 0.86, 0.72);
@@ -12,10 +12,10 @@ const TANK = Float32Array.of(1, 0.4, 0, 0.7, 0.72, 1.1, 0, 0.55, 0.5, 0.85, 0.8,
 export const COVER = Float32Array.of(0, 0.35, 0, 0, 0, 0, 0, 0.72, 0.3, 0.12, 0, 0.12);
 
 export class Ground {
-  size: number; n: number; h: Float32Array; kn: number; kind: Uint8Array;
+  size: number; n: number; h: Float32Array; kn: number; kind: Uint8Array; boats: [number, number, number][]; // boats on the shore, with the way their bow points
   private half: number; private sh: number; private sk: number;
   constructor(d: GroundData) {
-    this.size = d.size; this.n = d.n; this.h = d.h; this.kn = d.kn; this.kind = d.kind;
+    this.size = d.size; this.n = d.n; this.h = d.h; this.kn = d.kn; this.kind = d.kind; this.boats = d.boats ?? [];
     this.half = d.size / 2; this.sh = (d.n - 1) / d.size; this.sk = d.kn / d.size;
   }
   y(x: number, z: number): number {
@@ -31,7 +31,7 @@ export class Ground {
   open(x: number, z: number): boolean { const k = this.k(x, z); return k !== G.deep && k !== G.block; }
   pace(x: number, z: number, horse: boolean, tank = false): number { return (tank ? TANK : horse ? HORSE : FOOT)[this.k(x, z)]; }
   // a copy whose footing can change during a battle
-  own(): Ground { const g = new Ground({ size: this.size, n: this.n, h: this.h, kn: this.kn, kind: this.kind.slice() }); return g; }
+  own(): Ground { const g = new Ground({ size: this.size, n: this.n, h: this.h, kn: this.kn, kind: this.kind.slice(), boats: this.boats }); return g; }
   set(x: number, z: number, r: number, from: number, to: number): boolean { const s = this.size / this.kn, n = Math.ceil(r / s); let hit = false; for (let b = -n; b <= n; b++) for (let a = -n; a <= n; a++) { if (a * a + b * b > (n + 0.3) * (n + 0.3)) continue; const i = Math.floor((x + this.half) * this.sk) + a, j = Math.floor((z + this.half) * this.sk) + b; if (i < 0 || j < 0 || i >= this.kn || j >= this.kn) continue; const q = i + j * this.kn; if (from < 0 || this.kind[q] === from) { this.kind[q] = to; hit = true; } } return hit; }
   // how much a slope helps or slows someone heading in direction (dx, dz)
   grade(x: number, z: number, dx: number, dz: number): number {

@@ -1,5 +1,5 @@
 import type { Battle } from '../battle.ts';
-import { advance, at, charge, hold, mine, near, once, plan, shaped, skirmish, start, theirs } from './kit.ts';
+import { advance, at, charge, hold, houses, mine, near, once, plan, props, shaped, skirmish, start, theirs } from './kit.ts';
 
 export const tours: Battle = {
   id: 'tours', name: 'Tours', date: 'October 732', day: [10, 10], year: 732, place: 'Between Tours and Poitiers, France', era: 'Early Middle Ages', men: 15,
@@ -239,6 +239,57 @@ export const ainjalut: Battle = {
   ],
   numbers: 'Ten to twenty thousand on each side, with the Mamluks somewhat stronger.',
   after: 'Baibars teased the Mongols up the valley for hours and then ran. Kitbuqa followed with everything he had, and the Mamluks rode down from both sides. They nearly lost it anyway, until Qutuz threw off his helmet and charged so his men could see his face. Kitbuqa was taken and beheaded. Baibars murdered Qutuz on the way home and ruled Egypt for seventeen years.',
+};
+
+export const hakata: Battle = {
+  id: 'hakata', name: 'Hakata Bay', date: '19 November 1274', day: [11, 19], year: 1274, place: 'Hakata, Kyushu, Japan', era: 'Mongol invasions of Japan', men: 10,
+  field: {
+    size: 480, geo: [33.583, 130.36, 340, 5], relief: 0.3, biome: 'japanfall', sky: 'grey', sun: 235, haze: 2.2, wind: 0.7, forest: 0.4, forestKind: ['pine', 'maple'], bushes: 5, rocks: 1,
+    edits: [{ t: 'level', at: [0, 20], r: 260, k: 0.88 }, { t: 'hill', at: [112, -36], r: 54, h: 14, flat: 0.2 }, { t: 'hill', at: [-20, -96], r: 70, rz: 40, h: 11, flat: 0.25 }, { t: 'ridge', pts: [[-220, 84], [-60, 78], [80, 82], [220, 76]], w: 14, h: 2.6 }],
+    paint: [
+      { t: 'sea', edge: 'n', at: 138, wob: 8, beach: 48 }, { t: 'road', pts: [[-6, 60], [-14, 0], [-60, -70], [-70, -140], [-50, -240]], w: 4.5 }, { t: 'mud', poly: [[14, 18], [96, 14], [100, 58], [10, 60]] }, { t: 'river', pts: [[-116, 150], [-112, 70], [-124, -20], [-150, -120], [-140, -240]], w: 7, d: 0.9, shallow: true }, { t: 'crop', poly: [[-96, -56], [-24, -60], [-20, 4], [-92, 8]], crop: 'stubble' }, { t: 'crop', poly: [[40, -160], [130, -156], [126, -90], [44, -94]], crop: 'stubble' }, { t: 'crop', poly: [[20, -40], [70, -44], [72, 6], [24, 8]], crop: 'plough' },
+      { t: 'wood', poly: [[-90, 70], [-30, 66], [-26, 88], [-88, 92]], n: 90, kind: 'pine' }, { t: 'wood', poly: [[100, 66], [190, 62], [188, 88], [104, 90]], n: 90, kind: 'pine' }, { t: 'wood', poly: [[150, -120], [230, -130], [230, 20], [168, 24]], n: 60, kind: 'maple' },
+      ...houses('japan', [-160, 20, 10, 6, 9, 3], [-178, 4, 80, 6, 10, 3], [-150, 44, 100, 5, 8, 2.8], [-186, 32, 20, 6, 9, 3], [-166, -20, 5, 6, 10, 3], [-200, 12, 60, 5, 8, 2.8]), ...props('fire', [-160, 22], [-184, 34]), ...houses('japan', [-52, -196, 90, 8, 14, 4], [-84, -206, 10, 6, 9, 3]), ...props('shrine', [-28, -190, 0]), { t: 'fence', pts: [[-100, -174], [-20, -178]], style: 'picket' },
+      ...props('junk', [20, 214, 20], [-60, 226, 195], [96, 222, 10], [172, 212, 170], [-150, 232, 5]), ...props('boat', [-40, 158, 95], [-14, 162, 84], [30, 160, 92], [58, 164, 80], [90, 160, 98], [128, 158, 88]),
+    ],
+  },
+  sides: [
+    {
+      name: 'The warriors of Kyushu', short: 'Samurai', color: '#3b4f86', flag: 'shoni', music: 'japan',
+      units: [
+        mine('sho', 'Shoni Kagesuke\'s riders', 'bushi', 84, -10, -40, 28, { leader: { name: 'Shoni Kagesuke', look: 'samuraibow' }, note: 'He is in command, as far as anybody is. Every family has come with its own men and its own idea of when to start.' }), mine('kik', 'Kikuchi Takefusa\'s riders', 'bushi', 70, -70, -44, 25), mine('sue', 'The men of Higo', 'bushi', 40, 54, -44, 16, { leader: { name: 'Takezaki Suenaga', look: 'samuraibowB' }, note: 'Suenaga has five followers and a lawsuit at home. He intends to be first, with witnesses.' }), mine('oto', 'Otomo Yoriyasu\'s riders', 'bushi', 64, 110, -56, 22),
+        mine('re1', 'Retainers on foot', 'retainer', 120, -50, -84, 32), mine('re2', 'Second band of retainers', 'retainer', 110, 26, -88, 30), mine('shi', 'Shiroishi Michiyasu', 'bushi', 40, -30, -214, 14, { arrive: 95, fixed: true, note: 'He comes from Hizen with a hundred riders, late.', ai: [charge(start)] }),
+      ],
+      play: {
+        who: 'Shoni Kagesuke, deputy of Dazaifu', goal: { kind: 'hold', zone: [-20, -84, 34], t: 230 }, time: 232,
+        task: 'Hold the road to Dazaifu until nightfall.',
+        brief: 'You sent out a boy with a humming arrow to open the battle in the proper way, and the enemy laughed. They do not call out their names. They come in blocks to the sound of drums and gongs, with poisoned arrows, and they throw iron pots that burst. Behind you is the road to Dazaifu, the government of the west. The sun goes down in a few hours, and they will not want to sleep on this side of the water.',
+        tip: 'A horse archer who stands still in front of them is dead. Shoot and ride away, let the men on foot hold the rise, and hit the end of their line when it has stretched itself out.',
+        zone: [[-130, -200, 150, -20]],
+        start: { sho: plan(charge()), kik: plan(charge(at(20))), sue: plan(charge()), oto: plan(charge(at(40))), re1: plan(advance(at(20))), re2: plan(advance(at(20))) },
+        best: { sho: plan(skirmish(), -30, -30, 28), kik: plan(skirmish(), -96, -36, 24), sue: plan(charge(once('re2', 'fights')), 116, -60, 16), oto: plan(skirmish(), 84, -40, 22), re1: plan(hold(), -44, -72, 34), re2: plan(hold(), 14, -74, 30) },
+      },
+    },
+    {
+      name: 'The army of Kublai Khan', short: 'Yuan', color: '#a8452e', flag: 'mongol', music: 'steppe',
+      units: [
+        theirs('y1', 'Mongol and Han infantry', 'yuan', 140, -56, 74, 28, advance(at(4), [-46, -20])), theirs('y2', 'Infantry of Hong Dagu', 'yuan', 150, 4, 74, 30, { note: 'Men from Korea and northern China, most of whom did not ask to come.' }, advance(at(8), [0, -20])), theirs('y3', 'Goryeo infantry', 'yuan', 120, 66, 74, 26, { leader: { name: 'Kim Bang-gyeong', look: 'kitbuqa' } }, advance(at(12), [50, -20])),
+        theirs('b1', 'Archers', 'yuanbow', 110, -26, 98, 36, { note: 'Their short bows shoot twice as far as the long Japanese ones.' }, advance(at(8), [-26, 10])), theirs('b2', 'Archers of the left', 'yuanbow', 100, 40, 98, 34, advance(at(12), [30, 10])), theirs('bo', 'Bomb throwers', 'bombs', 12, 2, 60, 3, { note: 'Iron shells full of powder. Nobody in Japan has ever heard one go off.' }),
+        theirs('cav', 'Liu Fuxiang\'s riders', 'mongolheavy', 48, 112, 84, 18, { leader: { name: 'Liu Fuxiang', look: 'mongolheavy' }, note: 'A tall man with a long beard. Shoni Kagesuke will put an arrow in him.' }, charge(at(30), [120, 0])), theirs('y4', 'Second landing', 'yuan', 110, 80, 128, 24, { arrive: 70, fixed: true, ai: [advance(start, [40, 0])] }),
+      ],
+      play: {
+        who: 'Hong Dagu and Liu Fuxiang', goal: { kind: 'take', zone: [-20, -84, 34], t: 230 }, time: 232,
+        task: 'Take the rise above the road to Dazaifu.',
+        brief: 'The Khan wrote to the king of Japan five times and got no answer. So Korea was made to build nine hundred ships in six months, and here you are, on a cold beach in November with three armies that speak three languages. The local warriors ride at you one at a time, shouting something. They are very good shots and very brave, and they do not seem to be under anybody\'s orders.',
+        tip: 'They want single combat, so do not give it to them. Keep the blocks together with the archers right behind, and let the bombs frighten the horses.',
+        zone: [[-104, 44, 160, 110]],
+        start: { y1: plan(advance()), y2: plan(advance(at(30))), y3: plan(advance(at(60))), b1: plan(hold()), b2: plan(hold()), bo: plan(hold()), cav: plan(charge()) },
+        best: { y1: plan(advance(at(2), [-40, -40]), -46, 62, 28), y2: plan(advance(at(2), [-4, -40]), 4, 62, 30), y3: plan(advance(at(2), [36, -40]), 54, 62, 26), b1: plan(advance(at(2), [-26, -6]), -24, 86, 36), b2: plan(advance(at(2), [26, -6]), 32, 86, 34), bo: plan(hold(), 4, 48, 3), cav: plan(hold(once('y3', 'fights'), [70, -30]), 104, 70, 18) },
+      },
+    },
+  ],
+  numbers: 'The fleet carried 25,000 to 30,000 men, and nobody knows how many of them landed here. The Japanese had perhaps 5,000. Neither side wrote down a loss that historians believe.',
+  after: 'The warriors were pushed back from the beach and through the pines, and Hakata burned. Then it got dark, the generals argued, the army was short of arrows, and it went back to its ships. By morning the fleet was gone. A storm caught it on the way home. Suenaga had an arrow in his leg and no witnesses that counted, so he sold his horses to travel to Kamakura and ask for his reward. He got it, and had the whole thing painted on a scroll, which is how we know what the bombs looked like.',
 };
 
 export const mohi: Battle = {
