@@ -1,7 +1,8 @@
 // draws thousands of animated figures. a pose pass writes bone matrices into a texture once per frame,
 // then every detail level and shadow map reads from it.
 import * as THREE from 'three';
-import { unpack } from '../shared/pack.ts';
+import { unpackz } from '../shared/pack.ts';
+import type { RawLod } from './decode.worker.ts';
 import { HEAD, LIGHT, LIGHT_UNIFORMS, NOISE } from './glsl.ts';
 
 export const MAXB = 24;            // bone slots per figure
@@ -10,8 +11,9 @@ const PER_ROW = 14, PW = PER_ROW * MAXB * 3, ITEX = 8, IW = 256; // texels per i
 export interface ClipInfo { at: number; n: number; dur: number; loop: number; up: number; stride: number }
 export class AnimBank {
   tex: THREE.DataTexture; clips: Record<string, ClipInfo>; joints: Float32Array;
-  constructor(buf: ArrayBuffer) {
-    const { meta, a } = unpack<{ clips: Record<string, ClipInfo> }>(buf); this.clips = meta.clips; this.joints = a.joints; const n = a.q.length / 4, W = 1024, H = Math.ceil((n * 2) / W), d = new Float32Array(W * H * 4);
+  static async load(url: string) { return new AnimBank(await unpackz<{ clips: Record<string, ClipInfo> }>(await (await fetch(url)).arrayBuffer())); }
+  constructor({ meta, a }: { meta: { clips: Record<string, ClipInfo> }; a: Record<string, any> }) {
+    this.clips = meta.clips; this.joints = a.joints; const n = a.q.length / 4, W = 1024, H = Math.ceil((n * 2) / W), d = new Float32Array(W * H * 4);
     for (let i = 0; i < n; i++) { const o = i * 8; for (let k = 0; k < 4; k++) d[o + k] = a.q[i * 4 + k] / 32767; for (let k = 0; k < 3; k++) d[o + 4 + k] = a.p[i * 3 + k] / 8000; }
     this.tex = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true;
   }
@@ -79,17 +81,17 @@ export class PoseSheet {
 export const STRIDE = ITEX * 4;
 
 export interface LodMesh { geo: THREE.BufferGeometry; tris: number; map: THREE.Texture; nrm: THREE.Texture }
+let desks: Worker[] = [], turn = 0, asked = 0; const open = new Map<number, [ok: (v: { meta: any; lods: RawLod[] }) => void, no: (e: Error) => void]>();
+function decode(url: string): Promise<{ meta: any; lods: RawLod[] }> {
+  if (!desks.length) desks = Array.from({ length: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) >> 1)) }, () => { const w = new Worker(new URL('./decode.worker.ts', import.meta.url), { type: 'module' }); w.onmessage = e => { const { id, error, meta, lods } = e.data, f = open.get(id)!; open.delete(id); if (error) f[1](new Error(error)); else f[0]({ meta, lods }); }; w.onerror = e => { for (const f of open.values()) f[1](new Error(e.message || 'worker')); open.clear(); }; return w; });
+  return new Promise((ok, no) => { const id = ++asked; open.set(id, [ok, no]); desks[turn++ % desks.length].postMessage({ id, url: new URL(url, location.href).href }); });
+}
+// once a texture or a mesh is on the graphics card, the page does not need its own copy
+const forget = (b: THREE.BufferAttribute) => { b.onUpload(function (this: any) { this.array = null; }); return b; };
 export async function loadModel(url: string, aniso = 4): Promise<{ meta: any; lods: LodMesh[] }> {
-  const { meta, a } = unpack(await (await fetch(url)).arrayBuffer()); const lods: LodMesh[] = [];
-  for (let i = 0; i < meta.lods.length; i++) {
-    const S = meta.lods[i].tex, bmp = await createImageBitmap(new Blob([a['img' + i]], { type: 'image/avif' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); const cv = new OffscreenCanvas(S, S * 3), cx = cv.getContext('2d', { willReadFrequently: true })!; cx.drawImage(bmp, 0, 0); bmp.close();
-    const s = cx.getImageData(0, 0, S, S * 3).data, n = S * S, A = new Uint8Array(n * 4), N = new Uint8Array(n * 4); for (let p = 0; p < n; p++) { const o = p * 4, q = o + n * 4, k = o + n * 8; A[o] = s[o]; A[o + 1] = s[o + 1]; A[o + 2] = s[o + 2]; A[o + 3] = s[k]; // colour, tint or metal
-      const x = s[q] - 127.5, y = s[q + 1] - 127.5, z = s[q + 2] - 127.5, l = Math.hypot(x, y, z) || 1, h = Math.sqrt(Math.max(8 * (y / l) + 8, 1e-4)); // two-channel normal with its blind spot pointing straight down
-      N[o] = Math.round((x / l / h + 0.5) * 255); N[o + 1] = Math.round((z / l / h + 0.5) * 255); N[o + 2] = s[k + 1]; N[o + 3] = s[k + 2]; }
-    const tex = (d: Uint8Array, srgb: boolean) => { const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t; };
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(meta.ps ? Float32Array.from(a['pos' + i] as Int16Array, v => v * meta.ps) : a['pos' + i], 3)); g.setAttribute('uv', new THREE.BufferAttribute(a['uv' + i], 2, true)); g.setAttribute('bi', new THREE.BufferAttribute(a['bi' + i], 4)); g.setAttribute('bw', new THREE.BufferAttribute(a['bw' + i], 4, true)); g.setAttribute('vis', new THREE.BufferAttribute(a['vis' + i], 1)); g.setIndex(new THREE.BufferAttribute(a['idx' + i], 1)); lods.push({ geo: g, tris: a['idx' + i].length / 3, map: tex(A, true), nrm: tex(N, false) });
-  }
-  return { meta, lods };
+  const { meta, lods } = await decode(url); return { meta, lods: lods.map(l => {
+    const tex = (d: Uint8Array, srgb: boolean) => { const t = new THREE.DataTexture(d, l.size, l.size, THREE.RGBAFormat); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; t.onUpdate = () => { (t.image as any).data = null; }; return t; };
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', forget(new THREE.BufferAttribute(l.pos, 3))); g.setAttribute('uv', forget(new THREE.BufferAttribute(l.uv, 2, true))); g.setAttribute('bi', forget(new THREE.BufferAttribute(l.bi, 4))); g.setAttribute('bw', forget(new THREE.BufferAttribute(l.bw, 4, true))); g.setAttribute('vis', forget(new THREE.BufferAttribute(l.vis, 1))); g.setIndex(new THREE.BufferAttribute(l.idx, 1)); return { geo: g, tris: l.tris, map: tex(l.colour, true), nrm: tex(l.normal, false) }; }) };
 }
 
 // ---------- drawing
@@ -121,7 +123,7 @@ export interface Shared { [k: string]: THREE.IUniform }
 export class Batch { // one mesh at one detail level
   attr: THREE.InstancedBufferAttribute; geo: THREE.InstancedBufferGeometry; mesh: THREE.Mesh; n = 0;
   constructor(src: LodMesh, sheet: PoseSheet, cap: number, inf: number, shared: Shared, depth: boolean, beast = false, dead: THREE.Texture | null = null) {
-    const g = (this.geo = new THREE.InstancedBufferGeometry()); g.index = src.geo.index; for (const k in src.geo.attributes) g.setAttribute(k, src.geo.attributes[k]); this.attr = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1); this.attr.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aI', this.attr); g.instanceCount = 0;
+    const g = (this.geo = new THREE.InstancedBufferGeometry()); g.index = src.geo.index; for (const k in src.geo.attributes) g.setAttribute(k, src.geo.attributes[k]); this.attr = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1); this.attr.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aI', this.attr); g.instanceCount = 0; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3); // three wants one for sorting, and by then the corners are gone
     const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SKIN_VS(inf, depth), fragmentShader: depth ? DEPTH_FS : SKIN_FS(beast), side: THREE.DoubleSide, colorWrite: !depth, uniforms: { ...shared, uPose: { value: sheet.target.texture }, uDead: { value: dead ?? sheet.target.texture }, uInst: { value: sheet.instTex }, uMap: { value: src.map }, uNrm: { value: src.nrm } } }); this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.visible = false;
   }
   begin() { this.n = 0; }

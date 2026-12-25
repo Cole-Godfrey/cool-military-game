@@ -2,7 +2,7 @@
 // usage: tsx tools/world/bake-trees.ts [name ...]
 import fs from 'node:fs';
 import sharp from 'sharp';
-import { pack } from '../../src/shared/pack.ts';
+import { save } from '../squeeze.ts';
 import { grab, pool } from './fetch.ts';
 
 type V = [number, number, number];
@@ -82,5 +82,5 @@ fs.mkdirSync('public/assets/tree', { recursive: true }); void pine_h; const name
 await pool(names, 6, async n => {
   const k = KINDS[n], R = new Rnd([...n].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)), N = grow(k, R); radii(N, k); const small = k.h < 2; const lods = [{ sides: 7, min: small ? 0.004 : k.cards ? 0.0036 : 0.0021, skip: k.cards ? 2 : 1, cards: k.cards, size: k.card }, { sides: 5, min: k.cards ? 0.0062 : 0.0032, skip: 3, cards: Math.ceil(k.cards * (k.leaf === 'frond' ? 0.6 : 0.34)), size: k.card * (k.leaf === 'frond' ? 1.05 : 1.62) }];
   const meta: any = { h: k.h, lods: [] }, a: any = {}; lods.forEach((l, i) => { const m: Mesh = { pos: [], nrm: [], uv: [], k: [], idx: [] }; tubes(N, k, m, l.sides, l.min, l.skip); const bi = m.idx.length; leaves(N, k, m, new Rnd(77 + i), l.cards, l.size); let mx = 0; for (const v of m.pos) mx = Math.max(mx, Math.abs(v)); const q = mx / 32767; a['pos' + i] = Int16Array.from(m.pos, v => Math.round(v / q)); a['nrm' + i] = Int8Array.from(m.nrm, v => Math.round(Math.max(-1, Math.min(1, v)) * 127)); a['uv' + i] = Float32Array.from(m.uv); a['k' + i] = Uint8Array.from(m.k, v => Math.round(v * 127)); a['idx' + i] = m.pos.length / 3 > 65535 ? Uint32Array.from(m.idx) : Uint16Array.from(m.idx); let r = 0; for (let v = 0; v < m.pos.length; v += 3) r = Math.max(r, Math.hypot(m.pos[v], m.pos[v + 2])); meta.lods.push({ q, tris: m.idx.length / 3, bark: bi / 3 }); if (!i) { meta.r = r; meta.top = Math.max(...Array.from({ length: m.pos.length / 3 }, (_, v) => m.pos[v * 3 + 1])); } });
-  const S = 1024, sh = k.leaf === 'none' ? { rgb: Buffer.alloc(S * S * 6), mean: [90, 80, 60] } : await sheet(k, R), all = Buffer.concat([sh.rgb, await bark(k.bark)]); const img = await sharp(all, { raw: { width: S, height: S * 2.5, channels: 3 } }).avif({ quality: 52, chromaSubsampling: '4:4:4', effort: 4 }).toBuffer(); a.img = new Uint8Array(img); meta.mean = sh.mean.map(v => Math.round(v)); fs.writeFileSync(`public/assets/tree/${n}.bin`, pack(meta, a)); console.log(n.padEnd(9), N.length, 'nodes', meta.lods.map((l: any) => l.tris).join('/'), 'tris', (img.length / 1024) | 0, 'KB', 'r', meta.r.toFixed(1), 'top', meta.top.toFixed(1));
+  const S = 1024, sh = k.leaf === 'none' ? { rgb: Buffer.alloc(S * S * 6), mean: [90, 80, 60] } : await sheet(k, R), all = Buffer.concat([sh.rgb, await bark(k.bark)]); const img = await sharp(all, { raw: { width: S, height: S * 2.5, channels: 3 } }).avif({ quality: 52, chromaSubsampling: '4:4:4', effort: 4 }).toBuffer(); a.img = new Uint8Array(img); meta.mean = sh.mean.map(v => Math.round(v)); save(`public/assets/tree/${n}.bin`, meta, a); console.log(n.padEnd(9), N.length, 'nodes', meta.lods.map((l: any) => l.tris).join('/'), 'tris', (img.length / 1024) | 0, 'KB', 'r', meta.r.toFixed(1), 'top', meta.top.toFixed(1));
 });

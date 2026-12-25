@@ -2,7 +2,7 @@
 // usage: tsx tools/world/bake-land.ts [battle ...]
 import fs from 'node:fs';
 import sharp from 'sharp';
-import { pack } from '../../src/shared/pack.ts';
+import { save } from '../squeeze.ts';
 import { BATTLES } from '../../src/game/battles/index.ts';
 import { grab, pool } from './fetch.ts';
 
@@ -19,5 +19,5 @@ async function heights(lat: number, lon: number, bearing: number, scale: number,
 fs.mkdirSync('public/assets/land', { recursive: true }); const names = process.argv.slice(2);
 for (const b of BATTLES) {
   if (names.length ? !names.includes(b.id) : fs.existsSync(`public/assets/land/${b.id}.bin`)) continue; const [lat, lon, bearing, scale] = b.field.geo, ns = b.field.size * 1.5, fs_ = 7000, nn = 161, fn = 257; const [near, far] = await Promise.all([heights(lat, lon, bearing, scale, ns, nn), heights(lat, lon, bearing, scale, fs_, fn)]);
-  const base = near[(nn * nn) >> 1], top = Math.max(...far.map(v => Math.abs(v - base)), ...near.map(v => Math.abs(v - base))) / scale, unit = Math.max(top / 32000, 0.002), q = (a: Float32Array) => Int16Array.from(a, v => Math.round((v - base) / scale / unit)); fs.writeFileSync(`public/assets/land/${b.id}.bin`, pack({ nn, fn, ns, fs: fs_, unit }, { near: q(near), far: q(far) })); const r = (a: Float32Array) => `${Math.min(...a).toFixed(0)}..${Math.max(...a).toFixed(0)} m`; console.log(b.id.padEnd(14), 'field', r(near), 'around', r(far));
+  const base = near[(nn * nn) >> 1], top = Math.max(...far.map(v => Math.abs(v - base)), ...near.map(v => Math.abs(v - base))) / scale, unit = Math.max(top / 32000, 0.002), q = (a: Float32Array) => Int16Array.from(a, v => Math.round((v - base) / scale / unit)); save(`public/assets/land/${b.id}.bin`, { nn, fn, ns, fs: fs_, unit }, { near: q(near), far: q(far) }); const r = (a: Float32Array) => `${Math.min(...a).toFixed(0)}..${Math.max(...a).toFixed(0)} m`; console.log(b.id.padEnd(14), 'field', r(near), 'around', r(far));
 }

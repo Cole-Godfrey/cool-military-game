@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><style>body{margin:0;background:#888}canvas{display:block}</style>
 <script type="module">
 import * as THREE from 'three';
-import { unpack } from '/src/shared/pack.ts';
+import { unpackz } from '/src/shared/pack.ts';
 const q = new URLSearchParams(location.search); const names = q.get('m').split(','); const lod = +(q.get('lod') || 0), yaws = (q.get('yaw') || '20').split(',').map(Number), gap = +(q.get('gap') || 1.5);
 const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.95;
 const s = new THREE.Scene(); s.background = new THREE.Color(0x7d868f);
@@ -16,7 +16,7 @@ const mat = (A, N, K) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, un
   if (dbg == 1) c = n * .5 + .5; if (dbg == 2) c = vec3(ao); if (dbg == 3) c = a; if (dbg == 4) c = vec3(k.x); if (dbg == 5) c = vec3(vUv, 0.); o = vec4(dbg > 0 ? c : pow(tm(c), vec3(1. / 2.2)), 1.); }`, side: THREE.DoubleSide });
 const cells = names.length * yaws.length; let i = 0;
 for (const n of names) {
-  const { meta, a } = unpack(await (await fetch(`/${q.get("d") || "tmp/q"}/${n}.bin?` + Math.random())).arrayBuffer()); const L = Math.min(lod, meta.lods.length - 1);
+  const d = q.get('d') || 'tmp/q', get = async u => unpackz(await (await fetch(`/${d}/${u}.bin?` + Math.random())).arrayBuffer()), { meta, a } = await get(n); if (!a.pos0) Object.assign(a, (await get(n + '.near')).a); const L = Math.min(lod, meta.lods.length - 1);
   const bmp = await createImageBitmap(new Blob([a['img' + L]], { type: 'image/avif' }), { colorSpaceConversion: 'none' }); const S = meta.lods[L].tex; const cv = new OffscreenCanvas(S, S * 3), cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0); const T = [0, 1, 2].map(k => { const t = new THREE.DataTexture(new Uint8Array(cx.getImageData(0, k * S, S, S).data.buffer), S, S, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(meta.ps ? Float32Array.from(a['pos' + L], v => v * meta.ps) : a['pos' + L], 3)); g.setAttribute('uv', new THREE.BufferAttribute(a['uv' + L], 2, true)); g.setIndex(new THREE.BufferAttribute(a['idx' + L], 1)); const M = mat(...T); if (q.get('wire')) M.wireframe = true;
   for (const y of yaws) { const m = new THREE.Mesh(g, M); m.rotation.y = y * Math.PI / 180; m.position.x = (i++ - (cells - 1) / 2) * gap; s.add(m); }

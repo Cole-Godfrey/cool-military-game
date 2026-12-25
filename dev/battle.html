@@ -3,12 +3,12 @@
 // a battle played to a moment, then looked at. ?b=battle&s=side&t=seconds,...&cam=x,height,z,yaw,pitch;...&plan=best
 import { BATTLES } from '/src/game/battles/index.ts';
 import { fieldOf, groundOf, newSim, sidesFor } from '/src/game/setup.ts';
-import { unpack } from '/src/shared/pack.ts';
+import { unpackz } from '/src/shared/pack.ts';
 import { GSTATE, SNAP } from '/src/sim/sim.ts';
 import { look, World } from '/src/render/world.ts';
 const q = new URLSearchParams(location.search), b = BATTLES.find(x => x.id === (q.get('b') || 'marathon')), me = +(q.get('s') || 0), plan = q.get('plan') === 'best' ? b.sides[me].play.best : {}; const t0 = performance.now(), T = s => console.log('#', s, (performance.now() - t0) | 0, 'ms');
-let land = null; const r = await fetch(`/assets/land/${b.id}.bin`); if (r.ok) { const { meta, a } = unpack(await r.arrayBuffer()); land = { ...meta, ...a }; }
-const field = fieldOf(b, land); T('field'); const w = new World(document.getElementById('c'), b, field, +(q.get('q') || 1)); await w.load(sidesFor(b, me, plan)); T('world'); window.__w = w; const sim = newSim(b, me, plan, groundOf(field), +(q.get('seed') || 1), q.get('odds') ? +q.get('odds') : undefined); const snap = new Float32Array(sim.n * SNAP); sim.snapshot(snap); const guns = new Float32Array(sim.guns.length * GSTATE); sim.gunState(guns); w.guns.set(guns, true); w.reset(snap);
+let land = null; const r = await fetch(`/assets/land/${b.id}.bin`); if (r.ok) { const { meta, a } = await unpackz(await r.arrayBuffer()); land = { ...meta, ...a }; }
+const field = fieldOf(b, land); T('field'); const w = new World(document.getElementById('c'), b, field, +(q.get('q') || 1)); await w.load(sidesFor(b, me, plan)); await w.finish(() => false); for (const f of w.frame.later.splice(0)) f(); T('world'); window.__w = w; const sim = newSim(b, me, plan, groundOf(field), +(q.get('seed') || 1), q.get('odds') ? +q.get('odds') : undefined); const snap = new Float32Array(sim.n * SNAP); sim.snapshot(snap); const guns = new Float32Array(sim.guns.length * GSTATE); sim.gunState(guns); w.guns.set(guns, true); w.reset(snap);
 const lights = (q.get('light') || '').split(',').filter(Boolean).map(Number), ts = (q.get('t') || '0').split(',').map(Number), cams = (q.get('cam') || '0,30,-110,0,-14').split(';').map(c => c.split(',').map(Number)).flatMap(c => lights.length ? lights.map(l => [...c, l]) : [c]), n = ts.length * cams.length, C = +q.get("cols") || Math.ceil(Math.sqrt(n * innerHeight / innerWidth * 1.7)), R = Math.ceil(n / C), W = Math.floor(innerWidth / C), Hh = Math.floor(innerHeight / R); w.frame.size(W, Hh, 1); if (q.get('fov')) { w.frame.cam.fov = +q.get('fov'); w.frame.cam.updateProjectionMatrix(); }
 const g = document.getElementById('g'), G = g.getContext('2d'); if (n > 1) { g.width = innerWidth; g.height = innerHeight; g.style.display = 'block'; } let k = 0, tick = 0;
 for (const t of ts) { while (tick < t * 30) { tick++; sim.ev = []; sim.step(); sim.snapshot(snap); w.army.push(snap, sim.tick); sim.gunState(guns); w.guns.set(guns, false); w.fx.now = w.time; w.events(sim.ev); w.fight = true; w.update(1, 1 / 30); }

@@ -1,7 +1,6 @@
-import fs from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
 import { HBONES } from '../../src/shared/rig.ts';
-import { pack } from '../../src/shared/pack.ts';
+import { save } from '../squeeze.ts';
 import { cycle, resetWorst, solveLeg, worst, type Frame, type Gait, type Leg, type Species } from './gaits.ts';
 import { HB, HHX, HJ, HX } from './horse.ts';
 import { mix, smooth } from './sdf.ts';
@@ -45,4 +44,4 @@ const clips: Record<string, { at: number; n: number; dur: number; loop: number; 
 const add = (name: string, fr: Frame[], dur: number, loop: boolean, stride = 0) => { clips[name] = { at, n: fr.length, dur, loop: +loop, up: 0, stride }; for (const f of fr) { for (let b = 0; b < NB; b++) { const q = f.q[b].normalize(), s = q.w < 0 ? -1 : 1; Q.push(...[q.x, q.y, q.z, q.w].map(v => Math.round(v * s * 32767))); P.push(...f.p[b].toArray().map(v => Math.round(v * 8000))); } at += NB; } };
 for (const [n, g] of Object.entries(GAITS)) { for (let i = 0; i < 20; i++, g.crouch += 0.005) { resetWorst(); cycle(HORSE, g, 25); if (worst < 1.004) break; } resetWorst(); add(n, cycle(HORSE, g, 25), g.dur, true, g.stride); console.log(n, (g.stride / g.dur).toFixed(1), 'm/s, reach', worst.toFixed(3), 'crouch', g.crouch.toFixed(3)); }
 add('h_idle', idle(41, 7), 7, true); add('h_rear', rear(25, 1.7, 0.85), 1.7, false); add('h_fall', fall(21), 1.05, false);
-const joints = new Float32Array(NB * 3); HJ.forEach((j, i) => joints.set(j.toArray(), i * 3)); const out = pack({ clips }, { joints, q: new Int16Array(Q), p: new Int16Array(P) }); fs.writeFileSync('public/assets/horse.bin', out); console.log(Object.keys(clips).length, 'clips', (out.length / 1024) | 0, 'KB');
+const joints = new Float32Array(NB * 3); HJ.forEach((j, i) => joints.set(j.toArray(), i * 3)); const size = save('public/assets/horse.bin', { clips }, { joints, q: new Int16Array(Q), p: new Int16Array(P) }, { q: NB * 4, p: NB * 3 }); console.log(Object.keys(clips).length, 'clips', (size / 1024) | 0, 'KB');

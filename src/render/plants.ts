@@ -1,6 +1,6 @@
 // grass, crops, trees and bushes.
 import * as THREE from 'three';
-import { unpack } from '../shared/pack.ts';
+import { unpackz } from '../shared/pack.ts';
 import type { Field, Tree } from '../world/field.ts';
 import type { Biome } from './biomes.ts';
 import type { Shared } from './crowd.ts';
@@ -88,7 +88,7 @@ export class Forest {
   async build(trees: Tree[], quality: number) {
     const by = new Map<string, Tree[]>(); for (const t of trees) { if (!by.has(t.kind)) by.set(t.kind, []); by.get(t.kind)!.push(t); } this.near = quality > 0.6 ? 42 : 22; this.mid = quality > 0.6 ? 120 : 70;
     await Promise.all([...by].map(async ([kind, list]) => {
-      const { meta, a } = unpack(await (await fetch(`/assets/tree/${kind}.bin`)).arrayBuffer()); const S = 1024, bmp = await createImageBitmap(new Blob([a.img], { type: 'image/avif' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), cv = new OffscreenCanvas(S, S * 2.5), cx = cv.getContext('2d', { willReadFrequently: true })!; cx.drawImage(bmp, 0, 0); bmp.close(); const d = cx.getImageData(0, 0, S, S * 2.5).data, L = new Uint8Array(S * S * 4), n = S * S * 4; for (let i = 0; i < n; i += 4) { L[i] = d[i]; L[i + 1] = d[i + 1]; L[i + 2] = d[i + 2]; L[i + 3] = d[n + i]; }
+      const { meta, a } = await unpackz(await (await fetch(`/assets/tree/${kind}.bin`)).arrayBuffer()); const S = 1024, bmp = await createImageBitmap(new Blob([a.img], { type: 'image/avif' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), cv = new OffscreenCanvas(S, S * 2.5), cx = cv.getContext('2d', { willReadFrequently: true })!; cx.drawImage(bmp, 0, 0); bmp.close(); const d = cx.getImageData(0, 0, S, S * 2.5).data, L = new Uint8Array(S * S * 4), n = S * S * 4; for (let i = 0; i < n; i += 4) { L[i] = d[i]; L[i + 1] = d[i + 1]; L[i + 2] = d[i + 2]; L[i + 3] = d[n + i]; }
       const mk = (q: Uint8Array | Uint8ClampedArray, w: number, h: number, wrap: boolean) => { const t = new THREE.DataTexture(q as Uint8Array, w, h, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t; }; const leaf = mk(L, S, S, false), bark = mk(new Uint8Array(d.buffer, n * 2, (S * S * 4) / 2), S, S / 2, true);
       const sp: Species = { kind, trees: list, y: Float32Array.from(list, t => this.height(t.x, t.z) - 0.05), top: meta.top, r: meta.r, parts: [] }, bush = meta.h < 2, sh = this.frame.shared;
       const inst = (g: THREE.InstancedBufferGeometry, cap: number) => { g.boundingSphere = big; const t = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), u = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2); t.setUsage(THREE.DynamicDrawUsage); u.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aT', t); g.setAttribute('aU', u); return { t, u }; };

@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import { BATTLES } from '../../src/game/battles/index.ts';
 import type { Battle, Plan } from '../../src/game/battle.ts';
 import { fieldOf, groundOf, newSim } from '../../src/game/setup.ts';
-import { unpack } from '../../src/shared/pack.ts';
 import type { Ground } from '../../src/sim/ground.ts';
 import { HZ, type Sim } from '../../src/sim/sim.ts';
+import { load } from '../squeeze.ts';
 
-export function loadGround(b: Battle): Ground { const f = `public/assets/land/${b.id}.bin`; let land = null; if (fs.existsSync(f)) { const q = fs.readFileSync(f), { meta, a } = unpack<any>(q.buffer.slice(q.byteOffset, q.byteOffset + q.length)); land = { ...meta, ...a }; } return groundOf(fieldOf(b, land)); }
+export function loadGround(b: Battle): Ground { const f = `public/assets/land/${b.id}.bin`; let land = null; if (fs.existsSync(f)) { const { meta, a } = load(f); land = { ...meta, ...a }; } return groundOf(fieldOf(b, land)); }
 export const alive = (s: Sim, mine: boolean) => { let a = 0, n = 0; for (const u of s.units) if ((s.hostile[0][u.side] || u.side < 0) !== mine) { a += u.alive; n += u.n0; } return [a, n] as const; };
 export function play(b: Battle, side: number, plan: Plan, g: Ground, seed: number) { const s = newSim(b, side, plan, g, seed); let first = 0; while (!s.done && s.tick < HZ * 900) { s.step(); s.ev.length = 0; if (!first && s.units.some(u => u.foughtAt > 0)) first = s.tick; } return { s, first }; }
 if (process.argv[1]?.endsWith('bench.ts')) {

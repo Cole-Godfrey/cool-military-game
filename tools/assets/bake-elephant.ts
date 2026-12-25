@@ -1,8 +1,7 @@
 // elephant motion. feet are placed first and the legs are solved from them.
-import fs from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
 import { EBONES } from '../../src/shared/rig.ts';
-import { pack } from '../../src/shared/pack.ts';
+import { save } from '../squeeze.ts';
 import { EB, EJ } from './elephant.ts';
 import { clamp, mix, smooth } from './sdf.ts';
 
@@ -43,4 +42,4 @@ const clips: Record<string, { at: number; n: number; dur: number; loop: number; 
 const add = (name: string, fr: Frame[], dur: number, loop: boolean, stride = 0) => { clips[name] = { at, n: fr.length, dur, loop: +loop, up: 0, stride }; for (const f of fr) { for (let b = 0; b < NB; b++) { const q = f.q[b].normalize(), s = q.w < 0 ? -1 : 1; Q.push(...[q.x, q.y, q.z, q.w].map(v => Math.round(v * s * 32767))); P.push(...f.p[b].toArray().map(v => Math.round(v * 8000))); } at += NB; } };
 for (const [n, g] of Object.entries(GO)) { worst = 0; add(n, going(g), g.dur, true, g.stride); console.log(n, (g.stride / g.dur).toFixed(1), 'm/s, reach', worst.toFixed(3)); }
 add('e_idle', idle(61), 9, true); add('e_toss', toss(31, 1), 1.7, false); add('e_toss2', toss(31, -1), 1.7, false); add('e_trumpet', trumpet(31), 2.4, false); add('e_fall', fall(37), 2.3, false);
-const joints = new Float32Array(NB * 3); EJ.forEach((j, i) => joints.set(j.toArray(), i * 3)); const out = pack({ clips }, { joints, q: new Int16Array(Q), p: new Int16Array(P) }); fs.writeFileSync('public/assets/elephant.bin', out); console.log(Object.keys(clips).length, 'clips', (out.length / 1024) | 0, 'KB');
+const joints = new Float32Array(NB * 3); EJ.forEach((j, i) => joints.set(j.toArray(), i * 3)); const size = save('public/assets/elephant.bin', { clips }, { joints, q: new Int16Array(Q), p: new Int16Array(P) }, { q: NB * 4, p: NB * 3 }); console.log(Object.keys(clips).length, 'clips', (size / 1024) | 0, 'KB');
