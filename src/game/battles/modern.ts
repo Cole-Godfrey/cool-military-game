@@ -61,10 +61,10 @@ export const prokhorovka: Battle = {
 export const gettysburg: Battle = {
   id: 'gettysburg', name: 'Gettysburg', date: '3 July 1863', day: [7, 3], year: 1863, place: 'Cemetery Ridge, Pennsylvania', era: 'American Civil War', men: 9,
   field: {
-    size: 460, geo: [39.8125, -77.2405, 285, 3], relief: 0.9, biome: 'meadow', sky: 'hot', sun: 60, wind: 0.25, forest: 0.45, forestKind: ['oak', 'maple', 'beech'], bushes: 3, rocks: 2.5,
+    size: 460, geo: [39.8125, -77.2405, 285, 3], relief: 0.9, biome: 'meadow', sky: 'hot', sun: 60, wind: 0.25, forest: 0.45, forestKind: ['oak', 'beech'], bushes: 3, rocks: 2.5,
     paint: [
       { t: 'crop', poly: [[-200, 30], [-40, 20], [-30, 130], [-200, 140]], crop: 'wheat' }, { t: 'crop', poly: [[60, 40], [200, 30], [206, 140], [70, 150]], crop: 'stubble' }, { t: 'road', pts: [[-230, 58], [-60, 26], [110, -10], [230, -34]], w: 6 }, { t: 'fence', pts: [[-226, 64], [-60, 32], [110, -4], [226, -28]], style: 'post' }, { t: 'fence', pts: [[-226, 50], [-60, 18], [110, -18], [226, -42]], style: 'post' },
-      { t: 'wall', pts: [[-190, -96], [-60, -96], [-16, -92]] }, { t: 'wall', pts: [[-16, -92], [-16, -110]] }, { t: 'wall', pts: [[-16, -110], [60, -112], [190, -118]] }, { t: 'wood', poly: [[8, -126], [26, -128], [30, -144], [10, -146]], n: 420, kind: 'oak' },
+      { t: 'wall', pts: [[-190, -118], [-60, -112], [-16, -110]] }, { t: 'wall', pts: [[-16, -110], [-16, -92]] }, { t: 'wall', pts: [[-16, -92], [60, -94]] }, { t: 'breastwork', pts: [[60, -94], [190, -98]], style: 'logs' }, { t: 'wood', poly: [[8, -126], [26, -128], [30, -144], [10, -146]], n: 420, kind: 'oak' },
       { t: 'wood', poly: [[-230, 168], [230, 176], [230, 230], [-230, 230]], n: 90 }, { t: 'house', at: [150, -4], w: 7, l: 10, h: 5, rot: -12, style: 'brick' }, { t: 'house', at: [166, 18], w: 9, l: 15, h: 5, rot: -12, style: 'barn' }, { t: 'fence', pts: [[-120, 60], [-124, 160]], style: '' }, { t: 'fence', pts: [[40, 20], [44, 150]], style: '' },
     ],
   },
@@ -72,17 +72,17 @@ export const gettysburg: Battle = {
     {
       name: 'Army of the Potomac', short: 'Union', color: '#2f5da8', flag: 'union', music: 'drum',
       units: [
-        { id: 'webb', name: 'Webb\'s Philadelphians', troop: 'union', men: 130, x: 0, z: -100, face: 0, files: 64, note: 'They hold the angle in the wall.' },
-        { id: 'hall', name: 'Hall\'s brigade', troop: 'union', men: 120, x: 74, z: -118, face: 0, files: 60 },
-        { id: 'harrow', name: 'Harrow\'s brigade', troop: 'union', men: 110, x: 140, z: -122, face: 0, files: 55 },
-        { id: 'smyth', name: 'Smyth\'s brigade', troop: 'union', men: 130, x: -76, z: -102, face: 0, files: 64, leader: { name: 'Hancock', look: 'hancock', horse: 'h_officer' } },
+        { id: 'webb', name: 'Webb\'s Philadelphians', troop: 'union', men: 130, x: 18, z: -94, face: 0, files: 64, note: 'They hold the angle in the wall.' },
+        { id: 'hall', name: 'Hall\'s brigade', troop: 'union', men: 120, x: 84, z: -97, face: 0, files: 60 },
+        { id: 'harrow', name: 'Harrow\'s brigade', troop: 'union', men: 110, x: 146, z: -100, face: 0, files: 55 },
+        { id: 'smyth', name: 'Smyth\'s brigade', troop: 'union', men: 130, x: -60, z: -114, face: 0, files: 64, leader: { name: 'Hancock', look: 'hancock', horse: 'h_officer' } },
         { id: 'ohio', name: '8th Ohio', troop: 'union', men: 50, x: -176, z: -40, face: 0, files: 25, note: 'Out in front, on the flank of the attack.' },
-        { id: 'cush', name: 'Cushing\'s battery', troop: 'napoleon', men: 18, x: -34, z: -110, face: 0 },
-        { id: 'cowan', name: 'Cowan\'s battery', troop: 'napoleon', men: 18, x: 40, z: -122, face: 0 },
+        { id: 'cush', name: 'Cushing\'s battery', troop: 'napoleon', men: 18, x: 6, z: -108, face: 0 },
+        { id: 'cowan', name: 'Cowan\'s battery', troop: 'napoleon', men: 18, x: 60, z: -110, face: 0 },
         { id: 'res', name: 'Reserve regiments', troop: 'union', men: 100, x: 20, z: -170, face: 0, files: 50 },
       ],
       play: {
-        who: 'Winfield Hancock\'s II Corps', goal: { kind: 'hold', zone: [0, -106, 30], t: 210 }, time: 220,
+        who: 'Winfield Hancock\'s II Corps', goal: { kind: 'hold', zone: [6, -100, 30], t: 210 }, time: 220,
         task: 'Hold the Angle for three and a half minutes.',
         brief: 'The guns have stopped. Twelve thousand men have stepped out of the trees across the valley and they are walking towards a clump of oaks just behind your wall. They have three quarters of a mile of open field to cross, and two rail fences. You have a low stone wall and not quite enough men behind it.',
         tip: 'Shoot from the wall, not in front of it. The regiments on the ends can swing out and fire along the enemy line.',
@@ -103,7 +103,7 @@ export const gettysburg: Battle = {
         { id: 'guns', name: 'Alexander\'s guns', troop: 'csagun', men: 24, x: 0, z: 130, face: 180 },
       ],
       play: {
-        who: 'James Longstreet, under protest', goal: { kind: 'take', zone: [0, -106, 30], t: 230 }, time: 230,
+        who: 'James Longstreet, under protest', goal: { kind: 'take', zone: [6, -100, 30], t: 230 }, time: 230,
         task: 'Break through at the clump of trees.',
         brief: 'General Lee wants the centre of the Union line. It is a long walk across open fields to that wall, with guns on it all the way. You have told him no fifteen thousand men ever arrayed for battle could take that position. He has given the order anyway.',
         tip: 'A wide front gives them more to shoot at. Keep moving at the fences, and bring everything to one short piece of wall.',

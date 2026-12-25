@@ -51,6 +51,7 @@ export interface Troop {
   main?: string;        // a tank's main gun
   crew?: [string, 'drive' | 'bow' | 'spear'][]; // who sits on an elephant
   fear?: number;        // shakes nearby enemies, horses most
+  low?: number;         // when halted: 1 mostly kneels, 2 mostly lies down, 3 serves a machine gun
 }
 
 // ---------- orders

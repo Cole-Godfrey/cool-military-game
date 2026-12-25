@@ -20,8 +20,9 @@ const M = {
 const foot = (name: string, looks: string, o: Partial<Troop> & { melee: Weapon }): Troop => ({ name, looks: looks.split(' '), kind: 'foot', hp: 100, armour: 0.05, shield: 0, skill: 0.5, nerve: 56, walk: 1.55, run: 3.9, mass: 80, file: 0.95, rank: 1.15, ranks: 5, ...o });
 const horse = (name: string, looks: string, tack: string, o: Partial<Troop> & { melee: Weapon }): Troop => ({ name, looks: looks.split(' '), horse: tack, coat: BAY, kind: 'horse', hp: 105, armour: 0.15, shield: 0, skill: 0.6, nerve: 62, walk: 2.1, run: 9.2, mass: 520, file: 1.55, rank: 3.0, ranks: 2, ...o });
 const crew = (name: string, looks: string, gun: string, o: Partial<Troop> = {}): Troop => ({ name, looks: looks.split(' '), kind: 'crew', hp: 100, armour: 0, shield: 0, skill: 0.45, nerve: 60, walk: 1.2, run: 3.6, mass: 80, file: 1.6, rank: 1.5, ranks: 2, loose: 1, gun, melee: W.none, ...o });
-// horse colours, as a multiplier on a mid brown coat (0x80 leaves a channel alone)
-export const BAY = [0x808080, 0x6a5e58, 0x9a8468, 0x5a5250, 0x8c6e58, 0x4a4644], GREY = [0xf0f4ff, 0xd8dcea, 0xb8bccc], BLACK = [0x3a383a, 0x322f31, 0x42403f], DUN = [0xb8a078, 0xa89878, 0x988a78, 0x807468], CHESTNUT = [0xa87850, 0x946848, 0xb08058];
+// horse colours. coats are drawn in one light grey, so a colour is what that grey has to be multiplied by
+const coat = (...c: string[]) => c.map(h => [1, 3, 5].reduce((n, i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return n * 256 + Math.min(255, Math.round(((v <= 0.04 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) / 0.36) * 127.5)); }, 0));
+export const BAY = coat('#6b4228', '#5a3821', '#7a4e2e', '#4a301f', '#3c2820', '#7d4626', '#6a5a4a', '#33291f'), GREY = coat('#cfcdc8', '#b4b1ab', '#9a9892'), BLACK = coat('#2c2624', '#26211f', '#3a302a'), DUN = coat('#a48858', '#8f7650', '#b89c6c', '#7b6244', '#6b4a2e'), CHESTNUT = coat('#83492a', '#92552d', '#703e22'), PAINT = coat('#8a5a36', '#e0d4c0', '#a48858', '#5a3821', '#cfcdc8', '#3c2820');
 const DRAB = [0x808080, 0x7a7a78, 0x86847e, 0x747678], EARTH = [0x808080, 0x9a8c78, 0x6c6a5e, 0x8a7460, 0x74806c, 0x9a9690, 0x6a6470], BRIGHT = [0x808080, 0xa08060, 0x607888, 0x8c5a50, 0x708058, 0xa09060];
 
 export const TROOPS: Record<string, Troop> = {
@@ -205,9 +206,9 @@ export const TROOPS: Record<string, Troop> = {
   russline: foot('Russian infantry', 'russline54', { melee: W.bayonet, shot: { ...M.musket, reload: 13 }, armour: 0, skill: 0.56, nerve: 66, ranks: 4, file: 0.86 }),
   union: foot('Union infantry', 'union unionB', { melee: W.bayonet, shot: M.minie, armour: 0, skill: 0.6, nerve: 72, ranks: 2, file: 0.86, rank: 1.1, tint: DRAB }),
   confed: foot('Confederate infantry', 'confed confedB', { melee: W.bayonet, shot: M.minie, armour: 0, skill: 0.62, nerve: 74, ranks: 2, file: 0.86, rank: 1.1, tint: EARTH, run: 4.1 }),
-  uscav: foot('7th Cavalry, dismounted', 'uscav', { melee: W.butt, shot: { ...M.carbine, reload: 5.5 }, armour: 0, skill: 0.52, nerve: 60, ranks: 1, file: 2.2, rank: 2 }),
+  uscav: foot('7th Cavalry, dismounted', 'uscav', { low: 1, melee: W.butt, shot: { ...M.carbine, reload: 5.5 }, armour: 0, skill: 0.52, nerve: 60, ranks: 1, file: 2.2, rank: 2 }),
   uscavh: horse('7th Cavalry', 'uscav', 'h_cav', { melee: W.gunbutt, shot: M.revolver, armour: 0, skill: 0.54, nerve: 60 }),
-  lakota: horse('Lakota warriors', 'lakota crazyhorse', 'h_native', { melee: W.sabre, shot: { ...M.lever, moving: true, range: 70, spread: 0.04 }, armour: 0, shield: 0.12, skill: 0.72, nerve: 72, run: 10, file: 2.3, rank: 3.4, coat: [0x808080, 0xd8ccb8, 0x9a8468, 0xf0e8dc, 0x5a5250] }),
+  lakota: horse('Lakota warriors', 'lakota crazyhorse', 'h_native', { melee: W.sabre, shot: { ...M.lever, moving: true, range: 70, spread: 0.04 }, armour: 0, shield: 0.12, skill: 0.72, nerve: 72, run: 10, file: 2.3, rank: 3.4, coat: PAINT }),
   lakotabow: foot('Lakota and Cheyenne on foot', 'lakotabow lakota', { melee: W.club, shot: { ...M.bow, range: 75, ammo: 24 }, armour: 0, skill: 0.66, nerve: 62, ranks: 2, file: 2, rank: 2, run: 4.6 }),
   brit79: foot('24th Regiment', 'brit79', { melee: { ...W.bayonet, reach: 2.05 }, shot: M.breech, armour: 0, skill: 0.72, nerve: 82, ranks: 2, file: 1.05 }),
   nnc: foot('Native Contingent', 'zulu zuluyoung', { melee: W.assegai, shot: { ...M.javelin, ammo: 2 }, armour: 0, shield: 0.36, cover: 0.1, skill: 0.46, nerve: 44, ranks: 3, run: 4.8 }),
@@ -220,27 +221,27 @@ export const TROOPS: Record<string, Troop> = {
   askari: foot('Eritrean askari', 'askari', { melee: W.bayonet, shot: { ...M.breech, reload: 4.6 }, armour: 0, skill: 0.62, nerve: 68, ranks: 2, file: 1.0 }),
   // world wars
   lighthorse: horse('Australian Light Horse', 'lighthorse', 'h_cav', { melee: { ...W.sabre, reach: 1.6 }, armour: 0, skill: 0.78, nerve: 94, run: 10.4, hp: 110, file: 3.2, rank: 5 }),
-  ottoman17: foot('Ottoman riflemen', 'ottoman17', { melee: W.bayonet, shot: M.bolt, armour: 0, skill: 0.58, nerve: 64, ranks: 1, file: 1.6 }),
-  tommy: foot('British infantry', 'tommy tommyB', { melee: W.bayonet, shot: { ...M.bolt, reload: 2.9 }, armour: 0.04, skill: 0.64, nerve: 74, ranks: 2, file: 2.0, rank: 3, run: 3.8 }),
-  german17: foot('German infantry', 'german17', { melee: W.bayonet, shot: M.bolt, armour: 0.05, skill: 0.66, nerve: 70, ranks: 1, file: 1.7 }),
-  wehr: foot('German riflemen', 'wehr wehrsmg wehr', { melee: W.butt, shot: M.bolt, armour: 0.05, skill: 0.68, nerve: 70, ranks: 2, file: 2.6, rank: 3 }),
-  wehrcoat: foot('German infantry', 'wehrcoat wehr', { melee: W.butt, shot: M.bolt, armour: 0.05, skill: 0.62, nerve: 62, ranks: 2, file: 2.4, rank: 3 }),
-  volksgren: foot('Volksgrenadiers', 'volksgren wehrcoat', { melee: W.butt, shot: { ...M.semi, range: 190, reload: 2.4 }, armour: 0.05, skill: 0.54, nerve: 60, ranks: 2, file: 2.6, rank: 3.2 }),
-  airborne: foot('101st Airborne', 'airbornewin airborne', { melee: W.butt, shot: M.semi, armour: 0.05, skill: 0.78, nerve: 86, ranks: 1, file: 2.6 }),
-  gi: foot('American infantry', 'gi', { melee: W.butt, shot: M.semi, armour: 0.05, skill: 0.64, nerve: 70, ranks: 2, file: 2.6, rank: 3 }),
-  sovrifle: foot('Soviet riflemen', 'sovrifle', { melee: W.bayonet, shot: M.bolt, armour: 0.04, skill: 0.58, nerve: 72, ranks: 2, file: 2.2, rank: 3 }),
-  sovsmg: foot('Soviet submachine gunners', 'sovsmg', { melee: W.butt, shot: M.smg, armour: 0.04, skill: 0.64, nerve: 76, ranks: 2, file: 2.0, rank: 2.6, run: 4.3 }),
-  sovwinter: foot('Soviet infantry', 'sovwinter', { melee: W.butt, shot: M.smg, armour: 0.05, skill: 0.62, nerve: 74, ranks: 2, file: 2.0, rank: 2.6, run: 4.1 }),
-  aussie42: foot('Australian infantry', 'aussie42 brit44', { melee: W.bayonet, shot: { ...M.bolt, reload: 2.9 }, armour: 0.04, skill: 0.72, nerve: 82, ranks: 2, file: 2.6, rank: 3 }),
-  afrika: foot('Afrika Korps', 'afrika', { melee: W.butt, shot: M.bolt, armour: 0.04, skill: 0.68, nerve: 72, ranks: 1, file: 2.6 }),
+  ottoman17: foot('Ottoman riflemen', 'ottoman17', { low: 2, melee: W.bayonet, shot: M.bolt, armour: 0, skill: 0.58, nerve: 64, ranks: 1, file: 1.6 }),
+  tommy: foot('British infantry', 'tommy tommyB', { low: 2, melee: W.bayonet, shot: { ...M.bolt, reload: 2.9 }, armour: 0.04, skill: 0.64, nerve: 74, ranks: 2, file: 2.0, rank: 3, run: 3.8 }),
+  german17: foot('German infantry', 'german17', { low: 2, melee: W.bayonet, shot: M.bolt, armour: 0.05, skill: 0.66, nerve: 70, ranks: 1, file: 1.7 }),
+  wehr: foot('German riflemen', 'wehr wehrsmg wehr', { low: 2, melee: W.butt, shot: M.bolt, armour: 0.05, skill: 0.68, nerve: 70, ranks: 2, file: 2.6, rank: 3 }),
+  wehrcoat: foot('German infantry', 'wehrcoat wehr', { low: 2, melee: W.butt, shot: M.bolt, armour: 0.05, skill: 0.62, nerve: 62, ranks: 2, file: 2.4, rank: 3 }),
+  volksgren: foot('Volksgrenadiers', 'volksgren wehrcoat', { low: 2, melee: W.butt, shot: { ...M.semi, range: 190, reload: 2.4 }, armour: 0.05, skill: 0.54, nerve: 60, ranks: 2, file: 2.6, rank: 3.2 }),
+  airborne: foot('101st Airborne', 'airbornewin airborne', { low: 2, melee: W.butt, shot: M.semi, armour: 0.05, skill: 0.78, nerve: 86, ranks: 1, file: 2.6 }),
+  gi: foot('American infantry', 'gi', { low: 2, melee: W.butt, shot: M.semi, armour: 0.05, skill: 0.64, nerve: 70, ranks: 2, file: 2.6, rank: 3 }),
+  sovrifle: foot('Soviet riflemen', 'sovrifle', { low: 2, melee: W.bayonet, shot: M.bolt, armour: 0.04, skill: 0.58, nerve: 72, ranks: 2, file: 2.2, rank: 3 }),
+  sovsmg: foot('Soviet submachine gunners', 'sovsmg', { low: 2, melee: W.butt, shot: M.smg, armour: 0.04, skill: 0.64, nerve: 76, ranks: 2, file: 2.0, rank: 2.6, run: 4.3 }),
+  sovwinter: foot('Soviet infantry', 'sovwinter', { low: 2, melee: W.butt, shot: M.smg, armour: 0.05, skill: 0.62, nerve: 74, ranks: 2, file: 2.0, rank: 2.6, run: 4.1 }),
+  aussie42: foot('Australian infantry', 'aussie42 brit44', { low: 2, melee: W.bayonet, shot: { ...M.bolt, reload: 2.9 }, armour: 0.04, skill: 0.72, nerve: 82, ranks: 2, file: 2.6, rank: 3 }),
+  afrika: foot('Afrika Korps', 'afrika', { low: 2, melee: W.butt, shot: M.bolt, armour: 0.04, skill: 0.68, nerve: 72, ranks: 1, file: 2.6 }),
   // guns
   scorpion: crew('Scorpions', 'legionary', 'scorpion', { nerve: 70, armour: 0.5 }),
   bombard: crew('Bombards', 'mughalgun', 'falcon'), falcon: crew('Falconets', 'conquistador', 'falcon', { armour: 0.4 }), regpiece: crew('Regimental guns', 'swede', 'threelb'), heavy17: crew('Heavy guns', 'musketeer', 'twelve17'), ottgun: crew('Ottoman guns', 'janissary', 'twelve17'), polgun: crew('Field guns', 'imperial', 'sixlb'),
   brit18gun: crew('Royal Artillery', 'gunner76', 'threelb'), am18gun: crew('Continental artillery', 'gunner76', 'sixlb'), hessgun: crew('Hessian guns', 'hessian', 'threelb'), prussgun: crew('Prussian guns', 'prussian', 'twelvelb'), austgun: crew('Austrian guns', 'austrian', 'sixlb'),
   frgun: crew('Horse artillery', 'frgunner', 'eightlb'), frgrand: crew('Grand Battery', 'frgunner', 'twelvelb'), britgun: crew('Royal Artillery', 'britgun', 'ninelb'), rusgun: crew('Russian artillery', 'russian05', 'twelvelb'), aus05gun: crew('Austrian artillery', 'austrian05', 'sixlb'), prussgun15: crew('Prussian artillery', 'prussian15', 'sixlb'), usgun12: crew('American batteries', 'usreg12', 'twelvelb', { skill: 0.6, nerve: 70 }),
   napoleon: crew('Union artillery', 'gunner63', 'napoleon', { nerve: 74 }), csagun: crew('Confederate artillery', 'confed', 'napoleon'), rusgun54: crew('Russian battery', 'russline54', 'napoleon'), rml: crew('Royal Artillery', 'brit79', 'rml'), mountain: crew('Mountain battery', 'italian96', 'mountain'), hotchkiss: crew('Hotchkiss guns', 'ethiop', 'mountain'),
-  maxim: crew('Machine guns', 'ottoman17', 'maxim', { ranks: 1 }), mg08: crew('Machine guns', 'german17', 'mg08', { ranks: 1, armour: 0.05 }), mg42: crew('MG 42 teams', 'wehrmg', 'mg42', { ranks: 1 }), browning: crew('Machine guns', 'airbornemg', 'browning', { ranks: 1, nerve: 84 }), vickers: crew('Vickers guns', 'tommy', 'maxim', { ranks: 1, nerve: 76 }), sovmaxim: crew('Maxim guns', 'sovrifle', 'maxim', { ranks: 1, nerve: 74 }),
-  fk96: crew('Field guns', 'german17', 'fk96'), ottfield: crew('Field guns', 'ottoman17', 'fk96'), pak: crew('Anti-tank guns', 'wehr', 'pak40', { nerve: 72 }), pakdesert: crew('Anti-tank guns', 'afrika', 'pak40', { nerve: 74 }), zis: crew('Anti-tank guns', 'sovrifle', 'zis3', { nerve: 80 }), sixpdr: crew('6-pounder guns', 'aussie42', 'pak40', { nerve: 80 }), usat: crew('Anti-tank guns', 'airbornewin', 'pak40', { nerve: 84 }), howitzer: crew('Pack howitzers', 'airbornewin', 'howitzer', { nerve: 84 }),
+  maxim: crew('Machine guns', 'ottoman17', 'maxim', { low: 3, ranks: 1 }), mg08: crew('Machine guns', 'german17', 'mg08', { low: 3, ranks: 1, armour: 0.05 }), mg42: crew('MG 42 teams', 'wehrmg', 'mg42', { low: 3, ranks: 1 }), browning: crew('Machine guns', 'airbornemg', 'browning', { low: 3, ranks: 1, nerve: 84 }), vickers: crew('Vickers guns', 'tommy', 'maxim', { low: 3, ranks: 1, nerve: 76 }), sovmaxim: crew('Maxim guns', 'sovrifle', 'maxim', { low: 3, ranks: 1, nerve: 74 }),
+  fk96: crew('Field guns', 'german17', 'fk96'), ottfield: crew('Field guns', 'ottoman17', 'fk96'), pak: crew('Anti-tank guns', 'wehr', 'pak40', { low: 1, nerve: 72 }), pakdesert: crew('Anti-tank guns', 'afrika', 'pak40', { low: 1, nerve: 74 }), zis: crew('Anti-tank guns', 'sovrifle', 'zis3', { low: 1, nerve: 80 }), sixpdr: crew('6-pounder guns', 'aussie42', 'pak40', { low: 1, nerve: 80 }), usat: crew('Anti-tank guns', 'airbornewin', 'pak40', { low: 1, nerve: 84 }), howitzer: crew('Pack howitzers', 'airbornewin', 'howitzer', { nerve: 84 }),
 };
 TROOPS.elephantpunic = { ...TROOPS.elephant, horse: 'e_punic', crew: [['numidian', 'drive'], ['cretan', 'bow'], ['libyan', 'spear']] };
 TROOPS.elephantlodi = { ...TROOPS.elephant, name: 'War elephants', horse: 'e_lodi', armour: 0.5, crew: [['lodifoot', 'drive'], ['indbow', 'bow'], ['lodifoot', 'spear']] };

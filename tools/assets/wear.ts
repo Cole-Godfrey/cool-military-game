@@ -42,7 +42,8 @@ export class Kit {
     const w = pleats ? (Math.sin(an * pleats + noise(an * 2, 1.7, 3) * 3) * 0.7 + noise(an * 5, y * 4, 2) * 0.9) * amp * smooth(0, 0.8, t) : 0;
     let d = (r - 1) * Math.min(a, b) - w; if (slit) { const q = Math.abs(an) * a - 0.004 - t * slit; d = Math.max(d, v > 0 ? -q : d); } return Math.max(d, hem + Math.sin(an * 5 + 1) * 0.006 - y, y - top - 0.02);
   };
-  part = (name: string, f: Sdf, mat: Mat, w: Weights = this.body, o: Partial<Part> = {}): Part => ({ name, f, mat, w, ...o });
+  worn: Part[] = []; // everything made so far
+  part = (name: string, f: Sdf, mat: Mat, w: Weights = this.body, o: Partial<Part> = {}): Part => { const p = { name, f, mat, w, ...o }; this.worn.push(p); return p; };
 
   // ---------- skin and hair
   skin(paint?: [Mat, (s: Surf) => number][]): Part { return this.part('skin', this.f.skinD, paint ? M.layers(M.skin(), ...paint) : M.skin()); }
@@ -92,8 +93,12 @@ export class Kit {
   sole(color = '#3a2415'): Part { return this.part('sole', mirrorX((x, y, z) => { const t = clamp((z + 0.03) / 0.22), w = mix(0.036, 0.046, t); return Math.max(Math.hypot((x - mix(0.193, 0.214, t)) / w, Math.max(0, Math.abs(z - 0.075) - 0.075) / 0.045) * 0.04 - 0.04, Math.abs(y - 0.004) - 0.008); }), M.leather(color), this.body, { far: false }); }
   cloak(o: { mat: Mat; hem?: number; width?: number; clasp?: boolean }): Part {
     const { mat, hem = 0.42, width = 0.2 } = o, c = this.f.clothD, sl = this.sleeve(0.22);
-    const sheet: Sdf = (x, y, z) => { const t = clamp((1.45 - y) / (1.45 - hem)), wv = Math.sin(x * 38 + noise(x * 6, y * 2, 1) * 2.5) * 0.019 * smooth(0.05, 0.7, t) + noise(x * 9, y * 5, 4) * 0.012; const zc = -0.088 - 0.085 * t + x * x * mix(1.3, 0.75, t) + wv; return Math.max(Math.abs(z - zc) * 0.8 - 0.0085, Math.abs(x) - width - 0.085 * t, hem + noise(x * 8, 1, 2) * 0.02 - y, y - 1.44); };
-    const cape: Sdf = (x, y, z) => smax(smax(c(x, y, z) - 0.03 - noise(x * 11, y * 8, z * 11) * 0.007, sl(x, y, z), 0.01), Math.max(1.35 + smooth(-0.02, 0.09, z) * 0.05 - y, this.neck(1.5, 0.3)(x, y, z)), 0.01);
+    const under = (x: number, y: number, z: number) => { let d = 9; for (const p of this.worn) if (p.name !== 'cloak' && p.name !== 'plume') d = Math.min(d, p.f(x, y, z)); return d; };
+    const NX = 32, NY = 56, at = (i: number, j: number) => [(i / (NX - 1) - 0.5) * 0.76, 0.3 + (j / (NY - 1)) * 1.2]; let back: Float32Array | null = null; // how far everything underneath sticks out behind, so the cloth lies on top of it
+    const drape = () => { let g = new Float32Array(NX * NY).fill(9); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const [x, y] = at(i, j); if (y < hem - 0.05 || y < 0.5) continue; for (let z = -0.34; z < 0.02; ) { const d = under(x, y, z); if (d < 0.002) { g[i + j * NX] = z; break; } z += Math.max(0.004, d * 0.7); } } for (let it = 0; it < 3; it++) { const n = g.slice(); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { let m = 9, s = 0, c = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const p = Math.min(NX - 1, Math.max(0, i + a)) + Math.min(NY - 1, Math.max(0, j + b)) * NX; m = Math.min(m, g[p]); if (g[p] < 5) { s += g[p]; c++; } } n[i + j * NX] = it === 0 ? m : c > 3 ? s / c : g[i + j * NX]; } g = n; } return g; };
+    const behind = (x: number, y: number) => { back ??= drape(); const u = clamp(x / 0.76 + 0.5) * (NX - 1.001), v = clamp((y - 0.3) / 1.2) * (NY - 1.001), i = u | 0, j = v | 0, p = i + j * NX, a = u - i, b = v - j, q = (n: number) => Math.min(back![n], 0.2); return mix(mix(q(p), q(p + 1), a), mix(q(p + NX), q(p + NX + 1), a), b); };
+    const sheet: Sdf = (x, y, z) => { const t = clamp((1.45 - y) / (1.45 - hem)), wv = Math.sin(x * 38 + noise(x * 6, y * 2, 1) * 2.5) * 0.019 * smooth(0.05, 0.7, t) + noise(x * 9, y * 5, 4) * 0.012; const zc = Math.min(-0.088 - 0.085 * t + x * x * mix(1.3, 0.75, t) + wv, behind(x, y) - 0.017 + wv * 0.4); return Math.max(Math.abs(z - zc) * 0.8 - 0.0085, Math.abs(x) - width - 0.085 * t, hem + noise(x * 8, 1, 2) * 0.02 - y, y - 1.44); };
+    const cape: Sdf = (x, y, z) => smax(smax(Math.min(c(x, y, z) - 0.03, z < 0.1 ? under(x, y, z) - 0.013 : 9) - noise(x * 11, y * 8, z * 11) * 0.007, sl(x, y, z), 0.01), Math.max(1.35 + smooth(-0.02, 0.09, z) * 0.05 - y, this.neck(1.5, 0.3)(x, y, z)), 0.01);
     return this.part('cloak', (x, y, z) => smin(sheet(x, y, z), cape(x, y, z), 0.025), mat, this.cloakW, { bump: (x, y, z) => 0.005 * noise(x * 34, y * 6, z * 20) });
   }
   // strip skirt of leather or linen, as worn under classical armour
