@@ -41,7 +41,7 @@ export const thermopylae: Battle = {
         theirs('imm', 'Immortals', 'immortal', 260, 18, 152, 34, { leader: { name: 'Hydarnes', look: 'darius' }, note: 'Ten thousand of the king\'s own. The dead are replaced by morning.' }, advance(once('kiss', 'breaks')), advance(at(150))),
         theirs('bow1', 'Archers of Susa', 'persarcher', 120, 34, 134, 30, advance(at(8), [10, 58])),
         theirs('bow2', 'Archers of Ecbatana', 'persarcher', 120, -4, 140, 34, advance(at(80), [-8, 58])),
-        theirs('path', 'Men on the goat path', 'immortal', 90, 24, -186, 18, { face: 0, arrive: 185, hidden: true, note: 'A local man has shown them a way over the mountain.' }, charge(start)),
+        theirs('path', 'Men on the goat path', 'immortal', 90, 24, -186, 18, { face: 0, arrive: 185, hidden: true, fixed: true, note: 'A local man has shown them a way over the mountain.' }, charge(start)),
       ],
       play: {
         who: 'Xerxes, on his golden throne', goal: { kind: 'take', zone: [-20, -2, 22], t: 260 }, time: 262,
