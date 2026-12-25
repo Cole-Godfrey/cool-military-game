@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'preact/hooks';
 import { dateOf, dayNo, recOf } from '../game/daily.ts';
 import { play, ui } from '../game/session.ts';
 import { TROOPS } from '../game/troops.ts';
@@ -21,7 +22,9 @@ export function Forces() {
       <section key={i}><h3><Flag name={s.flag} h={18} />{s.name}</h3><ul>{g.map(q => <li key={q.name + q.late}><Sym kind={q.kind} shot={q.shot} color={s.color} /><b>{q.kind === 'tank' || q.kind === 'elephant' ? num(q.n) : num(round(q.n * b.men))}</b> <span>{q.name.toLowerCase()}{q.late ? ', later' : ''}</span></li>)}</ul></section>); })}</div>);
 }
 export function Brief() {
-  const b = ui.battle.value, p = play(), rec = recOf(ui.day.value, { battle: b.id, side: ui.me.value }), n = rec.tries.length, box = useCover<HTMLElement>('left'); return (
+  const b = ui.battle.value, p = play(), rec = recOf(ui.day.value, { battle: b.id, side: ui.me.value }), n = rec.tries.length, box = useCover<HTMLElement>('left');
+  useLayoutEffect(() => { const e = box.current!, fit = () => { delete e.dataset.fit; for (const k of ['1', '2', '3']) if (e.scrollHeight > e.clientHeight + 1) e.dataset.fit = k; }; fit(); document.fonts.ready.then(fit); addEventListener('resize', fit); return () => removeEventListener('resize', fit); });
+  return (
     <main class="panel brief" ref={box}>
       <Head />
       <h1 class="title" style={{ '--len': longest(b.name), '--all': b.name.length }}>{b.name}</h1>
