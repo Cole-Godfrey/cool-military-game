@@ -23,7 +23,7 @@ float shadowTap(int c, vec3 s){ return texture(uShadow, vec3(s.xy * .5 + vec2(c 
 vec3 gAt = vec3(0.); // the point being lit, noted by sunShadow
 float lamp(vec3 wp){ vec3 q = uFlare.xyz - wp; return uFlare.w > 0. ? min(uFlare.w / dot(q, q), 1.4) : 1.; }
 // light from fires near by
-vec3 fires(vec3 n){ vec3 c = vec3(0.); for (int i = 0; i < 6; i++) { if (uFire[i].w <= 0.) break; vec3 q = uFire[i].xyz - gAt; float d = dot(q, q); c += uFire[i].w * max(dot(n, q) / sqrt(d) * .75 + .25, 0.) / (d + 9.); } return c * vec3(1., .47, .15); }
+vec3 fires(vec3 n){ vec3 c = vec3(0.); for (int i = 0; i < 6; i++) { if (uFire[i].w <= 0.) break; vec3 q = uFire[i].xyz - gAt; float d = dot(q, q); c += uFire[i].w * max(dot(n, q) / sqrt(d) * .75 + .25, 0.) / (d + 9. + uFire[i].w * .2); } return c * vec3(1., .47, .15); }
 float sunShadow(vec3 wp, vec3 n, vec2 frag){ gAt = wp;
   float hill = texture(uHill, wp.xz * uHillK + .5).r * (1. - uCloudK.w * smoothstep(.47, .64, texture(uCloud, wp.xz * uCloudK.z + uCloudK.xy).r));
   hill *= lamp(wp);
