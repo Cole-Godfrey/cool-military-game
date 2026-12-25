@@ -2,6 +2,7 @@
 import type { Orders } from '../sim/types.ts';
 import type { Pt } from '../render/marks.ts';
 import type { Session, UnitView } from './session.ts';
+import { keep, save } from './daily.ts';
 import { ui } from './session.ts';
 import { TROOPS } from './troops.ts';
 
@@ -42,7 +43,7 @@ export class Input {
   };
   private wheel = (e: WheelEvent) => { e.preventDefault(); if (ui.cam.value === 'film' && ui.phase.value !== 'brief') ui.cam.value = 'free'; const k = Math.exp(Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 16 : 1))) * (e.ctrlKey ? 0.011 : 0.0024)), g = this.s.pick(e.clientX, e.clientY); this.s.rig.stiff = 12; this.s.rig.zoom(k, ui.cam.value === 'free' && g ? g : undefined); };
   private key = (e: KeyboardEvent) => {
-    if (e.metaKey || e.ctrlKey || (e.target as HTMLElement).closest?.('input,select,textarea,[role=dialog]')) return; const k = e.key.toLowerCase(), ph = ui.phase.value, live = ph === 'fight' || ph === 'over'; if (k === ' ') { if (live) { ui.paused.value = !ui.paused.value; e.preventDefault(); } return; } if (live && (k === '1' || k === '2' || k === '3')) { ui.speed.value = [1, 2, 4][+k - 1]; ui.paused.value = false; return; }
+    if (e.metaKey || e.ctrlKey || (e.target as HTMLElement).closest?.('input,select,textarea,[role=dialog]')) return; const k = e.key.toLowerCase(), ph = ui.phase.value, live = ph === 'fight' || ph === 'over'; if (k === ' ') { if (live) { ui.paused.value = !ui.paused.value; e.preventDefault(); } return; } if (k === 'm') { keep({ mute: !save.value.mute }); return; } if (live && (k === '1' || k === '2' || k === '3')) { ui.speed.value = [1, 2, 4][+k - 1]; ui.paused.value = false; return; }
     if (ph === 'plan') { if (k === 'escape') { if (ui.route.value) ui.route.value = false; else ui.sel.value = null; this.s.mark(); return; } if (k === 'tab') { const l = ui.units.value.filter(u => u.mine); const i = l.findIndex(u => u.id === ui.sel.value); ui.sel.value = l[(i + (e.shiftKey ? l.length - 1 : 1)) % l.length].id; this.s.mark(); e.preventDefault(); return; } if ((k === 'backspace' || k === 'delete') && ui.sel.value) { const p = this.s.specOf(ui.sel.value).orders?.path ?? []; if (p.length) this.s.set(ui.sel.value, { orders: { path: p.slice(0, -1) } }); return; } }
     if (/^(w|a|s|d|q|e|arrow\w+|\+|-|=)$/.test(k)) { this.keys.add(k); if (k.startsWith('arrow')) e.preventDefault(); }
   };

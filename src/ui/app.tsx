@@ -3,8 +3,9 @@ import { useEffect, useRef } from 'preact/hooks';
 import { dayNo, dateOf, keep, type Pick, pickFor, save } from '../game/daily.ts';
 import { Sound } from '../audio/sound.ts';
 import { Input } from '../game/input.ts';
-import { Session, ui } from '../game/session.ts';
+import { play, Session, ui } from '../game/session.ts';
 import { Battles } from './battles.tsx';
+import { on } from './bits.tsx';
 import { Brief } from './brief.tsx';
 import { Fight } from './fight.tsx';
 import { Help, Settings } from './help.tsx';
@@ -22,7 +23,7 @@ export const go = (pick: Pick, day: number | null) => { sheet.value = ''; route.
 export function App() {
   const r = route.value, b = ui.battle.value, color = b.sides[ui.me.value]?.color ?? '#c9372c', ph = ui.phase.value;
   return (
-    <div class="app" style={{ '--army': color }}>
+    <div class="app" style={{ '--army': color, '--on': on(color) }}>
       <Field key={r.n} />
       {ph === 'load' && <Loading />}
       {ph !== 'load' && <Tags />}
@@ -38,7 +39,7 @@ export function App() {
 }
 function Field() {
   const el = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { const s = new Session(el.current!), i = new Input(s, el.current!), a = new Sound(s); session.value = s; (window as any).__s = s; s.open(route.value.pick, route.value.day).then(() => { a.open(); (window as any).__ready = true; }, e => { ui.error.value = String(e?.message ?? e); console.error(e); }); const stop = effect(() => { const v = ui.sel.value; void v; s.mark(); }); return () => { stop(); i.close(); a.close(); s.close(); session.value = null; }; }, []);
+  useEffect(() => { const s = new Session(el.current!), i = new Input(s, el.current!), a = new Sound(s); session.value = s; if (import.meta.env.DEV) Object.assign(window, { __s: s, __ui: ui, __play: play }); s.open(route.value.pick, route.value.day).then(() => { a.open(); (window as any).__ready = true; }, e => { ui.error.value = String(e?.message ?? e); console.error(e); }); const stop = effect(() => { const v = ui.sel.value; void v; s.mark(); }); return () => { stop(); i.close(); a.close(); s.close(); session.value = null; }; }, []);
   return <canvas class="field" ref={el} />;
 }
 function Loading() {

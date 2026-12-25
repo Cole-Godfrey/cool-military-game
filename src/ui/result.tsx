@@ -2,19 +2,20 @@ import { useEffect, useState } from 'preact/hooks';
 import { dayNo, msToNext, shareText, stats } from '../game/daily.ts';
 import { type Count, play, ui } from '../game/session.ts';
 import { session, sheet } from './app.tsx';
-import { Btn, num, round, span } from './bits.tsx';
+import { Btn, Flag, num, round, span } from './bits.tsx';
+import { useCover } from './cover.ts';
 
 const why = (won: boolean, w: string): string => { const b = ui.battle.value, s = b.sides.flatMap(q => q.units).find(u => u.id === (w.split(':')[1] ?? (play().goal as any).unit)); if (won) return w === 'rout' ? 'The enemy army has broken and is running.' : w === 'kill' ? `${s?.leader?.name ?? 'Their commander'} has fallen.` : w === 'zone' ? 'The ground is yours.' : w === 'exit' ? 'Enough of your army got away.' : 'You held out until the end.'; return w === 'army' ? 'Your army has broken.' : w === 'zone' ? 'You lost the ground you had to hold.' : w === 'time' ? 'Time ran out.' : w.startsWith('lost') ? (s?.leader ? `${s.leader.name} has fallen.` : `${s?.name ?? 'A key unit'} was destroyed.`) : 'The day is lost.'; };
-const Row = ({ name, c, k, color }: { name: string; c: Count; k: number; color: string }) => <tr><th scope="row"><i style={{ background: color }} />{name}</th><td>{num(round(c.n * k))}</td><td>{num(round(c.dead * k))}</td><td>{num(round(c.fled * k))}</td></tr>;
+const Row = ({ name, c, k, flag }: { name: string; c: Count; k: number; flag: string }) => <tr><th scope="row"><Flag name={flag} h={18} />{name}</th><td>{num(round(c.n * k))}</td><td>{num(round(c.dead * k))}</td><td>{num(round(c.fled * k))}</td></tr>;
 
 export function Result() {
-  const o = ui.out.value; if (!o) return null; const b = ui.battle.value, me = b.sides[ui.me.value], foe = b.sides.find((s, i) => i !== ui.me.value && s.play) ?? b.sides.find((_, i) => i !== ui.me.value)!, day = ui.day.value, today = day === dayNo(), s = stats(), P = play(), n = o.rec.tries.length, known = o.rec.won > 0 || n >= 3 || o.replay, [said, say] = useState('');
+  const o = ui.out.value, box = useCover<HTMLElement>('left'); if (!o) return null; const b = ui.battle.value, me = b.sides[ui.me.value], foe = b.sides.find((s, i) => i !== ui.me.value && s.play) ?? b.sides.find((_, i) => i !== ui.me.value)!, day = ui.day.value, today = day === dayNo(), s = stats(), P = play(), n = o.rec.tries.length, known = o.rec.won > 0 || n >= 3 || o.replay, [said, say] = useState('');
   const share = async () => { const url = location.origin + (day && !today ? `/?day=${day}` : '/'), text = shareText(day, b.name, me.short, o.rec, url); try { if (navigator.share && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) { await navigator.share({ text }); return; } await navigator.clipboard.writeText(text); say('Copied'); } catch { say('Could not copy'); } setTimeout(() => say(''), 1800); };
   return (
-    <main class={`panel result ${o.won ? 'won' : 'lost'}`}>
+    <main class={`panel result ${o.won ? 'won' : 'lost'}`} ref={box}>
       <h1 class="title" style={{ '--len': 7 }}>{o.replay ? 'As it was' : o.won ? 'Victory' : 'Defeat'}</h1>
-      <p class="where">{o.replay ? `This is roughly how ${P.who} fought it.` : why(o.won, o.why)}</p>
-      <table class="tally"><thead><tr><th scope="col">After {span(o.secs)}</th><th scope="col">Began</th><th scope="col">Fell</th><th scope="col">Ran</th></tr></thead><tbody><Row name={me.short} c={o.mine} k={b.men} color={me.color} /><Row name={foe.short} c={o.theirs} k={b.men} color={foe.color} /></tbody></table>
+      <p class="where">{o.replay ? `This is roughly how ${P.who.split(',')[0]} fought it.` : why(o.won, o.why)}</p>
+      <table class="tally"><thead><tr><th scope="col">After {span(o.secs)}</th><th scope="col">Began</th><th scope="col">Fell</th><th scope="col">Ran</th></tr></thead><tbody><Row name={me.short} c={o.mine} k={b.men} flag={me.flag} /><Row name={foe.short} c={o.theirs} k={b.men} flag={foe.flag} /></tbody></table>
       {!o.replay && <Tries />}
       {!o.won && !o.replay && n >= 2 && <div class="tip"><h2>What they knew then</h2><p>{P.tip}</p></div>}
       <div class="foot">

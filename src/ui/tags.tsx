@@ -1,17 +1,36 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { save } from '../game/daily.ts';
-import { ui } from '../game/session.ts';
+import { type Session, ui, type UnitView } from '../game/session.ts';
 import { session } from './app.tsx';
 import { Sym } from './bits.tsx';
 
+type Box = [left: number, top: number, right: number, bottom: number];
+const hits = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
+// put every sign over its unit. where two would cover each other the further one moves up, and names give way first
+function place(s: Session, box: HTMLElement, lift: number[]) {
+  const units = ui.units.value, plan = ui.phase.value === 'plan', near = s.lineK < 1.5, taken: Box[] = [], shown: { el: HTMLElement; u: UnitView; x: number; y: number }[] = [];
+  for (let i = 0; i < box.children.length; i++) {
+    const el = box.children[i] as HTMLElement, u = units[i], p = u && !u.gone && !u.waiting ? s.screen(u.x, u.z, (plan ? 3.4 : 3.2) + (u.kind === 'horse' ? 0.8 : u.kind === 'elephant' ? 1.6 : 0)) : null;
+    if (!p || p[0] < -60 || p[1] < -40 || p[0] > s.size[0] + 60 || p[1] > s.size[1] + 40) { el.hidden = true; lift[i] = 0; continue; } el.hidden = false; shown.push({ el, u, x: p[0], y: p[1] });
+  }
+  shown.sort((a, b) => b.y - a.y);
+  for (const q of shown) {
+    let up = 0; const at = (): Box => [q.x - 14, q.y - up - 19, q.x + 14, q.y - up + 6]; for (let k = 0; k < 6; k++) { const t = taken.find(b => hits(at(), b)); if (!t) break; up = q.y + 7 - t[1]; } taken.push(at());
+    const i = q.u.i; lift[i] = (lift[i] ?? 0) + (up - (lift[i] ?? 0)) * 0.25; q.y -= lift[i]; q.el.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`;
+  }
+  if (plan) shown.sort((a, b) => +(b.u.id === ui.sel.value) - +(a.u.id === ui.sel.value) || +b.u.mine - +a.u.mine);
+  for (const q of shown) { let name = plan && (near || (q.u.mine && q.u.id === ui.sel.value)); if (name) { const w = q.u.name.length * 3.5 + 9, b: Box = [q.x - w, q.y - 43, q.x + w, q.y - 21]; if (q.u.id !== ui.sel.value && taken.some(t => hits(b, t))) name = false; else taken.push(b); } q.el.classList.toggle('named', name); }
+}
 // the little signs that float over each unit
 export function Tags() {
   const box = useRef<HTMLDivElement>(null), ph = ui.phase.value, s = session.value;
-  useEffect(() => { if (!s) return; s.onTags = () => { const el = box.current; if (!el) return; const us = ui.units.value, plan = ui.phase.value === 'plan', near = s.lineK < 1.5; for (let i = 0; i < el.children.length; i++) { const c = el.children[i] as HTMLElement, u = us[i]; if (!u || u.gone || u.waiting) { c.hidden = true; continue; } let p: [number, number] | null = null; if (plan) p = s.screen(u.x, u.z, 3.4 + (u.kind === 'horse' ? 0.8 : 0)); else { const a = s.world.army, j = u.first; void j; void a; p = s.screen(u.x, u.z, 3.2 + (u.kind === 'horse' ? 0.8 : 0)); } if (!p || p[0] < -60 || p[1] < -40 || p[0] > s.size[0] + 60 || p[1] > s.size[1] + 40) { c.hidden = true; continue; } c.hidden = false; c.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`; c.classList.toggle('named', plan && (near || u.id === ui.sel.value)); } }; return () => { s.onTags = null; }; }, [s]);
+  useEffect(() => { if (!s) return; const lift: number[] = []; s.onTags = () => { if (box.current) place(s, box.current, lift); }; return () => { s.onTags = null; }; }, [s]);
   if (ph === 'brief' || ph === 'load' || (ph !== 'plan' && !save.value.tags)) return null;
+  const press = (u: UnitView) => { if (ph !== 'plan') { ui.sel.value = u.id; ui.cam.value = 'follow'; } else if (u.mine) ui.sel.value = u.id; };
   return (
-    <div class="tags" ref={box}>{ui.units.value.map(u => { const k = Math.max(0, u.ready / u.n), low = u.mor < 38; return (
-      <button type="button" key={u.i} tabIndex={-1} class={`tag${u.broken ? ' broke' : ''}${ui.sel.value === u.id ? ' on' : ''}`} onClick={() => { if (ph === 'plan') { if (u.mine) ui.sel.value = u.id; } else { ui.sel.value = u.id; ui.cam.value = 'follow'; } }} aria-label={u.name}>
-        <Sym kind={u.kind} shot={u.shot} color={u.color} off={u.broken} />{ph !== 'plan' && !u.broken && <i class={low ? 'low' : ''} style={{ width: `${k * 100}%` }} />}<b>{u.name}</b>
-      </button>); })}</div>);
+    <div class="tags" ref={box}>{ui.units.value.map(u => (
+      <button type="button" key={u.i} tabIndex={-1} class={`tag${u.broken ? ' broke' : ''}${u.mine && ui.sel.value === u.id ? ' on' : ''}`} onClick={() => press(u)} aria-label={u.name}>
+        <Sym kind={u.kind} shot={u.shot} color={u.color} off={u.broken} />{ph !== 'plan' && !u.broken && <i class={u.mor < 38 ? 'low' : ''} style={{ width: `${Math.max(0, u.ready / u.n) * 100}%` }} />}<b>{u.name}</b>
+      </button>))}</div>);
 }

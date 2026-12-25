@@ -6,7 +6,7 @@ import { Btn, Pick } from './bits.tsx';
 
 export function Dialog({ title, children }: { title: string; children: ComponentChildren }) {
   const el = useRef<HTMLDialogElement>(null), shut = () => (sheet.value = ''); useEffect(() => { el.current?.showModal(); return () => el.current?.close(); }, []);
-  return <dialog class="sheet" ref={el} aria-label={title} onClose={shut} onCancel={shut} onClick={e => { if (e.target === el.current) shut(); }}><div><header><h2>{title}</h2><Btn onClick={shut}>Close</Btn></header>{children}</div></dialog>;
+  return <dialog class="sheet" autofocus ref={el} aria-label={title} onClose={shut} onCancel={shut} onClick={e => { if (e.target === el.current) shut(); }}><div><header><h2>{title}</h2><Btn onClick={shut}>Close</Btn></header>{children}</div></dialog>;
 }
 export function Help() {
   return (
@@ -17,7 +17,7 @@ export function Help() {
         <li><h3>Give orders</h3><p>Tell each unit what to do, when to move off, and which way to go. Once the battle starts you can only watch.</p></li>
         <li><h3>Think about nerve</h3><p>Armies break long before they are wiped out. Being hit from the side or behind, seeing friends run, or losing a commander will all do it.</p></li>
       </ul>
-      <table class="keys"><tbody><tr><th scope="row">Look around</th><td>Drag the ground, or W A S D</td></tr><tr><th scope="row">Turn the camera</th><td>Drag with the right button, or Q and E</td></tr><tr><th scope="row">Zoom</th><td>Scroll or pinch</td></tr><tr><th scope="row">Add a route point</th><td>Right-click with a unit chosen</td></tr><tr><th scope="row">Pause</th><td>Space</td></tr></tbody></table>
+      <table class="keys"><tbody><tr><th scope="row">Look around</th><td>Drag the ground, or W A S D</td></tr><tr><th scope="row">Turn the camera</th><td>Drag with the right button, or Q and E</td></tr><tr><th scope="row">Zoom</th><td>Scroll or pinch</td></tr><tr><th scope="row">Add a route point</th><td>Right-click with a unit chosen</td></tr><tr><th scope="row">Pause</th><td>Space</td></tr><tr><th scope="row">Speed</th><td>1, 2 and 3</td></tr><tr><th scope="row">Sound on or off</th><td>M</td></tr></tbody></table>
     </Dialog>);
 }
 export function Settings() {

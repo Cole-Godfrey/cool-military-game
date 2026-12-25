@@ -1,6 +1,6 @@
 // builds the battle sounds from free recordings in raw/audio into two small files and an index.
 // run: npx tsx tools/audio/bake-sfx.ts [-w]   (-w also writes every sound as a wav in tmp/snd)
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { add, air, airRound, cut, db, encode, env, eq, fade, gauss, hits, level, load, loud, noise, peak, rng, round, sec, type Snd, speed, SR, tone, trim, wav, wrap } from './dsp.ts';
 
@@ -10,13 +10,13 @@ const R = rng(1815), pick = <T,>(a: T[]) => a[Math.floor(R() * a.length)], rnd =
 const sounds: Record<string, Snd[]> = {}, loops: Record<string, Snd> = {}, empty = (s: number) => new Float32Array(sec(s));
 
 // ---------- steel, wood and flesh
-const heavy = existsSync(join(RAW, 'wow1/x')) ? [...list('wow1/x', /\.(wav|flac|ogg)$/i), ...(existsSync(join(RAW, 'wow2/x')) ? list('wow2/x', /\.(wav|flac|ogg)$/i) : [])] : [];
-const steel = list('clash/x', /clash.*ogg$/).map(f => trim(load(f), 0.15, -40, 0.75)), knives = list('apparel/x/sfx', /knife-clash.*wav$/).map(f => trim(load(f), 0.15, -40, 0.6));
-void heavy;
+// long takes of real weapons struck together, cut into single blows. the dullest and the quietest are left out
+const blows = (re: RegExp, n: number, max: number) => [...list('wow1/x', re), ...list('wow2/x', re)].flatMap(f => { const x = load(f), h = hits(x, 0.3, 0.3), p = peak(x); return h.map((t, i) => { const y = cut(x, t - 0.006, Math.min(t + max, (h[i + 1] ?? 99) - 0.04)); return { x: y, v: loud(y) / p, len: y.length }; }).filter(b => b.len > sec(0.25)).sort((a, b) => b.v - a.v).slice(0, n).map(b => trim(b.x, 0.12, -38, max)); });
+const steel = blows(/(Sabre|Sword|Seax|Axe).*Blade on Blade\.wav$/, 2, 0.8), hafts = blows(/(Haft on Haft|Blade on Haft|Mace Spear Haft|Axe Norse Sword Haft).*\.wav$/i, 3, 0.45), knives = list('apparel/x/sfx', /knife-clash.*wav$/).map(f => trim(load(f), 0.15, -40, 0.6));
 const soft = (x: Snd) => eq(eq(x, 'hp', 230), 'high', 5200, 0.7, -5);
-sounds.clash = [...steel, ...knives.filter((_, i) => i % 5 === 0).slice(0, 5)].map(x => level(air(soft(x), 0.16, 0.7, 3, 3200, 0), -17));
+sounds.clash = [...steel.slice(0, 15), ...hafts.filter((_, i) => i % 3 === 0).slice(0, 5)].map(x => level(air(soft(x), 0.16, 0.7, 3, 3200, 0), -17));
 const wood = list('shield/x', /impact.*ogg$/).map(f => trim(load(f), 0.15, -38, 0.5));
-sounds.shield = wood.slice(0, 8).map(x => level(air(eq(eq(x, 'lp', 3600), 'low', 180, 0.7, 4), 0.14, 0.6, 4, 2200, 0), -17));
+sounds.shield = [...wood.slice(0, 6), ...hafts.filter((_, i) => i % 4 === 1).slice(0, 4)].map(x => level(air(eq(eq(x, 'lp', 3600), 'low', 180, 0.7, 4), 0.14, 0.6, 4, 2200, 0), -17));
 const slap = list('body/x', /floor-\d+\.flac$/).map(f => trim(load(f), 0.15, -34, 0.5));
 sounds.hit = slap.slice(0, 6).map((x, i) => { const n = 0.26, o = empty(n); add(o, eq(speed(x, 0.95), 'lp', 1900), 0, 1); add(o, tone(0.12, t => 150 - 500 * t, t => 0.5 * Math.exp(-t / 0.03)), 0.002, peak(x)); if (i % 2) add(o, eq(knives[i * 3], 'lp', 4000), 0, 0.12); return level(fade(o, 0.001, 0.1), -19); });
 sounds.fall = slap.slice(6, 11).map((x, i) => { const o = empty(0.8); add(o, eq(speed(x, 0.62), 'lp', 850), 0, 1); add(o, eq(speed(x, 0.8), 'lp', 1500), 0.11 + R() * 0.07, 0.45); if (i > 1) for (let k = 0; k < 4; k++) add(o, eq(pick(knives), 'bp', 3200, 0.6), 0.02 + R() * 0.2, 0.12); return level(fade(o, 0.001, 0.2), -20); });
@@ -50,12 +50,16 @@ const powder = shots(join(RAW, 'powder/a.wav'), 6);
 const flint = (x: Snd) => eq(eq(x, 'low', 130, 0.7, 5), 'high', 6000, 0.7, -4);
 sounds.musket = powder.map((x, i) => level(fade(air(flint(speed(x, 0.9 + (i % 3) * 0.06)), 0.42, 1.7, 50 + i, 1900, 5), 0.0005, 0.5), -14));
 sounds.salvo = [0, 1, 2].map(i => { const o = empty(1.5); for (let k = 0; k < 44; k++) { const x = flint(speed(pick(powder), rnd(0.82, 1.12))); add(o, eq(x, 'lp', rnd(2200, 7000)), 0.22 + gauss(R) * (0.06 + i * 0.03), rnd(0.15, 0.7)); } return level(fade(air(o, 0.5, 2, 60 + i, 1700, 6), 0.01, 0.8), -12); });
-const G = join(RAW, 'gunshots/x/sounds'), mosin = shots(join(G, 'mosin.wav'), 6), sks = shots(join(G, 'sks.wav'), 7), cz = shots(join(G, 'cz.wav'), 4);
-sounds.rifle = [...mosin.slice(0, 4), ...sks.slice(0, 3)].map((x, i) => level(fade(air(eq(x.slice(0, sec(0.7)), 'hp', 70), 0.4, 1.5, 70 + i, 2300, 5), 0.0005, 0.5), -15));
+// firearms recorded outdoors, so they come with their own echo
+const G = join(RAW, 'guns/x/Prepared SFX Library'), take = (f: string, from: number, len: number) => { const x = cut(load(join(G, f)), from - 0.02, from + len); return fade(x, 0.001, Math.min(0.5, len * 0.4)); };
+const rifles = [take('Mosin Nagant/M_21P.wav', 1.03, 1.7), take('Mosin Nagant/M_21P.wav', 5.02, 1.7), take('1917/B_24P.wav', 1.31, 1.7), take('1917/B_24P.wav', 6.73, 1.7), take('Arisaka/E_25P.wav', 0.52, 1.7), take('Mosin Nagant/M_26P.wav', 6.1, 1.8), take('1917/B_16P.wav', 0.61, 1.8)];
+sounds.rifle = rifles.map((x, i) => level(fade(air(eq(x, 'hp', 60), 0.18, 1.6, 70 + i, 2000, 4), 0.0005, 0.7), -15));
+const mosin = rifles.slice(0, 2).map(x => cut(x, 0, 0.7)), sks = rifles.slice(2, 5).map(x => cut(x, 0, 0.6));
 const burst = (n: number, gap: number, src: Snd[], k: number, seed: number) => { const o = empty(n * gap + 0.7); for (let i = 0; i < n; i++) add(o, fade(speed(pick(src), k * rnd(0.97, 1.03)).slice(0, sec(0.32)), 0.0005, 0.15), 0.004 + i * gap * rnd(0.985, 1.015), rnd(0.8, 1)); return level(fade(air(eq(o, 'hp', 80), 0.35, 1.4, seed, 2200, 5), 0.0005, 0.5), -15); };
-sounds.mg = [burst(6, 0.112, sks, 0.92, 80), burst(9, 0.112, sks, 0.92, 81), burst(8, 0.112, mosin, 1.05, 82)];
-sounds.smg = [burst(4, 0.074, cz, 1.05, 85), burst(5, 0.07, cz, 1, 86), burst(4, 0.078, sks, 1.1, 87)];
-sounds.mg42 = [burst(13, 0.052, cz, 0.95, 83), burst(18, 0.052, cz, 0.95, 84)];
+const auto = (x: Snd, k: number, seed: number) => level(fade(air(eq(speed(x, k), 'hp', 60), 0.2, 1.6, seed, 2000, 4), 0.0005, 0.6), -15);
+sounds.mg = [auto(take('AK-47/C_27P.wav', 0.27, 1.75), 0.86, 80), auto(take('AK-47/C_27P.wav', 5.74, 1.75), 0.84, 81), auto(take('AK-47/C_36P.wav', 0.63, 1.5), 0.88, 82)];
+sounds.smg = [auto(take('PPSh/P_32P.wav', 4.44, 1.2), 1, 85), auto(take('PPSh/P_34P.wav', 0.72, 1.9), 1, 86), auto(take('Carl Gustav M45/G_33P.wav', 4.25, 1.2), 1.05, 87), auto(take('Carl Gustav M45/G_33P.wav', 0.29, 1.3), 1, 88)];
+sounds.mg42 = [burst(14, 0.05, sks, 1.02, 83), burst(20, 0.05, sks, 1, 84)];
 
 const bangs = Object.fromEntries(list('bang/x', /\.ogg$/).map(f => [f.replace(/.*\/|\.ogg/g, ''), load(f)])), big = load(join(RAW, 'cannon/cannon.ogg')), sea = load(list('naval/x', /[\\/]GunShot\.wav$/)[0]);
 const thump = (f: number, t60: number) => tone(t60, t => f * (1 + 1.4 * Math.exp(-t / 0.03)), t => Math.exp(-t / (t60 / 4)) * (1 - Math.exp(-t / 0.002)));

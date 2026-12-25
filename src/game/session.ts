@@ -11,14 +11,14 @@ import type { FromWorker, Tick, ToWorker } from '../sim/worker.ts';
 import type { Field } from '../world/field.ts';
 import type { Battle, Plan, Play } from './battle.ts';
 import { BATTLES } from './battles/index.ts';
-import { Rig } from './camera.ts';
+import { eye, type Lens, project, Rig, type View } from './camera.ts';
 import { type Pick, recOf, record, save, type Rec, type Try } from './daily.ts';
 import { Director } from './director.ts';
 import { applyPlan, groundOf, hash, newSim, sidesFor } from './setup.ts';
 import { TROOPS } from './troops.ts';
 
 export type Phase = 'load' | 'brief' | 'plan' | 'fight' | 'over';
-export interface UnitView { i: number; id: string; name: string; what: string; kind: Kind; shot: boolean; side: number; mine: boolean; color: string; n: number; alive: number; ready: number; kills: number; lost: number; mor: number; broken: boolean; gone: boolean; waiting: boolean; boss: boolean; leader?: string; note?: string; fixed: boolean; x: number; z: number; yaw: number; hw: number; hd: number; ammo: number; contact: number; first: number }
+export interface UnitView { i: number; id: string; name: string; what: string; kind: Kind; shot: boolean; side: number; mine: boolean; color: string; n: number; alive: number; ready: number; kills: number; lost: number; mor: number; broken: boolean; gone: boolean; waiting: boolean; moving: boolean; charging: boolean; boss: boolean; leader?: string; note?: string; fixed: boolean; x: number; z: number; yaw: number; hw: number; hd: number; ammo: number; contact: number; first: number }
 export interface Line { id: number; t: number; text: string; color: string; loud: boolean }
 export interface Outcome { won: boolean; why: string; secs: number; mine: Count; theirs: Count; units: UnitView[]; rec: Rec; replay: boolean }
 export interface Count { n: number; dead: number; fled: number; stand: number }
@@ -32,6 +32,8 @@ export const play = (): Play => ui.battle.value.sides[ui.me.value].play!;
 const wrap = (a: number) => a - 6.283185307 * Math.floor(a / 6.283185307 + 0.5), deg = 180 / Math.PI;
 export class Session {
   world!: World; rig!: Rig; marks!: MarksT; field!: Field; ground!: Ground; sides: SideSpec[] = []; specs: { spec: UnitSpec; side: number; first: number; n: number }[] = []; private worker!: Worker; private queue: Tick[] = []; private back: Float32Array[] = []; private flying = 0; private run = 0; private acc = 0; private raf = 0; private last = 0; private dead = false; private sim0!: Sim; private snap0!: Float32Array; private lineId = 0; private uiT = 0; private overAt = 0; private slow = 0; private fast = 0; director!: Director; onTags: ((s: Session) => void) | null = null; onEvents: ((ev: Float32Array, t: Tick) => void) | null = null; onPhase: ((p: Phase) => void) | null = null; onFrame: ((dt: number) => void) | null = null;
+  // how much of each edge the panels cover, in pixels: left, top, right, bottom
+  cover = [0, 0, 0, 0]; private aim: [number, number] = [0, 0];
   size = [1, 1]; private k = 1; private kDrawn = 0; private redraw = true; ro!: ResizeObserver; private exited = 0;
   constructor(private canvas: HTMLCanvasElement) {}
 
@@ -41,7 +43,7 @@ export class Session {
     this.worker = new Worker(new URL('../sim/worker.ts', import.meta.url), { type: 'module' }); const fieldReady = new Promise<Field>((ok, no) => { this.worker.onmessage = (e: MessageEvent<FromWorker>) => { const m = e.data; if (m.t === 'field') ok(m.field); else if (m.t === 'error') { no(new Error(m.why)); this.fail(m.why); } else this.take(m.run, m.list); }; this.worker.onerror = e => no(new Error(e.message)); }); this.send({ t: 'field', id: b.id }); this.field = await fieldReady; if (this.dead) return; ui.load.value = 0.1;
     this.ground = groundOf(this.field); this.sides = sidesFor(b, p.side, {}); let first = 0; this.specs = this.sides.flatMap((s, side) => s.units.map(spec => { const n = spec.men + (spec.leader ? 1 : 0), o = { spec, side, first, n }; first += n; return o; }));
     this.world = new World(this.canvas, b, this.field, this.quality()); this.fit(); await this.world.load(this.sides, f => (ui.load.value = 0.1 + f * 0.9)); if (this.dead) return this.close();
-    this.marks = new Marks(this.world.frame, this.world.height); this.rig = new Rig(this.world.frame.cam, this.world.height, b.field.size / 2 - 4); this.director = new Director(this); this.preview(); this.home(true); this.rig.update(1); this.world.update(1, 0); this.world.draw(0.016); ui.phase.value = 'brief'; this.onPhase?.('brief'); this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.canvas); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame);
+    this.marks = new Marks(this.world.frame, this.world.height); this.rig = new Rig(this.world.frame.cam, this.world.height, b.field.size / 2 - 4); this.director = new Director(this); this.preview(); this.director.brief(0); this.centre(1); this.rig.update(1); this.world.update(1, 0); this.world.draw(0.016); ui.phase.value = 'brief'; this.onPhase?.('brief'); this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.canvas); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame);
   }
   private quality() { const q = save.value.quality; if (q) return q; const small = Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency ?? 8) < 6; return small ? 0.5 : 1; }
   private fail(why: string) { ui.error.value = why; console.error(why); }
@@ -56,7 +58,7 @@ export class Session {
   }
   private guns(s: Sim) { const g = new Float32Array(s.guns.length * GSTATE); s.gunState(g); this.world.guns.set(g, true); }
   private views(st: Float32Array, setup = false) {
-    const b = ui.battle.value; ui.units.value = this.specs.map((q, i) => { const o = i * USTATE, f = st[o + 5], side = f >> 5, T = TROOPS[q.spec.troop]; return { i, id: q.spec.id, name: q.spec.name, what: T.name, kind: T.kind, shot: !!T.shot && !T.shot.close, side, mine: q.side === 0, color: this.sides[side].color, n: q.n, alive: st[o], ready: st[o + 1], lost: st[o + 14], kills: st[o + 3], mor: st[o + 4], broken: !!(f & 1), gone: st[o] <= 0, waiting: !!(f & 2) || (setup && !!q.side && !!q.spec.hidden), boss: !!(f & 16), leader: q.spec.leader?.name, note: q.spec.note, fixed: !!q.spec.fixed, x: st[o + 6], z: st[o + 7], yaw: st[o + 8], hw: st[o + 9], hd: st[o + 10], ammo: st[o + 13], contact: st[o + 12], first: q.first }; }); void b;
+    const b = ui.battle.value; ui.units.value = this.specs.map((q, i) => { const o = i * USTATE, f = st[o + 5], side = f >> 5, T = TROOPS[q.spec.troop]; return { i, id: q.spec.id, name: q.spec.name, what: T.name, kind: T.kind, shot: !!T.shot && !T.shot.close, side, mine: q.side === 0, color: this.sides[side].color, n: q.n, alive: st[o], ready: st[o + 1], lost: st[o + 14], kills: st[o + 3], mor: st[o + 4], broken: !!(f & 1), gone: st[o] <= 0, waiting: !!(f & 2) || (setup && !!q.side && !!q.spec.hidden), moving: !!(f & 4), charging: !!(f & 8), boss: !!(f & 16), leader: q.spec.leader?.name, note: q.spec.note, fixed: !!q.spec.fixed, x: st[o + 6], z: st[o + 7], yaw: st[o + 8], hw: st[o + 9], hd: st[o + 10], ammo: st[o + 13], contact: st[o + 12], first: q.first }; }); void b;
   }
   specOf(id: string): UnitSpec { const s = this.sides[0].units.find(u => u.id === id)!; return applyPlan(s, ui.plan.value[id]); }
   view(id: string | null) { return id ? ui.units.value.find(u => u.id === id && u.mine) ?? null : null; }
@@ -91,7 +93,7 @@ export class Session {
   private ask(n: number) { this.flying += n; const back = this.back.splice(0); this.send({ t: 'run', ticks: n, run: this.run, back }, back.map(b => b.buffer)); }
   private take(run: number, list: Tick[]) { if (run !== this.run) return; this.flying -= list.length; this.queue.push(...list); }
   private advance(dt: number) {
-    this.acc += dt * HZ; let last: Tick | null = null; while (this.acc >= 1) { const q = this.queue.shift(); if (!q) { this.acc = 0.999; break; } this.acc -= 1; const w = this.world; w.army.push(q.snap, q.tick); w.guns.set(q.guns, false); w.fx.now = w.time; w.events(q.ev); this.onEvents?.(q.ev, q); this.tell(q); if (last) this.back.push(last.units); last = q; this.back.push(q.snap, q.guns); if (q.done && !this.overAt) this.finish(q); }
+    this.acc += dt * HZ; let last: Tick | null = null; while (this.acc >= 1) { const q = this.queue.shift(); if (!q) { this.acc = 0.999; break; } this.acc -= 1; const w = this.world; w.army.push(q.snap, q.tick); w.guns.set(q.guns, false); w.fx.now = w.time; w.events(q.ev); this.onEvents?.(q.ev, q); this.director.note(q.ev); this.tell(q); if (last) this.back.push(last.units); last = q; this.back.push(q.snap, q.guns); if (q.done && !this.overAt) this.finish(q); }
     const want = Math.ceil(ui.speed.value * HZ * 0.22) + 5, have = this.queue.length + this.flying; if (have < want && !(this.overAt && this.queue.length > 60)) this.ask(Math.min(24, want - have + 2));
     if (last) { this.exited = last.exited; const now = performance.now(); if (now - this.uiT > 120 || last.done) { this.uiT = now; batch(() => { this.views(last!.units); ui.time.value = last!.tick / HZ; ui.progress.value = last!.progress; }); } this.back.push(last.units); }
   }
@@ -108,17 +110,25 @@ export class Session {
   skip() { if (ui.phase.value === 'fight') ui.speed.value = ui.speed.value >= 4 ? 1 : ui.speed.value * 2; }
 
   // ---------- looking
-  home(snap = false) { // stand behind our own line, looking at theirs
-    const mine = ui.units.value.filter(u => u.mine && !u.waiting), foe = ui.units.value.filter(u => !u.mine && !u.waiting), c = (l: UnitView[]) => { let x = 0, z = 0, n = 0; for (const u of l) { x += u.x * u.n; z += u.z * u.n; n += u.n; } return [x / Math.max(1, n), z / Math.max(1, n)]; }; const [ax, az] = c(mine), [bx, bz] = foe.length ? c(foe) : [ax, az + 60]; const yaw = Math.atan2(bx - ax, bz - az); let w = 30; for (const u of mine) w = Math.max(w, Math.abs((u.x - ax) * Math.cos(yaw) - (u.z - az) * Math.sin(yaw)) + u.hw); const asp = this.size[0] / this.size[1]; this.rig.stiff = 5; this.rig.set({ x: ax + Math.sin(yaw) * 12, z: az + Math.cos(yaw) * 12, yaw, pitch: 0.62, dist: Math.min(210, Math.max(48, (w * 1.35) / Math.min(1.4, asp) + 26)), lift: 0 }, snap); }
+  // the open part of the picture, between the panels
+  lens(): Lens { const [w, h] = this.size, c = this.cover, t = Math.tan((this.world.frame.cam.fov * Math.PI) / 360); return { tx: (t * Math.max(80, w - c[0] - c[2])) / h, ty: (t * Math.max(80, h - c[1] - c[3])) / h }; }
+  home(snap = false) { // stand behind our own line and step back until it all fits
+    const all = ui.units.value.filter(u => !u.waiting), mine = all.filter(u => u.mine), foe = all.filter(u => !u.mine), mid = (l: UnitView[]) => { let x = 0, z = 0, n = 0; for (const u of l) { x += u.x * u.n; z += u.z * u.n; n += u.n; } return [x / Math.max(1, n), z / Math.max(1, n)]; }; const [ax, az] = mid(mine), [bx, bz] = foe.length ? mid(foe) : [ax, az + 60], yaw = Math.atan2(bx - ax, bz - az), H = this.world.height, L = this.lens(), s = Math.sin(yaw), c = Math.cos(yaw);
+    let lo = 1e9, hi = -1e9; for (const u of mine) { const a = (u.z - az) * s - (u.x - ax) * c; lo = Math.min(lo, a - u.hw); hi = Math.max(hi, a + u.hw); } const m = (lo + hi) / 2; // the middle of the line, not of the crowd
+    let best: View | null = null, most = -1; for (let d = 46; d <= 225; d += 6) { const go = Math.min(d * 0.26, 34), v: View = { x: ax - c * m + s * go, z: az + s * m + c * go, yaw, pitch: 0.6, dist: d, lift: 0 }, e = eye(v, H); let ok = 0, n = 0; const see = (u: UnitView, w: number) => { for (const q of [-1, 0, 1]) { const x = u.x + q * u.hw * Math.cos(u.yaw), z = u.z - q * u.hw * Math.sin(u.yaw), p = project(v, e, [x, H(x, z) + 1, z], L); n += w; if (p && Math.abs(p[0]) < 0.97 && Math.abs(p[1]) < 0.93) ok += w; } }; for (const u of mine) see(u, 4); for (const u of foe) see(u, 1); const q = ok / Math.max(1, n) - d * 0.0007; if (q > most) { most = q; best = v; } } this.rig.stiff = 5; this.rig.set(best!, snap);
+  }
   focus(u: { x: number; z: number; yaw: number }, dist = 34, pitch = 0.42) { this.rig.stiff = 6; this.rig.set({ x: u.x, z: u.z, dist, pitch }); }
 
   // ---------- every frame
   private frame = (now: number) => {
     if (this.dead) return; this.raf = requestAnimationFrame(this.frame); const real = Math.min(0.1, (now - this.last) / 1000); this.last = now; if (document.hidden) return; const ph = ui.phase.value, live = ph === 'fight' || ph === 'over', dt = live && !ui.paused.value ? real * ui.speed.value : live ? 0 : real; const w = this.world;
-    if (live && dt) this.advance(dt); if (ph === 'brief') this.director.brief(real); else if (live && ui.cam.value !== 'free') this.director.update(real, dt);
+    if (live && dt) this.advance(dt); if (ph === 'brief') this.director.brief(real); else if (live && ui.cam.value !== 'free') this.director.update(real);
     if (this.overAt && ph === 'fight' && now - this.overAt > 2600) { ui.phase.value = 'over'; ui.shown.value = true; }
-    this.onFrame?.(real); this.rig.update(real); this.k = Math.max(0.75, Math.min(3.2, this.rig.now.dist / 62)); if (this.redraw || Math.abs(this.k - this.kDrawn) > 0.06) this.draw(); w.update(live ? Math.min(1, this.acc) : 1, dt); w.draw(real); this.onTags?.(this); this.pace(real);
+    this.onFrame?.(real); this.centre(ph === 'brief' && this.director.snap ? 1 : real); this.rig.update(real); this.k = Math.max(0.75, Math.min(3.2, this.rig.now.dist / 62)); if (this.redraw || Math.abs(this.k - this.kDrawn) > 0.06) this.draw(); w.update(live ? Math.min(1, this.acc) : 1, dt); w.draw(real); this.onTags?.(this); this.pace(real);
   };
+  private centre(dt: number) { const c = this.cover, k = dt > 0.5 ? 1 : 1 - Math.exp(-dt * 7), x = (c[2] - c[0]) / 2, y = (c[3] - c[1]) / 2, a = this.aim; if (Math.abs(x - a[0]) + Math.abs(y - a[1]) < 0.4) { if (a[0] !== x || a[1] !== y) this.world.frame.aim((a[0] = x), (a[1] = y)); return; } a[0] += (x - a[0]) * k; a[1] += (y - a[1]) * k; this.world.frame.aim(a[0], a[1]); }
+  // bring a unit into the part of the screen that isn't covered
+  show(u: { x: number; z: number } | null) { if (!u) return; const p = this.screen(u.x, u.z, 1), [w, h] = this.size, c = this.cover, ax = (c[2] - c[0]) / 2 - this.aim[0], ay = (c[3] - c[1]) / 2 - this.aim[1]; if (p && p[0] - ax > c[0] + 40 && p[0] - ax < w - c[2] - 40 && p[1] - ay > c[1] + 50 && p[1] - ay < h - c[3] - 26) return; this.rig.stiff = 5; this.rig.set({ x: u.x, z: u.z }); }
   // drop the resolution a little when the machine can't keep up, and bring it back when it can
   private pace(dt: number) { this.fast += (dt - this.fast) * 0.05; if (this.fast > 0.0205) this.slow += dt; else if (this.fast < 0.0172) this.slow -= dt * 0.25; ui.fps.value = Math.round(1 / Math.max(0.001, this.fast)); const f = this.world.frame; if (this.slow > 1.2 && f.scale > 0.62) { f.scale = Math.max(0.6, f.scale * 0.88); this.slow = 0; this.fit(); } else if (this.slow < -5 && f.scale < 1) { f.scale = Math.min(1, f.scale * 1.1); this.slow = 0; this.fit(); } this.slow = Math.max(-6, this.slow); }
   mark() { this.redraw = true; }

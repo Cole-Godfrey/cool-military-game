@@ -22,12 +22,12 @@ const fetchFile = (n: string) => { let f = files.get(n); if (!f) { f = fetch(url
 async function decode(n: string) { if (!ctx || ready.has(n)) return ready.get(n); try { const b = await ctx.decodeAudioData((await fetchFile(n)).slice(0)); ready.set(n, b); return b; } catch { return undefined; } }
 function wake() {
   if (!ctx) {
-    const C = window.AudioContext ?? (window as any).webkitAudioContext; if (!C) return; ctx = new C({ latencyHint: 'interactive' }); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -13; lim.knee.value = 10; lim.ratio.value = 7; lim.attack.value = 0.004; lim.release.value = 0.22; const out = ctx.createGain(); out.gain.value = 0.9; lim.connect(out).connect(ctx.destination); sfx = ctx.createGain(); beds = ctx.createGain(); tunes = ctx.createGain(); sfx.connect(lim); beds.connect(lim); tunes.connect(lim); (window as any).__audio = { ctx, out };
+    const C = window.AudioContext ?? (window as any).webkitAudioContext; if (!C) return; ctx = new C({ latencyHint: 'interactive' }); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -13; lim.knee.value = 10; lim.ratio.value = 7; lim.attack.value = 0.004; lim.release.value = 0.22; const out = ctx.createGain(); out.gain.value = 0.9; lim.connect(out).connect(ctx.destination); sfx = ctx.createGain(); beds = ctx.createGain(); tunes = ctx.createGain(); sfx.connect(lim); beds.connect(lim); tunes.connect(lim); if (import.meta.env.DEV) Object.assign(window, { __audio: { ctx, out } });
     volumes(); onWake?.();
   } else if (ctx.state !== 'running') ctx.resume().catch(() => {});
 }
 const curve = (v: number) => v * v * 1.25;
-function volumes() { if (!ctx) return; const s = save.value, t = ctx.currentTime; sfx.gain.setTargetAtTime(curve(s.sound), t, 0.05); beds.gain.setTargetAtTime(curve(s.sound), t, 0.05); tunes.gain.setTargetAtTime(curve(s.music), t, 0.05); }
+function volumes() { if (!ctx) return; const s = save.value, t = ctx.currentTime, k = s.mute ? 0 : 1; sfx.gain.setTargetAtTime(curve(s.sound) * k, t, 0.05); beds.gain.setTargetAtTime(curve(s.sound) * k, t, 0.05); tunes.gain.setTargetAtTime(curve(s.music) * k, t, 0.05); }
 if (typeof window !== 'undefined') { for (const e of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(e, wake, { capture: true, passive: true }); document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {}); }); save.subscribe(volumes); }
 
 // how loud each sound is, how far it carries in metres, and how many a second are worth hearing
@@ -46,7 +46,7 @@ export class Sound {
   // once the battle is known
   open() {
     const s = this.s, b = ui.battle.value; this.theme = b.sides[ui.me.value].music ?? ''; this.powder = gunpowder(s); const f = b.field as { wind?: number; weather?: string; biome: string; sky: string }; this.wind = f.wind ?? 0.4; this.rain = f.weather === 'rain'; this.birds = !f.weather && !/desert|snow|mire/.test(f.biome) && !/storm|winter|frost|fog|dusk|ember/.test(f.sky); this.fires = s.field.props.filter(p => p.kind === 'fire' || p.kind === 'campfire').map(p => [p.x, p.z]);
-    void fetchFile('field').catch(() => {}); if (this.powder) void fetchFile('powder').catch(() => {}); if (THEMES[this.theme]) void fetchFile('m-' + this.theme).catch(() => {}); s.onEvents = (ev, t) => this.events(ev, t); s.onFrame = dt => this.frame(dt); s.onPhase = p => this.phase(p); if (ctx) this.loadAll();
+    void fetchFile('field').catch(() => {}); if (this.powder) void fetchFile('powder').catch(() => {}); if (THEMES[this.theme]) void fetchFile('m-' + this.theme).catch(() => {}); s.onEvents = (ev, t) => this.events(ev, t); const was = s.onFrame; s.onFrame = dt => { was?.(dt); this.frame(dt); }; s.onPhase = p => this.phase(p); if (ctx) this.loadAll();
   }
   private async loadAll() { if (!this.theme || this.dead) return; const m = decode('m-' + this.theme).then(() => { const p = ui.phase.value; if (!this.heard && !this.dead && (p === 'brief' || p === 'plan')) { this.heard = true; this.play('tune', 0.75, 0.4); } }); await decode('field'); if (this.powder) await decode('powder'); await m; }
   close() { this.dead = true; if (onWake) onWake = null; this.stop(0.3); for (const l of this.loops.values()) { try { l.g.gain.setTargetAtTime(0, ctx!.currentTime, 0.1); l.src.stop(ctx!.currentTime + 0.5); } catch { /* already stopped */ } } this.loops.clear(); }

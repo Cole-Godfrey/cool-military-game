@@ -3,6 +3,14 @@ import type * as THREE from 'three';
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v)), wrap = (a: number) => a - 6.283185307 * Math.floor(a / 6.283185307 + 0.5);
 export interface View { x: number; z: number; yaw: number; pitch: number; dist: number; lift?: number }
+// where the camera stands for a view, and how high the point it looks at is
+export function eye(v: View, height: (x: number, z: number) => number): [x: number, y: number, z: number, aim: number] { const cp = Math.cos(v.pitch), aim = height(v.x, v.z) + 1.1 + (v.lift ?? 0), x = v.x - Math.sin(v.yaw) * cp * v.dist, z = v.z - Math.cos(v.yaw) * cp * v.dist; return [x, Math.max(aim + Math.sin(v.pitch) * v.dist, height(x, z) + 1.15), z, aim]; }
+export interface Lens { tx: number; ty: number } // half the open part of the picture, as tangents
+// how far off centre a point would be in a view: 1 is the edge of the open part. behind the camera gives null
+export function project(v: View, e: [number, number, number, number], p: [number, number, number], l: Lens): [across: number, up: number, depth: number] | null {
+  const s = Math.sin(v.yaw), c = Math.cos(v.yaw), k = Math.atan2(e[1] - e[3], Math.cos(v.pitch) * v.dist), cp = Math.cos(k), sp = Math.sin(k), dx = p[0] - e[0], dy = p[1] - e[1], dz = p[2] - e[2], fwd = dx * s + dz * c, depth = fwd * cp - dy * sp; if (depth < 0.5) return null;
+  return [(dz * s - dx * c) / depth / l.tx, (fwd * sp + dy * cp) / depth / l.ty, depth];
+}
 export class Rig {
   want: Required<View> = { x: 0, z: 0, yaw: 0, pitch: 0.5, dist: 60, lift: 0 }; now: Required<View> = { ...this.want }; stiff = 9; private gy = 0; free = 0;
   constructor(private cam: THREE.PerspectiveCamera, private height: (x: number, z: number) => number, private limit: number) {}

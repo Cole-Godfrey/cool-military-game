@@ -225,7 +225,7 @@ export const leuthen: Battle = {
       },
     },
     {
-      name: 'Austria', short: 'Austrians', color: '#b9b2a0', flag: 'austria', music: 'austria',
+      name: 'Austria', short: 'Austrians', color: '#a08a4a', flag: 'austria', music: 'austria',
       units: [
         theirs('wur', 'Württembergers', 'austrian', 130, 6, 0, 33, { face: 90, note: 'Protestants, on the side of a Catholic empress. They are not enthusiastic.' }, hold(start)), theirs('bav', 'Bavarians', 'austrian', 130, -20, 14, 33, { face: 90 }, advance(near(60))), theirs('nad', 'Nádasdy\'s infantry', 'austrian', 130, 6, 36, 33, { face: 90, note: 'He has sent the Prince ten messages about what is coming. No answer.' }, advance(near(50))), theirs('cen', 'Colloredo\'s infantry', 'austrian', 130, 6, 74, 33, { face: 90 }, advance(at(50), [0, 50])), theirs('ce2', 'Regiment Harrach', 'austrian', 120, 6, 112, 30, { face: 90, leader: { name: 'Prince Charles', look: 'austrian' } }, advance(at(66), [-20, 70])), theirs('luc', 'Lucchesi\'s infantry', 'austrian', 130, 6, 150, 33, { face: 90 }, advance(at(84), [10, 90])),
         theirs('gre', 'Austrian grenadiers', 'austgren', 90, -40, 60, 30, { face: 90 }, advance(at(40), [-20, 30])), theirs('ca1', 'Nádasdy\'s cuirassiers', 'austcav', 90, -60, 10, 23, { face: 90 }, charge(near(80))), theirs('ca2', 'Lucchesi\'s cuirassiers', 'austcav', 110, 20, 190, 28, { face: 90 }, charge(at(110), [90, 60])), theirs('gun', 'Austrian guns', 'austgun', 25, 24, 60, 5, { face: 90 }),
@@ -322,7 +322,7 @@ export const trenton: Battle = {
       },
     },
     {
-      name: 'The Hessian garrison', short: 'Hessians', color: '#345a9c', flag: 'hessian', music: 'trumpets',
+      name: 'The Hessian garrison', short: 'Hessians', color: '#b08424', flag: 'hessian', music: 'trumpets',
       units: [
         theirs('ral', 'Regiment Rall', 'hessian', 110, 14, 56, 37, { leader: { name: 'Johann Rall', look: 'rall' }, note: 'There is an unread note in his pocket telling him about the attack.' }, advance(at(16), [18, 10])), theirs('los', 'Regiment Lossberg', 'hessianB', 110, 4, 88, 37, advance(at(20), [60, 20])), theirs('kny', 'Regiment Knyphausen', 'hessian', 110, -30, 92, 37, advance(at(30), [-34, 40])), theirs('jag', 'Pickets', 'hessian', 30, 2, -36, 15, hold(start), hold(at(6), [6, 20])), theirs('gun', 'Regimental guns', 'hessgun', 10, 14, 30, 2),
       ],

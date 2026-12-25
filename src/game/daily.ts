@@ -3,7 +3,7 @@ import { signal } from '@preact/signals';
 import { BATTLES } from './battles/index.ts';
 import type { Plan } from './battle.ts';
 
-export const FIRST = [2026, 0, 1] as const; // puzzle number 1
+export const FIRST = [2026, 11, 1] as const; // puzzle number 1
 export const dayNo = (d = new Date()) => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(...FIRST)) / 864e5) + 1;
 export const dateOf = (n: number) => { const d = new Date(Date.UTC(...FIRST) + (n - 1) * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
 export const msToNext = (now = new Date()) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
@@ -24,15 +24,16 @@ export const pickFor = (n: number): Pick => year(dateOf(n).getFullYear()).get(n)
 
 // ---------- saved progress
 export interface Try { won: boolean; share: number; mine: number; theirs: number; secs: number; why: string } // share = how much of the goal was reached
-export interface Rec { tries: Try[]; won: number; plan?: Plan } // won = attempt number of the first win, 0 if none
-export interface Save { days: Record<string, Rec>; free: Record<string, Rec>; seen: boolean; sound: number; music: number; quality: number; tags: boolean; gore: boolean }
-const KEY = 'muster.v1', blank: Save = { days: {}, free: {}, seen: false, sound: 0.8, music: 0.6, quality: 0, tags: true, gore: true };
+// won = attempt number of the first win, 0 if none. on = the day it was won, as only wins on the day itself count for a run
+export interface Rec { tries: Try[]; won: number; on?: number; plan?: Plan }
+export interface Save { days: Record<string, Rec>; free: Record<string, Rec>; seen: boolean; sound: number; music: number; mute: boolean; quality: number; tags: boolean; gore: boolean }
+const KEY = 'muster.v1', blank: Save = { days: {}, free: {}, seen: false, sound: 0.8, music: 0.6, mute: false, quality: 0, tags: true, gore: true };
 const read = (): Save => { try { return { ...blank, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return { ...blank }; } };
 export const save = signal<Save>(typeof localStorage === 'undefined' ? blank : read());
 export const keep = (p: Partial<Save>) => { save.value = { ...save.value, ...p }; try { localStorage.setItem(KEY, JSON.stringify(save.value)); } catch { /* private mode */ } };
 export const freeKey = (p: Pick) => p.battle + ':' + p.side;
 export const recOf = (day: number | null, p: Pick): Rec => (day ? save.value.days[day] : save.value.free[freeKey(p)]) ?? { tries: [], won: 0 };
-export function record(day: number | null, p: Pick, t: Try, plan: Plan): Rec { const r = recOf(day, p), n: Rec = { tries: [...r.tries, t], won: r.won || (t.won ? r.tries.length + 1 : 0), plan }; if (day) keep({ days: { ...save.value.days, [day]: n } }); else keep({ free: { ...save.value.free, [freeKey(p)]: n } }); return n; }
-export function stats(today = dayNo()) { const d = save.value.days, days = Object.keys(d).map(Number).filter(k => d[k].won).sort((a, b) => a - b); let cur = 0; for (let k = d[today]?.won ? today : today - 1; d[k]?.won; k--) cur++; let best = 0, run = 0, last = -9; for (const k of days) { run = k === last + 1 ? run + 1 : 1; best = Math.max(best, run); last = k; } const played = Object.keys(d).length, spread = [0, 0, 0, 0, 0, 0]; for (const k of days) spread[Math.min(5, d[k].won - 1)]++; return { played, won: days.length, cur, best, spread }; }
+export function record(day: number | null, p: Pick, t: Try, plan: Plan): Rec { const r = recOf(day, p), n: Rec = { tries: [...r.tries, t], won: r.won || (t.won ? r.tries.length + 1 : 0), on: r.on ?? (t.won ? dayNo() : undefined), plan }; if (day) keep({ days: { ...save.value.days, [day]: n } }); else keep({ free: { ...save.value.free, [freeKey(p)]: n } }); return n; }
+export function stats(today = dayNo()) { const d = save.value.days, wins = Object.keys(d).map(Number).filter(k => d[k].won), days = wins.filter(k => d[k].on === k).sort((a, b) => a - b), ok = (k: number) => !!d[k]?.won && d[k].on === k; let cur = 0; for (let k = ok(today) ? today : today - 1; ok(k); k--) cur++; let best = 0, run = 0, last = -9; for (const k of days) { run = k === last + 1 ? run + 1 : 1; best = Math.max(best, run); last = k; } const played = Object.keys(d).length, spread = [0, 0, 0, 0, 0, 0]; for (const k of wins) spread[Math.min(5, d[k].won - 1)]++; return { played, won: wins.length, cur, best, spread }; }
 // one row per attempt, ten squares for how close it came
 export function shareText(day: number | null, name: string, side: string, r: Rec, url: string) { const rows = r.tries.slice(0, 8).map(t => { const n = t.won ? 10 : Math.max(0, Math.min(9, Math.round(t.share * 10))); return (t.won ? '🟩' : '🟥').repeat(n) + '⬜'.repeat(10 - n); }); const more = r.tries.length > 8 ? `\n+${r.tries.length - 8} more` : ''; return `Muster${day ? ' ' + day : ''}: ${name}\n${side}, ${r.won ? (r.won === 1 ? 'won first time' : `won on attempt ${r.won}`) : `${r.tries.length} ${r.tries.length === 1 ? 'defeat' : 'defeats'} so far`}\n${rows.join('\n')}${more}\n${url}`; }

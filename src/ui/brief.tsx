@@ -2,13 +2,15 @@ import { dateOf, dayNo, recOf } from '../game/daily.ts';
 import { play, ui } from '../game/session.ts';
 import { TROOPS } from '../game/troops.ts';
 import { longDate, longest, session, sheet } from './app.tsx';
-import { Btn, num, round, span, Sym } from './bits.tsx';
+import { Btn, Flag, Mute, num, round, span, Sym } from './bits.tsx';
+import { useCover } from './cover.ts';
 
 export function Head() {
   const day = ui.day.value; return (
     <header class="head">
       <p class="mark">Muster</p>
       <nav><button type="button" class="link" onClick={() => (sheet.value = 'battles')}>Battles</button><button type="button" class="link" onClick={() => (sheet.value = 'help')}>How to play</button><button type="button" class="link" onClick={() => (sheet.value = 'settings')}>Settings</button></nav>
+      <Mute />
       <span class="when">{day ? (day === dayNo() ? longDate(new Date()) : longDate(dateOf(day))) : 'Free play'}</span>
     </header>);
 }
@@ -16,15 +18,15 @@ const groups = (i: number) => { const s = ui.battle.value.sides[i], g = new Map<
 export function Forces() {
   const b = ui.battle.value, me = ui.me.value, order = [me, ...b.sides.map((_, i) => i).filter(i => i !== me)]; return (
     <div class="forces">{order.map(i => { const s = b.sides[i], g = groups(i); return (
-      <section key={i}><h3>{s.name}</h3><ul>{g.map(q => <li key={q.name + q.late}><Sym kind={q.kind} shot={q.shot} color={s.color} /><b>{q.kind === 'tank' || q.kind === 'elephant' ? num(q.n) : num(round(q.n * b.men))}</b> <span>{q.name.toLowerCase()}{q.late ? ', on the way' : ''}</span></li>)}</ul></section>); })}</div>);
+      <section key={i}><h3><Flag name={s.flag} h={18} />{s.name}</h3><ul>{g.map(q => <li key={q.name + q.late}><Sym kind={q.kind} shot={q.shot} color={s.color} /><b>{q.kind === 'tank' || q.kind === 'elephant' ? num(q.n) : num(round(q.n * b.men))}</b> <span>{q.name.toLowerCase()}{q.late ? ', on the way' : ''}</span></li>)}</ul></section>); })}</div>);
 }
 export function Brief() {
-  const b = ui.battle.value, p = play(), rec = recOf(ui.day.value, { battle: b.id, side: ui.me.value }), n = rec.tries.length; return (
-    <main class="panel brief">
+  const b = ui.battle.value, p = play(), rec = recOf(ui.day.value, { battle: b.id, side: ui.me.value }), n = rec.tries.length, box = useCover<HTMLElement>('left'); return (
+    <main class="panel brief" ref={box}>
       <Head />
       <h1 class="title" style={{ '--len': longest(b.name) }}>{b.name}</h1>
       <p class="where">{b.date}. {b.place}.</p>
-      <div class="task"><p>You command {p.who}.</p><h2>{p.task}</h2><p>{p.goal.kind === 'hold' || p.goal.kind === 'last' ? `Hold on for ${span(p.goal.t)}.` : `You have ${span(p.time)}.`}</p></div>
+      <div class="task"><p>You fight as {p.who}.</p><h2>{p.task}</h2><p>{p.goal.kind === 'hold' || p.goal.kind === 'last' ? `Hold on for ${span(p.goal.t)}.` : `You have ${span(p.time)}.`}</p></div>
       <p class="text">{p.brief}</p>
       <Forces />
       <p class="note">{b.men > 1 ? `Each figure on the field stands for about ${b.men} soldiers.` : 'Every figure on the field is one soldier.'}</p>
