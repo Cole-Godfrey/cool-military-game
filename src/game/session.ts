@@ -54,7 +54,7 @@ export class Session {
   preview(plan = ui.plan.value) {
     const s = (this.sim0 = newSim(ui.battle.value, ui.me.value, plan, this.ground, this.seed)), snap = new Float32Array(s.n * SNAP); s.snapshot(snap); this.specs.forEach((q, i) => { const u = s.units[i]; if (q.side && q.spec.hidden) for (let k = u.first; k < u.first + u.n0; k++) snap[k * SNAP + 3] = S.wait; }); this.snap0 = snap; this.world.reset(snap); const st = new Float32Array(s.units.length * USTATE); s.unitState(st); this.guns(s); this.views(st, true); this.redraw = true;
   }
-  private guns(s: Sim) { const g = new Float32Array(s.guns.length * GSTATE); s.gunState(g); this.world.guns?.set(g, true); }
+  private guns(s: Sim) { const g = new Float32Array(s.guns.length * GSTATE); s.gunState(g); this.world.guns.set(g, true); }
   private views(st: Float32Array, setup = false) {
     const b = ui.battle.value; ui.units.value = this.specs.map((q, i) => { const o = i * USTATE, f = st[o + 5], side = f >> 5, T = TROOPS[q.spec.troop]; return { i, id: q.spec.id, name: q.spec.name, what: T.name, kind: T.kind, shot: !!T.shot && !T.shot.close, side, mine: q.side === 0, color: this.sides[side].color, n: q.n, alive: st[o], ready: st[o + 1], lost: st[o + 14], kills: st[o + 3], mor: st[o + 4], broken: !!(f & 1), gone: st[o] <= 0, waiting: !!(f & 2) || (setup && !!q.side && !!q.spec.hidden), boss: !!(f & 16), leader: q.spec.leader?.name, note: q.spec.note, fixed: !!q.spec.fixed, x: st[o + 6], z: st[o + 7], yaw: st[o + 8], hw: st[o + 9], hd: st[o + 10], ammo: st[o + 13], contact: st[o + 12], first: q.first }; }); void b;
   }
@@ -91,7 +91,7 @@ export class Session {
   private ask(n: number) { this.flying += n; const back = this.back.splice(0); this.send({ t: 'run', ticks: n, run: this.run, back }, back.map(b => b.buffer)); }
   private take(run: number, list: Tick[]) { if (run !== this.run) return; this.flying -= list.length; this.queue.push(...list); }
   private advance(dt: number) {
-    this.acc += dt * HZ; let last: Tick | null = null; while (this.acc >= 1) { const q = this.queue.shift(); if (!q) { this.acc = 0.999; break; } this.acc -= 1; const w = this.world; w.army.push(q.snap, q.tick); w.guns?.set(q.guns, false); w.fx.now = w.time; w.events(q.ev); this.onEvents?.(q.ev, q); this.tell(q); if (last) this.back.push(last.units); last = q; this.back.push(q.snap, q.guns); if (q.done && !this.overAt) this.finish(q); }
+    this.acc += dt * HZ; let last: Tick | null = null; while (this.acc >= 1) { const q = this.queue.shift(); if (!q) { this.acc = 0.999; break; } this.acc -= 1; const w = this.world; w.army.push(q.snap, q.tick); w.guns.set(q.guns, false); w.fx.now = w.time; w.events(q.ev); this.onEvents?.(q.ev, q); this.tell(q); if (last) this.back.push(last.units); last = q; this.back.push(q.snap, q.guns); if (q.done && !this.overAt) this.finish(q); }
     const want = Math.ceil(ui.speed.value * HZ * 0.22) + 5, have = this.queue.length + this.flying; if (have < want && !(this.overAt && this.queue.length > 60)) this.ask(Math.min(24, want - have + 2));
     if (last) { this.exited = last.exited; const now = performance.now(); if (now - this.uiT > 120 || last.done) { this.uiT = now; batch(() => { this.views(last!.units); ui.time.value = last!.tick / HZ; ui.progress.value = last!.progress; }); } this.back.push(last.units); }
   }

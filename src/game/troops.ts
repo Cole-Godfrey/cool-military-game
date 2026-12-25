@@ -53,7 +53,7 @@ export const TROOPS: Record<string, Troop> = {
   indbow: foot('Indian longbowmen', 'indbow', { melee: W.bare, shot: { ...M.longbow, range: 115, ammo: 20 }, skill: 0.5, nerve: 48, ranks: 4, tint: EARTH }),
   indspear: foot('Indian infantry', 'indspear', { melee: W.spear, side: W.bare, shield: 0.48, cover: 0.68, armour: 0.08, skill: 0.5, nerve: 54, ranks: 6, tint: EARTH }),
   indcav: horse('Indian cavalry', 'indspear', 'h_bare', { melee: W.xyston, side: W.sabre, armour: 0.15, shield: 0.2, skill: 0.5, nerve: 54 }),
-  elephant: { name: 'War elephants', looks: ['mahout'], horse: 'e_war', coat: [0x808080, 0x74787a, 0x8a8480], kind: 'elephant', hp: 1500, armour: 0.35, shield: 0, skill: 0.6, nerve: 62, walk: 1.7, run: 5.2, mass: 4200, file: 7.5, rank: 7, ranks: 1, loose: 7, melee: W.tusk, fear: 26 },
+  elephant: { name: 'War elephants', looks: [], horse: 'e_porus', coat: [0x808080, 0x74787a, 0x8a8480], crew: [['indspear', 'drive'], ['indbow', 'bow'], ['indspear', 'spear']], kind: 'elephant', hp: 1500, armour: 0.35, shield: 0, skill: 0.6, nerve: 62, walk: 1.7, run: 5.2, mass: 4200, file: 7.5, rank: 7, ranks: 1, loose: 7, melee: W.tusk, shot: { ...M.longbow, range: 80, spread: 0.036, reload: 3, ammo: 40, moving: true }, fear: 26 },
   // rome and its enemies
   hastatus: foot('Hastati', 'hastatus', { melee: W.gladius, shot: M.pilum, armour: 0.42, shield: 0.58, cover: 0.76, skill: 0.58, nerve: 62, ranks: 6, tint: DRAB }),
   princeps: foot('Principes', 'princeps', { melee: W.gladius, shot: M.pilum, armour: 0.48, shield: 0.6, cover: 0.76, skill: 0.68, nerve: 70, ranks: 6, tint: DRAB }),
@@ -242,6 +242,8 @@ export const TROOPS: Record<string, Troop> = {
   maxim: crew('Machine guns', 'ottoman17', 'maxim', { ranks: 1 }), mg08: crew('Machine guns', 'german17', 'mg08', { ranks: 1, armour: 0.05 }), mg42: crew('MG 42 teams', 'wehrmg', 'mg42', { ranks: 1 }), browning: crew('Machine guns', 'airbornemg', 'browning', { ranks: 1, nerve: 84 }), vickers: crew('Vickers guns', 'tommy', 'maxim', { ranks: 1, nerve: 76 }), sovmaxim: crew('Maxim guns', 'sovrifle', 'maxim', { ranks: 1, nerve: 74 }),
   fk96: crew('Field guns', 'german17', 'fk96'), ottfield: crew('Field guns', 'ottoman17', 'fk96'), pak: crew('Anti-tank guns', 'wehr', 'pak40', { nerve: 72 }), pakdesert: crew('Anti-tank guns', 'afrika', 'pak40', { nerve: 74 }), zis: crew('Anti-tank guns', 'sovrifle', 'zis3', { nerve: 80 }), sixpdr: crew('6-pounder guns', 'aussie42', 'pak40', { nerve: 80 }), usat: crew('Anti-tank guns', 'airbornewin', 'pak40', { nerve: 84 }), howitzer: crew('Pack howitzers', 'airbornewin', 'howitzer', { nerve: 84 }),
 };
+TROOPS.elephantpunic = { ...TROOPS.elephant, horse: 'e_punic', crew: [['numidian', 'drive'], ['cretan', 'bow'], ['libyan', 'spear']] };
+TROOPS.elephantlodi = { ...TROOPS.elephant, name: 'War elephants', horse: 'e_lodi', armour: 0.5, crew: [['lodifoot', 'drive'], ['indbow', 'bow'], ['lodifoot', 'spear']] };
 // armoured vehicles: the look is the hull model, the main gun fires shells
 const tank = (name: string, hull: string, o: Partial<Troop>): Troop => ({ name, looks: [], horse: hull, kind: 'tank', hp: 1000, armour: 0.9, shield: 0, skill: 0.6, nerve: 88, walk: 2.6, run: 5, mass: 30000, file: 12, rank: 12, ranks: 1, loose: 0, main: 'tank75', fear: 14, melee: w('tk', 2.4, 200, 1, 1.5), ...o });
 Object.assign(TROOPS, {

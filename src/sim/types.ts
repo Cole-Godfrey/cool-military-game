@@ -49,6 +49,7 @@ export interface Troop {
   shot?: Missile;
   gun?: string;         // artillery piece served by the crew
   main?: string;        // a tank's main gun
+  crew?: [string, 'drive' | 'bow' | 'spear'][]; // who sits on an elephant
   fear?: number;        // shakes nearby enemies, horses most
 }
 

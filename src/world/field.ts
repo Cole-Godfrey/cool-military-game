@@ -21,10 +21,10 @@ export type Paint =
   | { t: 'wood'; poly: P2[]; n: number; kind?: string }                                   // n = trees per 100 m square
   | { t: 'trees'; at: P2[]; kind?: string }
   | { t: 'trench'; pts: P2[]; w?: number }
-  | { t: 'stakes' | 'wall' | 'hedge' | 'fence' | 'wire' | 'wagons' | 'breastwork'; pts: P2[]; gaps?: [number, number, number][] }
+  | { t: 'stakes' | 'wall' | 'hedge' | 'fence' | 'wire' | 'wagons' | 'breastwork'; pts: P2[]; gaps?: [number, number, number][]; style?: string; side?: number }
   | { t: 'house'; at: P2; w: number; l: number; h?: number; rot?: number; style?: string }
   | { t: 'prop'; at: P2; kind: string; rot?: number; r?: number; s?: number }
-  | { t: 'bridge'; from: P2; to: P2; w: number };
+  | { t: 'bridge'; from: P2; to: P2; w: number; style?: string; rise?: number };
 export interface FieldSpec {
   size: number; geo: [number, number, number, number]; // lat, lon, compass bearing the player faces, how many real metres one game metre stands for
   relief?: number;      // how much of the real relief to keep on the field itself
@@ -35,14 +35,21 @@ export interface FieldSpec {
 }
 export interface Land { near: Int16Array; far: Int16Array; nn: number; fn: number; ns: number; fs: number; unit: number }
 export interface Tree { x: number; z: number; kind: string; s: number; rot: number; solid: boolean }
-export interface Wall { kind: string; pts: P2[] }
+export interface Wall { kind: string; style: string; side?: number; pts: P2[] }
+export interface Bridge { from: P2; to: P2; w: number; style?: string; rise: number; ya: number; yb: number }
 export interface Field {
   size: number; span: number; n: number; h: Float32Array; kn: number; kind: Uint8Array;
   far: Float32Array; farN: number; farSpan: number;
   splat: Uint8Array; sn: number;           // rgba: worn earth, crop or second cover, mud, wet or water edge
   grass: Uint8Array;                       // rg: height of cover, type
-  trees: Tree[]; walls: Wall[]; water: { y: number; kind: 'river' | 'sea' | 'ice'; pts?: P2[]; w?: number }[]; roads: { pts: P2[]; w: number }[]; houses: Extract<Paint, { t: 'house' }>[]; props: { x: number; z: number; y: number; kind: string; rot: number; s: number }[]; bridges: Extract<Paint, { t: 'bridge' }>[];
+  trees: Tree[]; walls: Wall[]; water: { y: number; kind: 'river' | 'sea' | 'ice'; pts?: P2[]; w?: number }[]; roads: { pts: P2[]; w: number }[]; houses: Extract<Paint, { t: 'house' }>[]; props: { x: number; z: number; y: number; kind: string; rot: number; s: number }[]; bridges: Bridge[]; bed: (x: number, z: number) => number;
 }
+// height of a bridge's deck, t from 0 to 1 along it
+export const deckOf = (b: Bridge) => (t: number) => mix(b.ya, b.yb, t) + sin(t * PI) * b.rise;
+export const onDeck = (list: Bridge[], x: number, z: number): number => { for (const b of list) { const [d, t] = segD(x, z, b.from, b.to); if (d < b.w / 2 + 0.2 && t > 0 && t < 1) return deckOf(b)(t); } return -1e9; };
+// room taken up by things soldiers have to walk around
+const SOLID: Record<string, number> = { tent: 1.5, tentb: 1.9, greytent: 1.4, bell: 1.9, pavilion: 2.2, pavilionb: 2, otag: 3.2, tentround: 2, yurt: 2.5, wagon: 1.5, wagonopen: 1.5, cart: 1.1, haycart: 1.3, sackcart: 1.1, barrelcart: 1.1, barrels: 1, crates: 0.8, ammo: 0.9, sacks: 1.1, haystack: 1.7, stook: 0.4, cheval: 1.1, hedgehog: 0.8, mantlet: 0.7, well: 1, stone: 0.7, siege: 1.8, shrine: 0, trireme: 2.3, galley: 2.2, longship: 2.1, boat: 1.2 };
+const LONG: Record<string, number> = { trireme: 15, galley: 11, longship: 10, boat: 5 };
 
 // ---------- shapes
 export const segD = (x: number, z: number, a: P2, b: P2): [number, number, number] => { const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1e-6, t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / l, 0, 1), px = x - a[0] - dx * t, pz = z - a[1] - dz * t; return [Math.sqrt(px * px + pz * pz), t, dx * (z - a[1]) - dz * (x - a[0])]; };
@@ -59,7 +66,8 @@ export const curve = (p: P2[], step = 6): P2[] => { if (p.length < 3) return p; 
 const grid = (a: Int16Array, n: number, span: number, unit: number) => (x: number, z: number) => { const fx = clamp((x / span + 0.5) * (n - 1), 0, n - 1.001), fz = clamp((z / span + 0.5) * (n - 1), 0, n - 1.001), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, p = i + j * n; return mix(mix(a[p], a[p + 1], u), mix(a[p + n], a[p + n + 1], u), v) * unit; };
 
 export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field {
-  const size = spec.size, span = size * 1.5, n = Math.round(span / 1.5) + 1, h = new Float32Array(n * n), step = span / (n - 1), relief = spec.relief ?? 1, bumps = spec.bumps ?? 1, half = size / 2; const R = new Rng(seed * 7919 + 13);
+  const BANK: Record<string, number> = { '': 1, logs: 1, earth: 1.25, cotton: 0.45, gabion: 0.4 }, banks = (spec.paint ?? []).filter(p => p.t === 'breastwork' && BANK[p.style ?? '']) as { pts: P2[]; style?: string; gaps?: [number, number, number][] }[], fine = banks.length || (spec.paint ?? []).some(p => p.t === 'trench'); // narrow earthworks need a closer grid
+  const size = spec.size, span = size * 1.5, n = Math.round(span / (fine ? 0.85 : 1.5)) + 1, h = new Float32Array(n * n), step = span / (n - 1), relief = spec.relief ?? 1, bumps = spec.bumps ?? 1, half = size / 2; const R = new Rng(seed * 7919 + 13);
   const near = land ? grid(land.near, land.nn, land.ns, land.unit) : () => 0, wide = land ? grid(land.far, land.fn, land.fs, land.unit) : () => 0; const base = land ? near(0, 0) : 0;
   const edits = (spec.edits ?? []).map(e => ('pts' in e ? { ...e, pts: curve(e.pts) } : e)) as Edit[], paint = (spec.paint ?? []).map(p => ('pts' in p && (p.t === 'river' || p.t === 'road' || p.t === 'trench') ? { ...p, pts: curve(p.pts) } : p)) as Paint[]; const rivers = paint.filter(p => p.t === 'river') as Extract<Paint, { t: 'river' }>[], seas = paint.filter(p => p.t === 'sea') as Extract<Paint, { t: 'sea' }>[], trenches = paint.filter(p => p.t === 'trench') as Extract<Paint, { t: 'trench' }>[];
   const seaD = (s: Extract<Paint, { t: 'sea' }>, x: number, z: number) => { const e = s.edge, u = e === 'n' || e === 's' ? x : z, v = e === 'n' ? z : e === 's' ? -z : e === 'e' ? -x : x; return v - s.at - fbm(u / 60, 3.3, 3, 5) * (s.wob ?? 10); }; // positive = out at sea
@@ -84,6 +92,7 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
     rivers.forEach((r, k) => { const d = lineD(x, z, r.pts)[0] + fbm(x / 9, z / 9, 2, 9) * 1.6, w = r.w / 2; if (d > w + 34) return; const L = lvl[k]; y = mix(y, Math.max(y, L + 0.5), 1 - sm(w + 3, w + 26, d)); y = mix(Math.min(y, L + 0.5 + Math.max(0, d - w) * 0.16), y, sm(w + 12, w + 34, d)); const deep = r.frozen ? 0.05 : r.shallow ? 0.42 : r.d ?? 1.7; let k2 = 1 - sm(w - 2.4, w + 1.6, d), dd = deep; for (const f of r.fords ?? []) dd = mix(0.38, dd, sm(f[2] * 0.7, f[2] * 1.25, len(x - f[0], z - f[1]))); y = mix(y, L - dd, k2); });
     seas.forEach((s, k) => { const d = seaD(s, x, z); y = mix(y, slvl[k] + 1.1 - d * 0.07, sm(-60, -8, d)); if (d > 0) y = Math.min(y, slvl[k] + 1.1 - d * 0.085); });
     for (const t of trenches) { const d = lineD(x, z, t.pts)[0], w = (t.w ?? 2) / 2; if (d < w + 5) { y += 0.55 * exp(-((d - w - 1.4) * (d - w - 1.4)) / 0.9); y -= 1.55 * (1 - sm(w - 0.2, w + 0.75, d)); } }
+    for (const b of banks) { const [d, , s] = lineD(x, z, b.pts), e = s > 0 ? d : -d; if (d < 8 && !(b.gaps ?? []).some(q => len(x - q[0], z - q[1]) < q[2])) { y += BANK[b.style ?? ''] * exp(-((e - 1.5) * (e - 1.5)) / 1.5) * (e < 0.3 ? 0.4 : 1); y -= BANK[b.style ?? ''] * 0.7 * exp(-((e - 4.9) * (e - 4.9)) / 1.8); } }
     h[i + j * n] = y; }
   const Y = (x: number, z: number) => { const fx = clamp((x + span / 2) / step, 0, n - 1.001), fz = clamp((z + span / 2) / step, 0, n - 1.001), i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, p = i + j * n; return mix(mix(h[p], h[p + 1], a), mix(h[p + n], h[p + n + 1], a), b); };
   // far landscape, matched to the field at the seam
@@ -96,7 +105,7 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
   const kn = Math.round(size / 1.25), kind = new Uint8Array(kn * kn), sn = 512, splat = new Uint8Array(sn * sn * 4), grass = new Uint8Array(sn * sn * 2), trees: Tree[] = [], walls: Wall[] = []; const crops = ['', 'wheat', 'plough', 'stubble', 'reeds', 'scrub', 'heather', 'flowers', 'bare', 'snow'];
   const cell = (x: number, z: number, k: number) => { const i = Math.floor((x / size + 0.5) * kn), j = Math.floor((z / size + 0.5) * kn); if (i >= 0 && j >= 0 && i < kn && j < kn) kind[i + j * kn] = k; };
   const gapAt = (g: [number, number, number][] | undefined, x: number, z: number) => (g ?? []).some(q => len(x - q[0], z - q[1]) < q[2]);
-  const rules = paint.filter(p => p.t !== 'house' && p.t !== 'prop' && p.t !== 'trees'); for (let j = 0; j < kn; j++) for (let i = 0; i < kn; i++) {
+  const rules = [...paint.filter(p => p.t !== 'bridge'), ...paint.filter(p => p.t === 'bridge')].filter(p => p.t !== 'house' && p.t !== 'prop' && p.t !== 'trees'); for (let j = 0; j < kn; j++) for (let i = 0; i < kn; i++) {
     const x = ((i + 0.5) / kn - 0.5) * size, z = ((j + 0.5) / kn - 0.5) * size; let k: number = G.open;
     for (const p of rules) {
       if (p.t === 'road') { if (lineD(x, z, p.pts)[0] < (p.w ?? 4) / 2 && k !== G.deep) k = G.road; }
@@ -112,13 +121,14 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
     for (const e of edits) if (e.t === 'cut' && lineD(x, z, e.pts)[0] < e.w / 2 && e.d > 1.1) k = G.ditch; kind[i + j * kn] = k; }
   const put = (x: number, z: number, r: number) => { for (let a = -r; a <= r; a += 0.8) for (let b = -r; b <= r; b += 0.8) if (a * a + b * b <= r * r) cell(x + a, z + b, G.block); };
   const houses = paint.filter(p => p.t === 'house') as Extract<Paint, { t: 'house' }>[]; for (const b of houses) { const a = ((b.rot ?? 0) * PI) / 180, c = cos(a), s = sin(a); for (let u = -b.w / 2; u <= b.w / 2; u += 0.6) for (let v = -b.l / 2; v <= b.l / 2; v += 0.6) cell(b.at[0] + u * c + v * s, b.at[1] - u * s + v * c, G.block); }
-  const props: Field['props'] = []; for (const p of paint) if (p.t === 'prop') { props.push({ x: p.at[0], z: p.at[1], y: Y(p.at[0], p.at[1]), kind: p.kind, rot: ((p.rot ?? R.range(0, 360)) * PI) / 180, s: p.s ?? 1 }); if (p.r) put(p.at[0], p.at[1], p.r); }
+  const props: Field['props'] = []; for (const p of paint) if (p.t === 'prop') { props.push({ x: p.at[0], z: p.at[1], y: Y(p.at[0], p.at[1]), kind: p.kind, rot: ((p.rot ?? R.range(0, 360)) * PI) / 180, s: p.s ?? 1 }); const r = p.r ?? (SOLID[p.kind] ?? 0) * (p.s ?? 1), l = LONG[p.kind], a = props[props.length - 1].rot; if (l) for (let q = -l; q <= l; q += 1.5) put(p.at[0] + cos(a) * q, p.at[1] - sin(a) * q, r); else if (r) put(p.at[0], p.at[1], r); }
   for (const p of paint) if (p.t === 'stakes' || p.t === 'wall' || p.t === 'hedge' || p.t === 'fence' || p.t === 'wire' || p.t === 'wagons' || p.t === 'breastwork') { // split at the gaps
-    let run: P2[] = []; const fl = () => { if (run.length > 1) walls.push({ kind: p.t, pts: run }); run = []; }; for (let i = 0; i + 1 < p.pts.length; i++) { const [a, b] = [p.pts[i], p.pts[i + 1]], l = len(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.ceil(l / 2)); for (let q = 0; q <= m; q++) { const x = mix(a[0], b[0], q / m), z = mix(a[1], b[1], q / m); if (gapAt(p.gaps, x, z)) fl(); else if (!run.length || len(x - run[run.length - 1][0], z - run[run.length - 1][1]) > 0.5) run.push([x, z]); } } fl(); }
+    let run: P2[] = []; const fl = () => { if (run.length > 1) walls.push({ kind: p.t, style: p.style ?? '', side: p.side, pts: run }); run = []; }; for (let i = 0; i + 1 < p.pts.length; i++) { const [a, b] = [p.pts[i], p.pts[i + 1]], l = len(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.ceil(l / 2)); for (let q = 0; q <= m; q++) { const x = mix(a[0], b[0], q / m), z = mix(a[1], b[1], q / m); if (gapAt(p.gaps, x, z)) fl(); else if (!run.length || len(x - run[run.length - 1][0], z - run[run.length - 1][1]) > 0.5) run.push([x, z]); } } fl(); }
   // trees: placed copses on the field, loose forest beyond it
   const kinds = spec.forestKind ?? ['oak'], add = (x: number, z: number, k: string | undefined, solid: boolean) => trees.push({ x, z, kind: k ?? kinds[Math.floor(R.next() * kinds.length)], s: R.range(0.75, 1.2), rot: R.range(0, 6.283), solid }); const K = (x: number, z: number) => { const i = Math.floor((x / size + 0.5) * kn), j = Math.floor((z / size + 0.5) * kn); return i >= 0 && j >= 0 && i < kn && j < kn ? kind[i + j * kn] : 0; };
   for (const p of paint) if (p.t === 'wood') { const xs = p.poly.map(q => q[0]), zs = p.poly.map(q => q[1]), x0 = Math.min(...xs) - 4, x1 = Math.max(...xs) + 4, z0 = Math.min(...zs) - 4, z1 = Math.max(...zs) + 4, gap = 100 / Math.sqrt(p.n); for (let z = z0; z < z1; z += gap) for (let x = x0; x < x1; x += gap) { const a = x + R.range(0, gap), b = z + R.range(0, gap); if (polyD(a, b, p.poly) + fbm(a / 14, b / 14, 2, 6) * 6 < 0 && K(a, b) !== G.road && K(a, b) !== G.deep && K(a, b) !== G.shallow) add(a, b, p.kind, true); } } else if (p.t === 'trees') for (const a of p.at) add(a[0], a[1], p.kind, true);
   for (const t of trees) if (Math.abs(t.x) < half && Math.abs(t.z) < half) cell(t.x, t.z, G.block); const wet = (x: number, z: number, y: number) => rivers.some(r => lineD(x, z, r.pts)[0] < r.w / 2 + 4) || seas.some((s, i) => seaD(s, x, z) > -14 || y < slvl[i] + 0.6);
+  for (const w of walls) if (w.kind === 'hedge') for (let i = 0; i + 1 < w.pts.length; i++) { const [a, b] = [w.pts[i], w.pts[i + 1]], l = len(b[0] - a[0], b[1] - a[1]); for (let d = 0; d < l; d += 0.85) trees.push({ x: a[0] + ((b[0] - a[0]) * d) / l + R.range(-0.2, 0.2), z: a[1] + ((b[1] - a[1]) * d) / l + R.range(-0.2, 0.2), kind: 'hedge', s: R.range(0.85, 1.1), rot: R.range(0, 6.283), solid: false }); }
   if (spec.forest) { const reach = 1500, gap = 13; for (let z = -reach; z < reach; z += gap) for (let x = -reach; x < reach; x += gap) { const a = x + R.range(0, gap), b = z + R.range(0, gap), e = Math.max(Math.abs(a), Math.abs(b)); const q = R.next(), dens = fbm(a / 170, b / 170, 3, seed + 31) + spec.forest * 1.15 - 0.62; if (e < half + (spec.clear ?? 14) || dens < 0 || q > 0.25 + dens * 3) continue; const y = e < span / 2 ? Y(a, b) : F(a, b); if (!wet(a, b, y)) add(a, b, undefined, false); } }
   for (let k = 0; k < (spec.bushes ?? 0) * (size / 100) * (size / 100); k++) { const a = R.range(-half * 1.25, half * 1.25), b = R.range(-half * 1.25, half * 1.25); if ((K(a, b) === G.open || K(a, b) === G.wood) && fbm(a / 50, b / 50, 2, 77) > -0.12 && !wet(a, b, 1e9)) trees.push({ x: a, z: b, kind: 'bush', s: R.range(0.5, 1.15), rot: R.range(0, 6.283), solid: false }); }
   for (let k = 0; k < (spec.rocks ?? 0) * (size / 100) * (size / 100); k++) { const a = R.range(-half * 1.3, half * 1.3), b = R.range(-half * 1.3, half * 1.3); if (K(a, b) === G.open || K(a, b) === G.rough) props.push({ x: a, z: b, y: Y(a, b), kind: 'rock', rot: R.range(0, 6.283), s: R.range(0.25, 1) * R.range(0.5, 1.3) }); }
@@ -134,9 +144,10 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
       else if (p.t === 'crop') { const d = polyD(x, z, p.poly) + w1 * 0.8; if (d < 0.6) { alt = 1 - sm(-0.6, 0.6, d); gt = crops.indexOf(p.crop); gh = p.crop === 'plough' || p.crop === 'bare' ? 0 : p.crop === 'snow' ? 0.05 : 1; } }
       else if (p.t === 'wood') { const d = polyD(x, z, p.poly) + fbm(x / 14, z / 14, 2, 6) * 6, e = 1 - sm(-5, 3, d); worn = Math.max(worn, e * 0.35); gh = Math.min(gh, 1 - e * 0.6); }
       else if (p.t === 'trench') { const d = lineD(x, z, p.pts)[0]; const e = 1 - sm(2.5, 6, d + w1 * 1.5); mud = Math.max(mud, e); gh = Math.min(gh, 1 - e); }
+      else if (p.t === 'breastwork' && BANK[p.style ?? '']) { const d = lineD(x, z, p.pts)[0]; if (d < 9) { const e = 1 - sm(3.5, 7.5, d + w1 * 1.5); worn = Math.max(worn, e * 0.9); gh = Math.min(gh, 1 - e * 0.9); } }
       else if (p.t === 'house') { const d = len(x - p.at[0], z - p.at[1]) - Math.max(p.w, p.l) * 0.6; const e = 1 - sm(0, 6, d + w1 * 3); worn = Math.max(worn, e * 0.8); gh = Math.min(gh, 1 - e); }
       else if (p.t === 'rough') { if (polyD(x, z, p.poly) < 0) worn = Math.max(worn, 0.35 + w1 * 0.6); } }
     for (const e of edits) if (e.t === 'cut') { const q = 1 - sm(e.w / 2, e.w / 2 + 2, lineD(x, z, e.pts)[0]); worn = Math.max(worn, q * 0.8); gh = Math.min(gh, 1 - q * 0.8); }
     splat[o] = clamp(worn, 0, 1) * 255; splat[o + 1] = clamp(alt, 0, 1) * 255; splat[o + 2] = clamp(mud, 0, 1) * 255; splat[o + 3] = clamp(wetK, 0, 1) * 255; grass[(i + j * sn) * 2] = clamp(gh, 0, 1) * 255; grass[(i + j * sn) * 2 + 1] = gt; }
-  return { size, span, n, h, kn, kind, far, farN, farSpan, splat, sn, grass, trees, walls, water, roads: paint.filter(p => p.t === 'road').map(p => ({ pts: (p as any).pts, w: (p as any).w ?? 4 })), houses, props, bridges: paint.filter(p => p.t === 'bridge') as Extract<Paint, { t: 'bridge' }>[] };
+  return { size, span, n, h, kn, kind, far, farN, farSpan, splat, sn, grass, trees, walls, water, roads: paint.filter(p => p.t === 'road').map(p => ({ pts: (p as any).pts, w: (p as any).w ?? 4 })), houses, props, bridges: (paint.filter(p => p.t === 'bridge') as Extract<Paint, { t: 'bridge' }>[]).map(b => ({ from: b.from, to: b.to, w: b.w, style: b.style, rise: b.rise ?? (b.style === 'stone' ? 0.9 : 0.15), ya: Y(...b.from) + 0.06, yb: Y(...b.to) + 0.06 })), bed: Y };
 }

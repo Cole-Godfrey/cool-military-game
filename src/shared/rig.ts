@@ -33,3 +33,8 @@ export const HBONES = [
   'hUL', 'hLL', 'hCL', 'hHL', 'hUR', 'hLR', 'hCR', 'hHR',
   'tail1', 'tail2', 'saddle',
 ] as const;
+
+export const EBONES = [
+  'body', 'chest', 'neck', 'head', 'trunk1', 'trunk2', 'trunk3', 'trunk4', 'earL', 'earR', 'tail1', 'tail2',
+  'fUL', 'fLL', 'fFL', 'fUR', 'fLR', 'fFR', 'hUL', 'hLL', 'hFL', 'hUR', 'hLR', 'hFR',
+] as const;

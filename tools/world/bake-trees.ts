@@ -34,6 +34,7 @@ const KINDS: Record<string, Kind> = {
   bare: { h: 10, trunk: 0.3, r: 0.26, crown: ball(0.64, 0.4, 0.36), leaf: 'none', col: ['#5a4c3c'], bark: 'bark_brown_02', card: 0, cards: 0, points: 420 },
   snag: { h: 5, trunk: 0.6, r: 0.24, crown: ball(0.78, 0.22, 0.2), leaf: 'none', col: ['#3c342c'], bark: 'bark_brown_02', card: 0, cards: 0, points: 46, lean: 0.4 },
   bush: { h: 1.15, trunk: 0.05, r: 0.05, crown: ball(0.42, 0.72, 0.42, 0.4), leaf: 'oval', col: ['#5c6a34', '#707e40', '#4b582a', '#868e54'], bark: 'bark_willow_02', card: 0.52, cards: 120, step: 0.09 },
+  hedge: { h: 1.7, trunk: 0.05, r: 0.05, crown: ball(0.46, 0.6, 0.48, 0.55), leaf: 'oval', col: ['#3f5428', '#4f6632', '#34461f', '#5f763c'], bark: 'bark_willow_02', card: 0.62, cards: 210, step: 0.07 },
   scrub: { h: 0.9, trunk: 0.05, r: 0.04, crown: ball(0.42, 0.85, 0.44, 0.4), leaf: 'tiny', col: ['#7a7a48', '#8e8a56', '#666838', '#a09a6a'], bark: 'bark_willow_02', card: 0.48, cards: 110, step: 0.08 },
 };
 const pine_h = 1;

@@ -15,11 +15,12 @@ uniform sampler2D uCrowd; uniform vec4 uCrowdK; uniform sampler2D uHill; uniform
 export const LIGHT = `
 const float PI = 3.14159265;
 float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float gBias = 1.; // flat hard things need a wider gap to their own shadow
 float shadowTap(int c, vec3 s){ return texture(uShadow, vec3(s.xy * .5 + vec2(c == 1 ? .5 : 0., c == 2 ? .5 : 0.), s.z)); }
 float sunShadow(vec3 wp, vec3 n, vec2 frag){
   float hill = texture(uHill, wp.xz * uHillK + .5).r;
   for (int c = 0; c < 3; c++) {
-    vec4 q = uShadowM[c] * vec4(wp + n * (.02 + .05 * float(c * c)), 1.); vec3 s = q.xyz * .5 + .5; vec2 e = abs(s.xy - .5);
+    vec4 q = uShadowM[c] * vec4(wp + n * (.02 + .05 * float(c * c)) * gBias, 1.); vec3 s = q.xyz * .5 + .5; vec2 e = abs(s.xy - .5);
     if (max(e.x, e.y) > .49 || s.z > 1.) continue;
     float a = hash12(frag) * 6.2832, r = uShadowS.x * (c == 0 ? 1.6 : c == 1 ? 1.25 : 1.); mat2 R = mat2(cos(a), sin(a), -sin(a), cos(a)); float v = 0.;
     v += shadowTap(c, vec3(s.xy + R * vec2(-.94, -.4) * r, s.z)); v += shadowTap(c, vec3(s.xy + R * vec2(.95, -.77) * r, s.z)); v += shadowTap(c, vec3(s.xy + R * vec2(-.09, .93) * r, s.z)); v += shadowTap(c, vec3(s.xy + R * vec2(.34, .29) * r, s.z)); v += shadowTap(c, vec3(s.xy, s.z)); v *= .2;
