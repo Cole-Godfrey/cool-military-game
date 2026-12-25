@@ -2,7 +2,7 @@
 // then every detail level and shadow map reads from it.
 import * as THREE from 'three';
 import { unpack } from '../shared/pack.ts';
-import { HEAD, LIGHT, LIGHT_UNIFORMS } from './glsl.ts';
+import { HEAD, LIGHT, LIGHT_UNIFORMS, NOISE } from './glsl.ts';
 
 export const MAXB = 24;            // bone slots per figure
 const PER_ROW = 14, PW = PER_ROW * MAXB * 3, ITEX = 8, IW = 256; // texels per instance in the instance sheet
@@ -109,11 +109,11 @@ void main(){
 }`;
 const DEPTH_FS = `${HEAD} out vec4 o; void main(){ o = vec4(1.); }`;
 const SKIN_FS = (beast: boolean) => `${HEAD}
-in vec2 vUv; in vec3 vW; in mat3 vN; flat in vec4 vT; in float vH; layout(location = 0) out vec4 o; uniform sampler2D uMap, uNrm; uniform vec4 uDirt; ${LIGHT_UNIFORMS} ${LIGHT}
+in vec2 vUv; in vec3 vW; in mat3 vN; flat in vec4 vT; in float vH; layout(location = 0) out vec4 o; uniform sampler2D uMap, uNrm; uniform vec4 uDirt; ${LIGHT_UNIFORMS} ${LIGHT} ${NOISE}
 void main(){
   vec4 a = texture(uMap, vUv), m = texture(uNrm, vUv); vec2 f = m.xy * 4. - 2.; float g = dot(f, f), k = sqrt(max(1. - g * .25, 0.)); vec3 n = normalize(vN * vec3(f.x * k, 1. - g * .5, f.y * k));
   float metal = clamp(1. - a.a * 2., 0., 1.), tint = clamp(a.a * 2. - 1., 0., 1.); int pk = int(vT.x); vec3 tc = vec3(float(pk >> 16 & 255), float(pk >> 8 & 255), float(pk & 255)) / 255.; vec3 alb = a.rgb * mix(vec3(1.), tc * 2., tint);${beast ? ' int p2 = int(vT.w); vec3 dc = vec3(float(p2 >> 16 & 255), float(p2 >> 8 & 255), float(p2 & 255)) / 255.; alb *= mix(vec3(1.), dc * 2., metal); metal = 0.;' : ''}
-  float seed = vT.z, nz = hash12(floor(vUv * 90.) + seed * 13.) ; float mud = uDirt.a * smoothstep(.62, .05, vH + (nz - .5) * .22); alb = mix(alb, uDirt.rgb, mud * .8); metal *= 1. - mud; float rough = mix(m.a, .95, mud);
+  float seed = vT.z, nz = vnoise(vUv * 150. + seed * 13.) * .4 + vnoise(vUv * 55. + seed * 31.) * .6; float mud = uDirt.a * smoothstep(.6, .06, vH + (nz - .5) * .42); alb = mix(alb, uDirt.rgb, mud * .8); metal *= 1. - mud; float rough = mix(m.a, .95, mud);
   vec3 v = normalize(uCam - vW); if (!gl_FrontFacing) n = -n; float sh = sunShadow(vW, n, gl_FragCoord.xy); float ca = crowdAO(vW, vH); vec3 c = shade(alb, n, v, clamp(rough, .1, 1.), metal, m.b * ca, mix(sh, sh * ca, .5)); o = vec4(fogged(c, vW), 1.);
 }`;
 

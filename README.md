@@ -22,7 +22,7 @@ then open http://localhost:5173. `?battle=waterloo&side=1` opens one battle and 
 ## where things are
 
 - `src/game/battles` has the battles: the field, both armies, the task and the text. to add one, write it like the others and add it to `index.ts`.
-- `src/sim` is the fight itself. every soldier is simulated on his own, 30 times a second, in a worker. the same setup always gives the same battle, on any computer.
+- `src/sim` is the fight itself. every soldier is simulated separately, 30 times a second, in a worker. the same setup always gives the same battle, on any computer.
 - `src/world` builds the field, using the real shape of the land where the battle was fought.
 - `src/render` draws it with three.js and hand-written shaders.
 - `src/ui` is the screens, `src/audio` the sound.
