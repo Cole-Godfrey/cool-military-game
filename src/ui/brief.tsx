@@ -18,7 +18,7 @@ const groups = (i: number) => { const s = ui.battle.value.sides[i], g = new Map<
 export function Forces() {
   const b = ui.battle.value, me = ui.me.value, order = [me, ...b.sides.map((_, i) => i).filter(i => i !== me)]; return (
     <div class="forces">{order.map(i => { const s = b.sides[i], g = groups(i); return (
-      <section key={i}><h3><Flag name={s.flag} h={18} />{s.name}</h3><ul>{g.map(q => <li key={q.name + q.late}><Sym kind={q.kind} shot={q.shot} color={s.color} /><b>{q.kind === 'tank' || q.kind === 'elephant' ? num(q.n) : num(round(q.n * b.men))}</b> <span>{q.name.toLowerCase()}{q.late ? ', on the way' : ''}</span></li>)}</ul></section>); })}</div>);
+      <section key={i}><h3><Flag name={s.flag} h={18} />{s.name}</h3><ul>{g.map(q => <li key={q.name + q.late}><Sym kind={q.kind} shot={q.shot} color={s.color} /><b>{q.kind === 'tank' || q.kind === 'elephant' ? num(q.n) : num(round(q.n * b.men))}</b> <span>{q.name.toLowerCase()}{q.late ? ', later' : ''}</span></li>)}</ul></section>); })}</div>);
 }
 export function Brief() {
   const b = ui.battle.value, p = play(), rec = recOf(ui.day.value, { battle: b.id, side: ui.me.value }), n = rec.tries.length, box = useCover<HTMLElement>('left'); return (
