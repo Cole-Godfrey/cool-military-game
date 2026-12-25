@@ -30,7 +30,7 @@ export const tours: Battle = {
       },
     },
     {
-      name: 'The Umayyad army', short: 'Umayyads', color: '#c08a2c', flag: 'umayyad', music: 'islam',
+      name: 'The Umayyad army', short: 'Umayyads', color: '#c08a2c', flag: 'umayyad', music: 'saracen',
       units: [
         theirs('abd', 'Guard of Abd al-Rahman', 'umayyad', 100, 0, 104, 25, { leader: { name: 'Abd al-Rahman', look: 'umayyad' } }, charge(at(80))), theirs('u1', 'Syrian horse', 'umayyad', 110, 40, 84, 28, charge(at(8))), theirs('u2', 'Yemeni horse', 'umayyad', 110, -40, 84, 28, charge(at(14))), theirs('u3', 'Horse of Andalusia', 'umayyad', 110, 0, 84, 28, charge(at(40))),
         theirs('b1', 'Berbers of the Rif', 'berber', 100, 96, 80, 25, skirmish(at(4)), charge(at(90))), theirs('b2', 'Berbers of Tangier', 'berber', 100, -96, 80, 25, skirmish(at(4)), charge(at(100))), theirs('ft', 'Berber foot', 'saracen', 150, 0, 124, 38, advance(at(30))),
@@ -126,7 +126,7 @@ export const hattin: Battle = {
       },
     },
     {
-      name: 'The army of Saladin', short: 'Saladin', color: '#2f7a52', flag: 'ayyubid', music: 'islam',
+      name: 'The army of Saladin', short: 'Saladin', color: '#2f7a52', flag: 'ayyubid', music: 'saracen',
       units: [
         theirs('sal', 'Saladin\'s guard', 'mamluk', 90, -10, 116, 23, { leader: { name: 'Saladin', look: 'saladin' }, note: 'He is said to have gone pale and pulled at his beard.' }, charge(near(60))), theirs('a1', 'Wing of Taqi al-Din', 'ayyubid', 100, -90, 70, 25, charge(near(70))), theirs('a2', 'Wing of Gökböri', 'ayyubid', 100, 90, 64, 25, charge(at(20))), theirs('a3', 'Ayyubid horse', 'ayyubid', 100, 36, 84, 25, charge(near(60))),
         theirs('h1', 'Turkmen horse archers', 'horsearcher', 90, -60, 40, 23, skirmish(at(1))), theirs('h2', 'Kurdish horse archers', 'horsearcher', 90, 50, 36, 23, skirmish(at(1))), theirs('h3', 'Horse archers of Mosul', 'horsearcher', 80, -120, -40, 20, { face: 90 }, skirmish(at(4))),
@@ -159,7 +159,7 @@ export const peipus: Battle = {
   },
   sides: [
     {
-      name: 'Novgorod', short: 'Novgorod', color: '#b0342b', flag: 'novgorod', music: 'medieval',
+      name: 'Novgorod', short: 'Novgorod', color: '#b0342b', flag: 'novgorod', music: 'rus',
       units: [
         mine('nev', 'Druzhina of Alexander', 'druzhina', 90, 0, -86, 23, { leader: { name: 'Alexander Nevsky', look: 'nevsky' }, note: 'Twenty years old, and already named after one river battle.' }), mine('and', 'Druzhina of Andrei', 'druzhina', 80, 60, -84, 20), mine('m1', 'Novgorod militia', 'militia', 170, 0, -36, 34), mine('m2', 'Ladoga militia', 'militia', 170, 40, -36, 34), mine('m3', 'Pskov militia', 'militia', 160, -40, -36, 32),
         mine('bow', 'Archers', 'rusarcher', 100, 0, -14, 50), mine('ha', 'Horse archers', 'horsearcher', 60, -90, -50, 15),
@@ -205,7 +205,7 @@ export const ainjalut: Battle = {
   },
   sides: [
     {
-      name: 'The Mamluks', short: 'Mamluks', color: '#c08a2c', flag: 'mamluk', music: 'islam',
+      name: 'The Mamluks', short: 'Mamluks', color: '#c08a2c', flag: 'mamluk', music: 'saracen',
       units: [
         mine('bai', 'Vanguard of Baibars', 'mamluk', 100, 0, -40, 25, { leader: { name: 'Baibars', look: 'baibars' }, note: 'Sold as a slave at fourteen. He has asked for the hard job.' }), mine('qut', 'Guard of Sultan Qutuz', 'mamluk', 110, 0, -150, 28, { leader: { name: 'Qutuz', look: 'mamluk' } }), mine('e1', 'Bahri emirs', 'mamluk', 90, 40, -110, 23), mine('e2', 'Muizzi emirs', 'mamluk', 90, -40, -110, 23), mine('e3', 'Syrian emirs', 'ayyubid', 100, 60, -150, 25), mine('e4', 'Egyptian emirs', 'ayyubid', 100, -60, -150, 25),
         mine('ft', 'Egyptian foot', 'saracen', 140, 0, -84, 35), mine('bow', 'Archers', 'saracenbow', 90, 0, -66, 45),
@@ -221,7 +221,7 @@ export const ainjalut: Battle = {
       },
     },
     {
-      name: 'The Mongols', short: 'Mongols', color: '#4a6a8c', flag: 'mongol', music: 'asia',
+      name: 'The Mongols', short: 'Mongols', color: '#4a6a8c', flag: 'mongol', music: 'steppe',
       units: [
         theirs('kit', 'Kitbuqa\'s guard', 'mongolheavy', 90, 0, 110, 23, { leader: { name: 'Kitbuqa', look: 'kitbuqa' }, note: 'A Christian, as it happens.' }, charge(at(26))), theirs('h1', 'Baydar\'s heavy horse', 'mongolheavy', 100, 40, 84, 25, charge(at(12))), theirs('h2', 'Naiman heavy horse', 'mongolheavy', 100, -40, 84, 25, charge(at(12))),
         theirs('b1', 'Horse archers of Gaza', 'mongolbow', 110, 60, 50, 22, skirmish(at(1)), charge(at(80))), theirs('b2', 'Horse archers of Baalbek', 'mongolbow', 110, -60, 50, 22, skirmish(at(1)), charge(at(80))), theirs('b3', 'Horse archers of Damascus', 'mongolbow', 110, 0, 50, 22, skirmish(at(1)), charge(at(70))), theirs('geo', 'Georgians and Armenians', 'hungarian', 80, 0, 134, 20, charge(at(40))),
@@ -254,7 +254,7 @@ export const mohi: Battle = {
   },
   sides: [
     {
-      name: 'The Mongols', short: 'Mongols', color: '#4a6a8c', flag: 'mongol', music: 'asia',
+      name: 'The Mongols', short: 'Mongols', color: '#4a6a8c', flag: 'mongol', music: 'steppe',
       units: [
         mine('batu', 'Batu Khan\'s guard', 'mongolheavy', 90, 0, -96, 23, { leader: { name: 'Batu', look: 'mongolheavy' }, note: 'Grandson of Genghis.' }), mine('h1', 'Heavy horse', 'mongolheavy', 100, 40, -96, 25), mine('h2', 'Heavy horse of Subutai', 'mongolheavy', 100, 100, -96, 25, { note: 'The best general alive. He has found another way across.' }), mine('b1', 'Archers of Shiban', 'mongolbow', 110, -40, -60, 22), mine('b2', 'Archers of Boroldai', 'mongolbow', 110, 20, -60, 22), mine('b3', 'Kipchak horse archers', 'mongolbow', 110, 80, -60, 22),
       ],
@@ -301,7 +301,7 @@ export const stirling: Battle = {
   },
   sides: [
     {
-      name: 'Scotland', short: 'Scots', color: '#2c5fa8', flag: 'scotland', music: 'medieval',
+      name: 'Scotland', short: 'Scots', color: '#2c5fa8', flag: 'scotland', music: 'scots',
       units: [
         mine('wal', 'Wallace\'s men', 'schiltron', 140, 20, -100, 28, { leader: { name: 'William Wallace', look: 'wallace' }, note: 'Wanted for murder in Lanark.' }), mine('mor', 'Moray\'s men', 'schiltron', 140, -20, -100, 28, { note: 'Andrew Moray took back the whole north this summer.' }), mine('s3', 'Spearmen of Fife', 'schiltron', 130, 60, -100, 26), mine('s4', 'Spearmen of Lennox', 'schiltron', 130, -60, -100, 26), mine('bow', 'Archers of Selkirk', 'scotarcher', 60, 0, -76, 30), mine('hor', 'A few horsemen', 'scotcav', 40, 96, -90, 10),
       ],
@@ -349,7 +349,7 @@ export const bannockburn: Battle = {
   },
   sides: [
     {
-      name: 'Scotland', short: 'Scots', color: '#c89a2a', flag: 'bruce', music: 'medieval',
+      name: 'Scotland', short: 'Scots', color: '#c89a2a', flag: 'bruce', music: 'scots',
       units: [
         mine('edw', 'Schiltron of Edward Bruce', 'schiltron', 150, -36, -66, 25), mine('mor', 'Schiltron of Moray', 'schiltron', 150, 0, -66, 25), mine('dou', 'Schiltron of Douglas', 'schiltron', 140, 36, -66, 24), mine('king', 'King Robert\'s own', 'schiltron', 150, 0, -100, 25, { leader: { name: 'Robert Bruce', look: 'bruce' }, note: 'Yesterday he split a knight\'s skull in single combat. He is annoyed about the axe.' }),
         mine('bow', 'Archers of Ettrick', 'scotarcher', 60, 64, -76, 20), mine('kei', 'Keith\'s light horse', 'scotcav', 60, 84, -90, 15), mine('small', 'The small folk', 'schiltron', 100, 0, -150, 30, { arrive: 100, note: 'Cooks, servants and latecomers waving bedsheets as flags.' }),
@@ -447,7 +447,7 @@ export const nagashino: Battle = {
   },
   sides: [
     {
-      name: 'Oda and Tokugawa', short: 'Oda', color: '#c08a1c', flag: 'oda', music: 'asia',
+      name: 'Oda and Tokugawa', short: 'Oda', color: '#c08a1c', flag: 'oda', music: 'japan',
       units: [
         mine('t1', 'Gunners of Sassa', 'teppo', 110, -44, -36, 37), mine('t2', 'Gunners of Maeda', 'teppo', 110, 0, -36, 37, { note: 'Three thousand guns. Nobody has ever put so many in one place.' }), mine('t3', 'Gunners of Nonomura', 'teppo', 110, 44, -36, 37), mine('a1', 'Spears of Shibata', 'ashigaru', 140, -50, -56, 35), mine('a2', 'Spears of Niwa', 'ashigaru', 140, 0, -56, 35), mine('a3', 'Spears of Hashiba', 'ashigaru', 140, 50, -56, 35),
         mine('nob', 'Oda Nobunaga\'s guard', 'samurai', 90, 0, -92, 23, { leader: { name: 'Oda Nobunaga', look: 'general' } }), mine('tok', 'Tokugawa samurai', 'samurai', 90, 100, -50, 23, { note: 'Ieyasu insisted on being first in line. He is always polite and always there.' }), mine('yum', 'Archers', 'yumi', 80, -96, -44, 27),
@@ -463,7 +463,7 @@ export const nagashino: Battle = {
       },
     },
     {
-      name: 'Takeda', short: 'Takeda', color: '#a8261f', flag: 'takeda', music: 'asia',
+      name: 'Takeda', short: 'Takeda', color: '#a8261f', flag: 'takeda', music: 'japan',
       units: [
         theirs('c1', 'Horse of Yamagata', 'takeda', 90, 80, 76, 23, { note: 'Red armour. He told his lord this was a mistake.' }, charge(at(4))), theirs('c2', 'Horse of Naitō', 'takeda', 90, 20, 76, 23, charge(at(16))), theirs('c3', 'Horse of Baba', 'takeda', 90, -80, 76, 23, charge(at(28))), theirs('c4', 'Horse of Sanada', 'takeda', 90, -24, 76, 23, charge(at(40))),
         theirs('f1', 'Foot of Kai', 'takedafoot', 130, 60, 96, 32, advance(at(6))), theirs('f2', 'Foot of Shinano', 'takedafoot', 130, 10, 96, 32, advance(at(18))), theirs('f3', 'Foot of Kōzuke', 'takedafoot', 130, -50, 96, 32, advance(at(24))), theirs('kat', 'Takeda Katsuyori\'s guard', 'takeda', 70, 0, 130, 18, { leader: { name: 'Takeda Katsuyori', look: 'takeda' } }, charge(at(90))), theirs('gun', 'Takeda gunners', 'teppo', 50, 0, 60, 25, advance(at(2), [0, 40])),
@@ -496,7 +496,7 @@ export const sekigahara: Battle = {
   },
   sides: [
     {
-      name: 'Eastern Army', short: 'East', color: '#3a5a96', flag: 'tokugawa', music: 'asia',
+      name: 'Eastern Army', short: 'East', color: '#3a5a96', flag: 'tokugawa', music: 'japan',
       units: [
         mine('iey', 'Tokugawa Ieyasu', 'samurai', 110, 0, -150, 28, { leader: { name: 'Tokugawa Ieyasu', look: 'general' }, note: 'He has been writing letters all summer.' }), mine('fuk', 'Fukushima Masanori', 'ashigaru', 150, 36, -66, 30), mine('ii', 'Ii Naomasa, the Red Devils', 'samuraired', 100, 0, -66, 25), mine('hos', 'Hosokawa Tadaoki', 'samurai', 100, -40, -66, 25), mine('kur', 'Kuroda Nagamasa', 'ashigaru', 130, -80, -66, 26), mine('tod', 'Tōdō Takatora', 'ashigaru', 120, 76, -70, 24),
         mine('tep', 'Gunners', 'teppo', 110, 0, -40, 55), mine('cav', 'Mounted samurai', 'samcav', 70, 110, -76, 18),
@@ -512,7 +512,7 @@ export const sekigahara: Battle = {
       },
     },
     {
-      name: 'Western Army', short: 'West', color: '#a85a2c', flag: 'ishida', music: 'asia',
+      name: 'Western Army', short: 'West', color: '#a85a2c', flag: 'ishida', music: 'japan',
       units: [
         theirs('ish', 'Ishida Mitsunari', 'samurai', 110, -100, 104, 28, { leader: { name: 'Ishida Mitsunari', look: 'general' }, note: 'A brilliant administrator. Nobody likes him.' }, hold(start), advance(near(40))), theirs('shi', 'Shimazu Yoshihiro', 'samurai', 80, -56, 96, 20, { note: 'The messenger did not get off his horse, so he is not taking part.' }, hold(start), charge(near(24))), theirs('kon', 'Konishi Yukinaga', 'ashigaru', 130, -20, 78, 26, advance(at(24))), theirs('uk1', 'Ukita Hideie', 'ashigaru', 150, 14, 80, 30, advance(at(14))), theirs('uk2', 'Akashi Takenori', 'ashigaru', 120, 46, 84, 24, advance(at(20))),
         theirs('ota', 'Ōtani Yoshitsugu', 'ashigaru', 90, 78, 60, 18, { note: 'Blind with leprosy, commanding from a chair. He has never trusted Kobayakawa.' }, hold(start), advance(near(40))), theirs('tew', 'Gunners', 'teppo', 100, -10, 56, 50),
@@ -547,7 +547,7 @@ export const panipat: Battle = {
   },
   sides: [
     {
-      name: 'Babur', short: 'Babur', color: '#2f7a52', flag: 'mughal', music: 'islam',
+      name: 'Babur', short: 'Babur', color: '#2f7a52', flag: 'mughal', music: 'saracen',
       units: [
         mine('bab', 'Babur\'s household', 'mughalcav', 90, 0, -86, 23, { leader: { name: 'Babur', look: 'babur' }, note: 'Poet, gardener, descended from both Timur and Genghis.' }), mine('g1', 'Ustad Ali\'s matchlocks', 'mughalgun', 90, 34, -42, 30), mine('g2', 'Mustafa\'s matchlocks', 'mughalgun', 90, -34, -42, 30), mine('can', 'Ottoman cannon', 'bombard', 16, 0, -40, 4, { note: 'India has not seen these before.' }),
         mine('c1', 'Right wing', 'mughalcav', 90, -80, -66, 23), mine('c2', 'Left wing', 'mughalcav', 90, 84, -66, 23), mine('t1', 'Riders of Wali Qizil', 'mughalbow', 90, -100, -96, 18), mine('t2', 'Riders of Qara Quzi', 'mughalbow', 90, 110, -96, 18),
@@ -563,7 +563,7 @@ export const panipat: Battle = {
       },
     },
     {
-      name: 'Sultanate of Delhi', short: 'Delhi', color: '#8c3a5c', flag: 'lodi', music: 'islam',
+      name: 'Sultanate of Delhi', short: 'Delhi', color: '#8c3a5c', flag: 'lodi', music: 'india',
       units: [
         theirs('el1', 'First elephants', 'elephantlodi', 4, 0, 54, 4, charge(at(10))), theirs('el2', 'Second elephants', 'elephantlodi', 4, 46, 54, 4, charge(at(12))), theirs('el3', 'Third elephants', 'elephantlodi', 4, -46, 54, 4, charge(at(12))), theirs('ibr', 'Sultan Ibrahim Lodi', 'lodicav', 100, 0, 124, 25, { leader: { name: 'Ibrahim Lodi', look: 'lodicav' }, note: 'He is mean with money and his nobles hate him.' }, charge(at(60))), theirs('c1', 'Lohani Afghans', 'lodicav', 110, 96, 72, 28, charge(at(8))), theirs('c2', 'Farmuli Afghans', 'lodicav', 110, -96, 72, 28, charge(at(8))),
         theirs('f1', 'Foot of Delhi', 'lodifoot', 170, 0, 78, 34, advance(at(8))), theirs('f2', 'Foot of Agra', 'lodifoot', 170, 44, 80, 34, advance(at(10))), theirs('f3', 'Foot of Gwalior', 'lodifoot', 170, -44, 80, 34, advance(at(10))), theirs('f4', 'Foot of Mewat', 'lodifoot', 170, 0, 100, 42, advance(at(16))),
@@ -609,7 +609,7 @@ export const otumba: Battle = {
       },
     },
     {
-      name: 'The Mexica', short: 'Mexica', color: '#2f7a6a', flag: 'mexica', music: 'asia',
+      name: 'The Mexica', short: 'Mexica', color: '#2f7a6a', flag: 'mexica', music: 'mexica',
       units: [
         theirs('cih', 'The Cihuacoatl', 'eagle', 60, 0, 128, 15, { leader: { name: 'Matlatzincatzin', look: 'cihuacoatl' }, note: 'War leader of the empire. The standard on his back means: follow me.' }), theirs('eag', 'Eagle warriors', 'eagle', 90, 24, 66, 23, charge(at(10))), theirs('jag', 'Jaguar warriors', 'jaguar', 90, -24, 66, 23, charge(at(10))),
         ...[[-90, 60], [-50, 78], [0, 84], [50, 78], [90, 60]].map(([x, z], i) => theirs('w' + (i + 1), ['Warriors of Otumba', 'Warriors of Teotihuacan', 'Warriors of Texcoco', 'Warriors of Calpulalpan', 'Warriors of Tepeapulco'][i], 'aztec', 190, x, z, 38, advance(at(4 + i * 3)))), theirs('w6', 'Young warriors', 'aztec', 170, 0, 106, 42, advance(at(30))),

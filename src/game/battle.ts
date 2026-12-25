@@ -13,7 +13,7 @@ export interface Play {
   start?: Plan;                // how the army stands when the player first sees it
   best?: Plan;                 // how it was really won, used for testing and the replay
 }
-export interface BattleSide extends SideSpec { play?: Play; flag: string; music?: 'ancient' | 'medieval' | 'asia' | 'islam' | 'drum' | 'modern' }
+export interface BattleSide extends SideSpec { play?: Play; flag: string; music?: string }
 export interface Battle {
   id: string; name: string; date: string; day?: [number, number]; year: number; place: string;
   men: number;                 // soldiers each figure stands for

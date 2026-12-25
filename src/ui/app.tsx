@@ -1,6 +1,7 @@
 import { effect, signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { dayNo, dateOf, keep, type Pick, pickFor, save } from '../game/daily.ts';
+import { Sound } from '../audio/sound.ts';
 import { Input } from '../game/input.ts';
 import { Session, ui } from '../game/session.ts';
 import { Battles } from './battles.tsx';
@@ -37,7 +38,7 @@ export function App() {
 }
 function Field() {
   const el = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { const s = new Session(el.current!), i = new Input(s, el.current!); session.value = s; (window as any).__s = s; s.open(route.value.pick, route.value.day).then(() => { (window as any).__ready = true; }, e => { ui.error.value = String(e?.message ?? e); console.error(e); }); const stop = effect(() => { const v = ui.sel.value; void v; s.mark(); }); return () => { stop(); i.close(); s.close(); session.value = null; }; }, []);
+  useEffect(() => { const s = new Session(el.current!), i = new Input(s, el.current!), a = new Sound(s); session.value = s; (window as any).__s = s; s.open(route.value.pick, route.value.day).then(() => { a.open(); (window as any).__ready = true; }, e => { ui.error.value = String(e?.message ?? e); console.error(e); }); const stop = effect(() => { const v = ui.sel.value; void v; s.mark(); }); return () => { stop(); i.close(); a.close(); s.close(); session.value = null; }; }, []);
   return <canvas class="field" ref={el} />;
 }
 function Loading() {

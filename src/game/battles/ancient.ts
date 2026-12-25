@@ -14,7 +14,7 @@ export const thermopylae: Battle = {
   },
   sides: [
     {
-      name: 'The Greek allies', short: 'Greeks', color: '#a8362e', flag: 'sparta', music: 'ancient',
+      name: 'The Greek allies', short: 'Greeks', color: '#a8362e', flag: 'sparta', music: 'greek',
       units: [
         mine('leo', 'Lakedaimonians', 'spartan', 125, -21, 4, 27, { leader: { name: 'Leonidas', look: 'spartanking' }, note: 'Three hundred Spartiates with their neighbours and servants.' }),
         mine('thes', 'Thespians', 'hoplite', 90, 6, -30, 24, { note: 'Every hoplite their town had.' }),
@@ -34,7 +34,7 @@ export const thermopylae: Battle = {
       },
     },
     {
-      name: 'The army of Xerxes', short: 'Persia', color: '#7d3f9c', flag: 'persia', music: 'islam',
+      name: 'The army of Xerxes', short: 'Persia', color: '#7d3f9c', flag: 'persia', music: 'persia',
       units: [
         theirs('medes', 'Medes', 'sparabara', 220, 8, 92, 34, advance(at(3))),
         theirs('kiss', 'Kissians', 'levy', 230, 14, 122, 34, advance(once('medes', 'breaks')), advance(at(75))),
@@ -72,7 +72,7 @@ export const leuctra: Battle = {
   },
   sides: [
     {
-      name: 'Thebes and Boeotia', short: 'Thebes', color: '#2f5fae', flag: 'thebes', music: 'ancient',
+      name: 'Thebes and Boeotia', short: 'Thebes', color: '#2f5fae', flag: 'thebes', music: 'greek',
       units: [
         mine('sb', 'Sacred Band', 'sacred', 60, 60, -52, 20, { leader: { name: 'Pelopidas', look: 'theban' }, note: 'A hundred and fifty pairs of lovers. Nobody has beaten them.' }),
         mine('col1', 'Theban column, front', 'theban', 200, 30, -60, 34),
@@ -94,7 +94,7 @@ export const leuctra: Battle = {
       },
     },
     {
-      name: 'Sparta and allies', short: 'Sparta', color: '#b03a30', flag: 'sparta', music: 'ancient',
+      name: 'Sparta and allies', short: 'Sparta', color: '#b03a30', flag: 'sparta', music: 'greek',
       units: [
         theirs('king', 'The king\'s Spartiates', 'spartan', 115, 68, 52, 23, { leader: { name: 'Kleombrotos', look: 'spartanking' }, note: 'Seven hundred full citizens. Sparta has few more.' }, advance(near(74)), advance(at(26))),
         theirs('lak1', 'Lakedaimonians', 'perioikoi', 140, 40, 54, 24, advance(once('king', 'moves'))),
@@ -132,7 +132,7 @@ export const gaugamela: Battle = {
   },
   sides: [
     {
-      name: 'Macedon', short: 'Macedon', color: '#7a4fae', flag: 'macedon', music: 'ancient',
+      name: 'Macedon', short: 'Macedon', color: '#7a4fae', flag: 'macedon', music: 'greek',
       units: [
         mine('alex', 'Royal squadron', 'companion', 110, -70, -84, 20, { leader: { name: 'Alexander', look: 'alexander', horse: 'h_pad' }, note: 'He always leads the charge himself.' }),
         mine('phil', 'Companions of Philotas', 'companion', 90, -104, -84, 18),
@@ -157,7 +157,7 @@ export const gaugamela: Battle = {
       },
     },
     {
-      name: 'The Great King', short: 'Persia', color: '#b8453a', flag: 'persia', music: 'islam',
+      name: 'The Great King', short: 'Persia', color: '#b8453a', flag: 'persia', music: 'persia',
       units: [
         theirs('darius', 'Royal Kinsmen', 'kinsmen', 60, 0, 74, 15, { leader: { name: 'Darius', look: 'darius' } }, charge(near(26))),
         theirs('apple', 'Apple Bearers', 'immortal', 130, 0, 54, 26, { note: 'The king\'s bodyguard, with golden apples on their spear butts.' }, advance(near(36))),
@@ -198,7 +198,7 @@ export const cannae: Battle = {
   },
   sides: [
     {
-      name: 'Carthage', short: 'Carthage', color: '#6d3f8c', flag: 'carthage', music: 'ancient',
+      name: 'Carthage', short: 'Carthage', color: '#6d3f8c', flag: 'carthage', music: 'persia',
       units: [
         mine('iber', 'Iberians', 'iberian', 140, 0, -52, 28, { leader: { name: 'Hannibal', look: 'hannibal' }, note: 'White tunics edged with purple. Hannibal stands among them.' }),
         mine('gaul1', 'Gauls of the Boii', 'gaul', 125, 34, -52, 25), mine('gaul2', 'Gauls of the Insubres', 'gaul', 125, -34, -52, 25),
@@ -217,7 +217,7 @@ export const cannae: Battle = {
       },
     },
     {
-      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'rome', music: 'ancient',
+      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'rome', music: 'rome',
       units: [
         theirs('vel', 'Velites', 'veles', 130, 0, 30, 44, skirmish(at(2))),
         theirs('h1', 'Hastati, left', 'hastatus', 170, 28, 58, 26, advance(at(5))), theirs('h2', 'Hastati, right', 'hastatus', 170, -28, 58, 26, advance(at(5)), { leader: { name: 'Aemilius Paullus', look: 'centurion' } }),
@@ -249,7 +249,7 @@ export const zama: Battle = {
   },
   sides: [
     {
-      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'rome', music: 'ancient',
+      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'rome', music: 'rome',
       units: [
         ...[-52, 0, 52].flatMap((x, i) => [mine('h' + (i + 1), ['Hastati, right', 'Hastati, centre', 'Hastati, left'][i], 'hastatus', 90, x, -50, 18), mine('p' + (i + 1), ['Principes, right', 'Principes, centre', 'Principes, left'][i], 'princeps', 90, x + 26, -70, 18, i === 1 ? { leader: { name: 'Scipio', look: 'centurion' } } : {})]),
         mine('t1', 'Triarii, right', 'triarius', 60, -34, -96, 20), mine('t2', 'Triarii, left', 'triarius', 60, 34, -96, 20),
@@ -267,7 +267,7 @@ export const zama: Battle = {
       },
     },
     {
-      name: 'Carthage', short: 'Carthage', color: '#6d3f8c', flag: 'carthage', music: 'ancient',
+      name: 'Carthage', short: 'Carthage', color: '#6d3f8c', flag: 'carthage', music: 'persia',
       units: [
         theirs('el1', 'First elephants', 'elephantpunic', 4, -58, 40, 4, charge(at(5), [-26, -110])), theirs('el2', 'Second elephants', 'elephantpunic', 4, -20, 40, 4, charge(at(5), [-26, -110])), theirs('el3', 'Third elephants', 'elephantpunic', 4, 20, 40, 4, charge(at(5), [26, -110])), theirs('el4', 'Fourth elephants', 'elephantpunic', 4, 58, 40, 4, charge(at(5), [26, -110])),
         theirs('merc1', 'Ligurian mercenaries', 'iberian', 110, -28, 60, 28, advance(at(24))), theirs('merc2', 'Gallic mercenaries', 'gaul', 110, 28, 60, 28, advance(at(24))),
@@ -304,7 +304,7 @@ export const jingxing: Battle = {
   },
   sides: [
     {
-      name: 'Han', short: 'Han', color: '#b0342b', flag: 'han', music: 'asia',
+      name: 'Han', short: 'Han', color: '#b0342b', flag: 'han', music: 'china',
       units: [
         mine('xin', 'Vanguard of Han Xin', 'hanspear', 140, 0, -70, 28, { leader: { name: 'Han Xin', look: 'hanxin' }, note: 'New recruits, mostly. He has not told them the plan.' }),
         mine('h2', 'Spearmen of Wei', 'hanspear', 140, 34, -74, 28), mine('h3', 'Spearmen of Dai', 'hanspear', 140, -34, -74, 28),
@@ -322,7 +322,7 @@ export const jingxing: Battle = {
       },
     },
     {
-      name: 'Zhao', short: 'Zhao', color: '#2f6a58', flag: 'zhao', music: 'asia',
+      name: 'Zhao', short: 'Zhao', color: '#2f6a58', flag: 'zhao', music: 'china',
       units: [
         theirs('z1', 'Zhao foot, left', 'zhao', 170, -40, 104, 34, advance(at(12))), theirs('z2', 'Zhao foot, centre', 'zhao', 170, 0, 100, 34, { leader: { name: 'Chen Yu', look: 'hanxin' }, note: 'He says a just army needs no tricks.' }, advance(at(12))), theirs('z3', 'Zhao foot, right', 'zhao', 170, 40, 104, 34, advance(at(12))),
         theirs('z4', 'Second line', 'zhao', 170, 0, 118, 42, advance(at(26))), theirs('zx1', 'Crossbows of Handan', 'zhaocross', 100, -56, 118, 26, advance(at(16))), theirs('zx2', 'Crossbows of Julu', 'zhaocross', 100, 56, 118, 26, advance(at(16))),
@@ -356,7 +356,7 @@ export const alesia: Battle = {
   },
   sides: [
     {
-      name: 'Caesar\'s legions', short: 'Rome', color: '#a8322c', flag: 'legion', music: 'ancient',
+      name: 'Caesar\'s legions', short: 'Rome', color: '#a8322c', flag: 'legion', music: 'rome',
       units: [
         mine('x', 'Tenth Legion', 'legion', 100, 0, -4, 25, { leader: { name: 'Caesar', look: 'centurion' }, note: 'He wears a red cloak so everyone can see where he is.' }),
         mine('l7', 'Seventh Legion', 'legion', 95, -90, 30, 32), mine('l9', 'Ninth Legion', 'legion', 95, 0, 30, 32), mine('l11', 'Eleventh Legion', 'legion', 95, 90, 28, 32),
@@ -374,7 +374,7 @@ export const alesia: Battle = {
       },
     },
     {
-      name: 'The tribes of Gaul', short: 'Gaul', color: '#3c7a4a', flag: 'gaul', music: 'ancient',
+      name: 'The tribes of Gaul', short: 'Gaul', color: '#3c7a4a', flag: 'gaul', music: 'tribe',
       units: [
         theirs('r1', 'Bellovaci', 'gaul', 160, -84, 116, 32, advance(at(8))), theirs('r2', 'Aedui', 'gaul', 160, -28, 120, 32, advance(at(12))), theirs('r3', 'Sequani', 'gaul', 160, 28, 120, 32, advance(at(8))), theirs('r4', 'Lemovices', 'gaul', 150, 84, 114, 30, advance(at(16))),
         theirs('rn', 'Nobles of the relief army', 'gaulnoble', 100, 60, 146, 25, { leader: { name: 'Vercassivellaunus', look: 'gaulnoble' } }, charge(at(70))), theirs('rc', 'Gallic horse', 'gaulcav', 90, -140, 124, 18, charge(at(40))), theirs('rs', 'Slingers', 'slinger', 80, 0, 100, 40, advance(at(3), [0, 84])),
@@ -408,7 +408,7 @@ export const teutoburg: Battle = {
   },
   sides: [
     {
-      name: 'The Germanic tribes', short: 'Tribes', color: '#4a7a4c', flag: 'germania', music: 'ancient',
+      name: 'The Germanic tribes', short: 'Tribes', color: '#4a7a4c', flag: 'germania', music: 'tribe',
       units: [
         mine('arm', 'Warband of Arminius', 'cherusci', 100, 0, -60, 20, { leader: { name: 'Arminius', look: 'arminius' }, note: 'A Roman knight, until this week.' }),
         mine('ch1', 'Cherusci', 'cherusci', 130, 60, -56, 26), mine('ch2', 'Men of Segimer', 'cherusci', 130, -60, -56, 26),
@@ -426,7 +426,7 @@ export const teutoburg: Battle = {
       },
     },
     {
-      name: 'Legions of Varus', short: 'Rome', color: '#a8322c', flag: 'legion', music: 'ancient',
+      name: 'Legions of Varus', short: 'Rome', color: '#a8322c', flag: 'legion', music: 'rome',
       units: [
         theirs('cav', 'Cavalry scouts', 'eques', 40, 118, 28, 8, { face: 90 }, hold(at(1), [206, 32])), theirs('l17', 'Seventeenth Legion', 'legion', 110, 84, 27, 8, { face: 90 }, advance(at(1), [200, 32])), theirs('l18', 'Eighteenth Legion', 'legion', 110, 30, 32, 8, { face: 90, leader: { name: 'Varus', look: 'centurion' } }, advance(at(1), [200, 32])),
         theirs('l19', 'Nineteenth Legion', 'legion', 110, -50, 32, 8, { face: 90 }, advance(at(1), [200, 32])), theirs('aux', 'Gallic auxiliaries', 'auxilia', 100, -104, 27, 8, { face: 90 }, advance(at(1), [200, 32])), theirs('rear', 'Rearguard', 'legion', 90, -156, 31, 8, { face: 90 }, advance(at(1), [200, 32])),
@@ -458,7 +458,7 @@ export const watling: Battle = {
   },
   sides: [
     {
-      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'legion', music: 'ancient',
+      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'legion', music: 'rome',
       units: [
         mine('l1', 'First Cohort', 'legion', 100, 0, -20, 25, { leader: { name: 'Suetonius', look: 'centurion' } }), mine('l2', 'Fourteenth Legion', 'legion', 100, 34, -20, 25), mine('l3', 'Twentieth Legion', 'legion', 100, -34, -20, 25), mine('l4', 'Veterans of the Twentieth', 'legion', 90, 0, -60, 23),
         mine('a1', 'Batavians', 'auxilia', 85, 70, -20, 22), mine('a2', 'Thracian foot', 'auxilia', 85, -70, -20, 22), mine('c1', 'Gallic horse', 'eques', 50, 104, -12, 13), mine('c2', 'Spanish horse', 'eques', 50, -104, -12, 13),
@@ -474,7 +474,7 @@ export const watling: Battle = {
       },
     },
     {
-      name: 'The British tribes', short: 'Britons', color: '#3f6a9a', flag: 'iceni', music: 'ancient',
+      name: 'The British tribes', short: 'Britons', color: '#3f6a9a', flag: 'iceni', music: 'tribe',
       units: [
         theirs('b1', 'Iceni of the coast', 'briton', 200, -34, 104, 40, charge(at(6))), theirs('b2', 'Iceni of the fens', 'briton', 200, 34, 104, 40, charge(at(6))), theirs('b3', 'Trinovantes', 'briton', 200, -84, 110, 40, charge(at(9))), theirs('b4', 'Men of Camulodunum', 'briton', 200, 84, 110, 40, charge(at(9))), theirs('b5', 'Farmers and boys', 'briton', 200, -40, 136, 44, advance(at(14))), theirs('b6', 'Latecomers', 'briton', 200, 44, 136, 44, advance(at(14))),
         theirs('boud', 'Boudica\'s household', 'briton', 90, 0, 124, 22, { leader: { name: 'Boudica', look: 'boudica' }, note: 'She has told them to win or die.' }, charge(at(10))), theirs('ch', 'Noble horsemen', 'gaulcav', 70, 0, 84, 24, charge(at(4))),

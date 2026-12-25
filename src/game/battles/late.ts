@@ -12,7 +12,7 @@ export const balaclava: Battle = {
   },
   sides: [
     {
-      name: 'The British cavalry', short: 'British', color: '#b0342b', flag: 'britain1801', music: 'drum',
+      name: 'The British cavalry', short: 'British', color: '#b0342b', flag: 'britain1801', music: 'grenadiers',
       units: [
         mine('l13', '13th Light Dragoons', 'lightbrig', 62, -22, -160, 31, { leader: { name: 'Lord Cardigan', look: 'lightbrig' }, note: 'He hates Lord Lucan, who is his boss and his brother-in-law.' }), mine('l17', '17th Lancers', 'lightbrig', 64, 40, -160, 32), mine('h11', '11th Hussars', 'lightbrig', 60, 10, -178, 30, { note: 'In cherry red trousers.' }), mine('l4', '4th Light Dragoons', 'lightbrig', 58, -24, -196, 29), mine('h8', '8th Hussars', 'lightbrig', 52, 34, -196, 26),
         mine('hvy', 'Scots Greys and Royals', 'heavybrig', 80, -40, -226, 27, { note: 'This morning they charged uphill into 2,000 Russians and won.' }), mine('cha', 'Chasseurs d\'Afrique', 'chasseur', 70, 80, -220, 24, { note: 'French, on small grey Algerian horses. Nobody gave them a muddled order.' }),
@@ -28,7 +28,7 @@ export const balaclava: Battle = {
       },
     },
     {
-      name: 'The Russian army', short: 'Russians', color: '#3a6a4a', flag: 'russia', music: 'drum',
+      name: 'The Russian army', short: 'Russians', color: '#3a6a4a', flag: 'russia', music: 'tsar',
       units: [
         theirs('don', 'Don Cossack battery', 'rusgun54', 48, 0, 176, 8, { note: 'Eight guns across the mouth of the valley.' }), theirs('gfe', 'Guns on the Fedyukhin Heights', 'rusgun54', 24, 122, 6, 4, { face: 250, fixed: true }), theirs('gca', 'Guns on the Causeway Heights', 'rusgun54', 18, -132, 16, 3, { face: 110, fixed: true }), theirs('ode', 'Odessa Regiment', 'russline', 110, -128, 50, 28, { face: 110 }), theirs('vla', 'Vladimir Regiment', 'russline', 100, 128, 60, 25, { face: 250 }),
         theirs('ing', 'Ingermanland Hussars', 'russhussar', 90, 34, 214, 23, charge(near(60))), theirs('kie', 'Kiev Hussars', 'russhussar', 90, -34, 214, 23, charge(near(60))), theirs('ura', 'Ural Cossacks', 'cossack', 80, 0, 236, 20, charge(near(40))),
@@ -59,7 +59,7 @@ export const littlebighorn: Battle = {
   },
   sides: [
     {
-      name: 'Lakota and Cheyenne', short: 'Lakota', color: '#2f6f8c', flag: 'lakota', music: 'asia',
+      name: 'Lakota and Cheyenne', short: 'Lakota', color: '#2f6f8c', flag: 'lakota', music: 'lakota',
       units: [
         mine('gal', 'Gall\'s Hunkpapa', 'lakotabow', 110, 80, -90, 28, { note: 'His wives and children were killed at the first shots this morning.' }), mine('cra', 'Crazy Horse and the Oglala', 'lakota', 100, -90, -100, 25, { leader: { name: 'Crazy Horse', look: 'crazyhorse' }, note: 'No war bonnet, one feather. He took his time getting ready.' }), mine('two', 'Two Moons and the Cheyenne', 'lakota', 80, -50, -110, 20), mine('lam', 'Lame White Man\'s Cheyenne', 'lakotabow', 110, 0, -84, 28), mine('min', 'Hump and the Miniconjou', 'lakota', 80, 30, -112, 20), mine('san', 'Spotted Eagle\'s Sans Arc', 'lakotabow', 100, 40, -84, 25), mine('you', 'The young men', 'lakotabow', 100, -40, -84, 25, { note: 'They have promised to die today, and danced about it last night.' }),
       ],
@@ -74,7 +74,7 @@ export const littlebighorn: Battle = {
       },
     },
     {
-      name: 'The 7th Cavalry', short: '7th Cavalry', color: '#345a9c', flag: 'guidon', music: 'drum',
+      name: 'The 7th Cavalry', short: '7th Cavalry', color: '#345a9c', flag: 'guidon', music: 'garryowen',
       units: [
         theirs('l', 'L Company', 'uscav', 44, 108, 40, 22, { leader: { name: 'James Calhoun', look: 'uscav' }, note: 'Custer\'s brother-in-law.' }), theirs('i', 'I Company', 'uscav', 38, 66, 74, 19), theirs('c', 'C Company', 'uscav', 38, 40, 46, 19), theirs('e', 'E Company', 'uscav', 38, -50, 76, 19, { note: 'They all ride grey horses.' }), theirs('f', 'F Company', 'uscav', 36, -30, 106, 18), theirs('hq', 'Headquarters', 'uscav', 22, -62, 122, 11, { leader: { name: 'George Custer', look: 'custer' }, note: 'He left the Gatling guns behind because they would slow him down.' }),
       ],
@@ -105,7 +105,7 @@ export const rorkesdrift: Battle = {
   },
   sides: [
     {
-      name: 'B Company, 24th Foot', short: 'British', color: '#b0342b', flag: 'britain1801', music: 'drum',
+      name: 'B Company, 24th Foot', short: 'British', color: '#b0342b', flag: 'britain1801', music: 'harlech',
       units: [
         mine('cha', 'Chard\'s men', 'brit79', 20, 10, 12, 20, { leader: { name: 'John Chard', look: 'chard' }, note: 'An engineer. He came to mend a ferry.' }), mine('bro', 'Bromhead\'s men', 'brit79', 20, 32, 12, 20, { leader: { name: 'Gonville Bromhead', look: 'brit79' }, note: 'Rather deaf.' }), mine('dal', 'Dalton\'s men', 'brit79', 18, -12, 12, 18, { note: 'He runs the stores. Staying was his idea.' }), mine('sou', 'South wall', 'brit79', 22, 6, -6, 22, { face: 180 }), mine('kra', 'Cattle kraal', 'brit79', 16, -38, 14, 16), mine('bou', 'Bourne\'s men', 'brit79', 18, -2, 2, 9, { note: 'He is twenty-four, a colour sergeant, and everyone calls him the Kid.' }), mine('hos', 'Hospital guard', 'brit79', 14, 41, 8, 14, { face: 90 }), mine('sic', 'Men from the sick beds', 'brit79', 12, -14, -4, 12, { face: 180 }),
       ],
@@ -120,7 +120,7 @@ export const rorkesdrift: Battle = {
       },
     },
     {
-      name: 'The Zulu kingdom', short: 'Zulus', color: '#6a4a2c', flag: 'zulu', music: 'asia',
+      name: 'The Zulu kingdom', short: 'Zulus', color: '#6a4a2c', flag: 'zulu', music: 'zulu',
       units: [
         theirs('ind', 'iNdlu-yengwe, first rush', 'zuluyoung', 120, 40, 130, 24, { note: 'The young regiment. They missed the battle this morning.' }, charge(at(2))), theirs('in2', 'iNdlu-yengwe, second rush', 'zuluyoung', 110, 110, 40, 22, { face: 250 }, charge(at(14))), theirs('th1', 'uThulwana', 'zulu', 130, 0, 140, 26, { leader: { name: 'Prince Dabulamanzi', look: 'zuluinduna' }, note: 'The king said not to cross the river. His half-brother has crossed the river.' }, charge(at(44))), theirs('th2', 'uThulwana, left', 'zulu', 120, -70, 126, 24, charge(at(60))), theirs('dlo', 'uDloko', 'zulu', 130, 70, 140, 26, charge(at(84))), theirs('dl2', 'uDloko, right', 'zulu', 120, 130, 90, 24, { face: 230 }, charge(at(104))), theirs('dlk', 'iNdluyengwe rear', 'zuluyoung', 110, -120, 70, 22, { face: 130 }, charge(at(124))), theirs('la1', 'Married men, last attack', 'zulu', 120, 20, 156, 24, charge(at(150))),
       ],
@@ -151,7 +151,7 @@ export const adwa: Battle = {
   },
   sides: [
     {
-      name: 'The Ethiopian Empire', short: 'Ethiopians', color: '#3f7a3a', flag: 'ethiopia', music: 'medieval',
+      name: 'The Ethiopian Empire', short: 'Ethiopians', color: '#3f7a3a', flag: 'ethiopia', music: 'ethiopia',
       units: [
         mine('men', 'Guard of Emperor Menelik', 'ethiop', 110, 0, -140, 28, { leader: { name: 'Menelik II', look: 'menelik' }, note: 'He was at mass when the news came that they were attacking.' }), mine('tay', 'Empress Taytu\'s riflemen', 'ethiop', 100, 40, -130, 25, { note: 'She brought 5,000 men of her own, and carries water to the wounded.' }), mine('mak', 'Makonnen of Harar', 'ethiop', 120, -60, -90, 30), mine('alu', 'Ras Alula\'s men', 'ethiop', 110, -130, -90, 28, { note: 'He watched the passes all night. He has beaten Italians before.' }), mine('man', 'Mangasha\'s men of Tigray', 'ethiop', 110, 0, -90, 28), mine('tek', 'Swordsmen of Gojjam', 'ethspear', 140, 60, -90, 35), mine('gon', 'Swordsmen of Gondar', 'ethspear', 130, 120, -90, 33), mine('mik', 'Ras Mikael\'s Oromo horse', 'ethcav', 110, 150, -130, 28), mine('hot', 'Hotchkiss guns', 'hotchkiss', 20, 20, -70, 4, { note: 'Faster than the Italian ones.' }),
       ],
@@ -166,7 +166,7 @@ export const adwa: Battle = {
       },
     },
     {
-      name: 'The Italian army', short: 'Italians', color: '#7a7f88', flag: 'italy', music: 'drum',
+      name: 'The Italian army', short: 'Italians', color: '#7a7f88', flag: 'italy', music: 'trumpets',
       units: [
         theirs('al1', 'Albertone\'s askari, 1st battalion', 'askari', 110, 96, 24, 55, { note: 'Eritreans. Their brigade has marched to the wrong hill, because two hills have the same name.' }), theirs('al2', 'Albertone\'s askari, 6th battalion', 'askari', 100, 60, 50, 50), theirs('da1', 'Dabormida\'s brigade', 'italian96', 110, -80, 52, 55, advance(at(40), [-90, 10])), theirs('da2', 'Dabormida\'s second line', 'italian96', 100, -110, 80, 50, advance(at(50), [-100, 30])), theirs('ari', 'Arimondi\'s brigade', 'italian96', 110, 0, 120, 55, advance(at(30), [20, 90])), theirs('ber', 'Bersaglieri', 'italian96', 90, 50, 120, 45, { leader: { name: 'General Baratieri', look: 'italian96' }, note: 'Rome sent a telegram saying he fights like a man with a wasting disease.' }), theirs('ell', 'Ellena\'s reserve', 'italian96', 110, 0, 180, 55, advance(at(80), [0, 130])), theirs('gu1', 'Mountain battery, left', 'mountain', 15, 84, 36, 3), theirs('gu2', 'Mountain battery, right', 'mountain', 15, -60, 60, 3),
       ],
@@ -197,7 +197,7 @@ export const beersheba: Battle = {
   },
   sides: [
     {
-      name: 'Australian Light Horse', short: 'Australians', color: '#a87a2c', flag: 'australia', music: 'drum',
+      name: 'Australian Light Horse', short: 'Australians', color: '#a87a2c', flag: 'australia', music: 'matilda',
       units: [
         mine('a4', '4th Light Horse, A Squadron', 'lighthorse', 70, 60, -190, 35, { note: 'Farm boys from Victoria.' }), mine('b4', '4th Light Horse, B Squadron', 'lighthorse', 70, 60, -212, 35), mine('a12', '12th Light Horse, A Squadron', 'lighthorse', 70, -60, -190, 35, { note: 'From New South Wales. They have sharpened their bayonets to use as swords.' }), mine('b12', '12th Light Horse, B Squadron', 'lighthorse', 70, -60, -212, 35), mine('l11', '11th Light Horse', 'lighthorse', 70, 0, -236, 35, { leader: { name: 'William Grant', look: 'lighthorse' } }), mine('vic', 'Machine Gun Squadron', 'vickers', 18, -120, -170, 6), mine('bty', 'Horse artillery', 'rml', 15, 120, -190, 3),
       ],
@@ -212,7 +212,7 @@ export const beersheba: Battle = {
       },
     },
     {
-      name: 'The Ottoman garrison', short: 'Ottomans', color: '#7a4a36', flag: 'turkey', music: 'islam',
+      name: 'The Ottoman garrison', short: 'Ottomans', color: '#7a4a36', flag: 'turkey', music: 'ottoman',
       units: [
         theirs('r1', '48th Regiment, left trench', 'ottoman17', 60, -90, 60, 40), theirs('r2', '48th Regiment, centre', 'ottoman17', 60, 0, 60, 40), theirs('r3', '48th Regiment, right trench', 'ottoman17', 60, 90, 60, 40, { note: 'Mostly Arab conscripts who have been here since spring.' }), theirs('r4', 'Second trench', 'ottoman17', 60, 0, 96, 40), theirs('mg1', 'Machine guns, left', 'maxim', 9, -50, 62, 3), theirs('mg2', 'Machine guns, right', 'maxim', 9, 50, 62, 3), theirs('fg', 'Field guns', 'ottfield', 15, 20, 124, 3, { note: 'Their German officers wanted to blow up the wells an hour ago.' }),
       ],
@@ -243,7 +243,7 @@ export const cambrai: Battle = {
   },
   sides: [
     {
-      name: 'The British Third Army', short: 'British', color: '#7a6a44', flag: 'tommy', music: 'modern',
+      name: 'The British Third Army', short: 'British', color: '#7a6a44', flag: 'tommy', music: 'allies',
       units: [
         mine('d1', 'D Battalion tanks', 'mark4', 4, -70, -120, 4, { note: 'Four miles an hour, 50 degrees inside, and no springs.' }), mine('e1', 'E Battalion tanks', 'mark4', 4, 60, -120, 4), mine('e2', 'Tanks, second wave', 'mark4', 4, 0, -170, 4, { note: 'Each carries a bundle of sticks to drop in the trench.' }), mine('sea', '6th Seaforth Highlanders', 'tommy', 80, -80, -150, 40), mine('gor', '5th Gordon Highlanders', 'tommy', 80, 0, -144, 40), mine('bla', '6th Black Watch', 'tommy', 80, 80, -150, 40), mine('arg', '8th Argylls', 'tommy', 80, -40, -196, 40), mine('vic', 'Machine Gun Corps', 'vickers', 18, 130, -130, 6),
       ],
@@ -258,7 +258,7 @@ export const cambrai: Battle = {
       },
     },
     {
-      name: 'The German 54th Division', short: 'Germans', color: '#5a6468', flag: 'kaiser', music: 'modern',
+      name: 'The German 54th Division', short: 'Germans', color: '#5a6468', flag: 'kaiser', music: 'axis',
       units: [
         theirs('t1', '84th Regiment, left trench', 'german17', 60, -80, 28, 40), theirs('t2', '84th Regiment, right trench', 'german17', 60, 70, 28, 40), theirs('t3', '27th Reserve, second trench', 'german17', 70, 0, 84, 46), theirs('kre', 'Krebs\'s men in the village', 'german17', 70, 0, 124, 46, { leader: { name: 'Major Krebs', look: 'german17' }, note: 'He was told to hold with 600 men, and did.' }), theirs('mg1', 'Machine guns, front', 'mg08', 12, 0, 30, 4), theirs('mg2', 'Machine guns, village', 'mg08', 12, -40, 116, 4), theirs('f1', 'Field guns behind the ridge', 'fk96', 15, 70, 130, 3, { note: 'The only gunners on the front who have practised shooting at moving targets.' }), theirs('f2', 'Field guns, right', 'fk96', 15, -90, 130, 3),
       ],
@@ -290,7 +290,7 @@ export const stalingrad: Battle = {
   },
   sides: [
     {
-      name: '13th Guards Rifle Division', short: 'Soviets', color: '#b8342c', flag: 'ussr', music: 'modern',
+      name: '13th Guards Rifle Division', short: 'Soviets', color: '#b8342c', flag: 'ussr', music: 'allies',
       units: [
         mine('g1', '42nd Guards, 1st Battalion', 'sovrifle', 80, -30, -110, 40, { leader: { name: 'Alexander Rodimtsev', look: 'sovcommissar' }, note: 'They crossed the Volga in the dark, in fishing boats, under fire.' }), mine('g2', '42nd Guards, 2nd Battalion', 'sovrifle', 80, 40, -110, 40), mine('g3', '39th Guards', 'sovrifle', 80, -90, -112, 40, { note: 'A thousand of them have no rifles yet. Ammunition is on the next boat.' }), mine('s1', 'Assault group Chervyakov', 'sovsmg', 60, 10, -96, 30), mine('s2', 'Assault group Fedoseyev', 'sovsmg', 60, 80, -98, 30), mine('mx', 'Maxim guns', 'sovmaxim', 12, 0, -84, 4), mine('zi', '76 mm guns', 'zis', 10, -50, -86, 2),
       ],
@@ -305,7 +305,7 @@ export const stalingrad: Battle = {
       },
     },
     {
-      name: 'The German 71st Division', short: 'Germans', color: '#5f676a', flag: 'reich', music: 'modern',
+      name: 'The German 71st Division', short: 'Germans', color: '#5f676a', flag: 'reich', music: 'axis',
       units: [
         theirs('w1', '194th Infantry, 1st Battalion', 'wehr', 80, 50, 26, 40), theirs('w2', '194th Infantry, 2nd Battalion', 'wehr', 80, -40, 30, 40, advance(at(24), [-30, -20])), theirs('w3', '191st Infantry', 'wehr', 80, 40, 84, 40, advance(at(40), [50, 40])), theirs('w4', '211th Infantry', 'wehr', 70, -80, 90, 35, advance(at(30), [-70, 0])), theirs('pz', 'Assault tanks', 'panzer4', 3, 0, 96, 3, advance(at(14), [2, 0])), theirs('mg', 'Machine guns in the station', 'mg42', 12, 60, 24, 4), theirs('pk', 'Anti-tank guns', 'pak', 10, -4, 60, 2),
       ],
@@ -335,7 +335,7 @@ export const snipe: Battle = {
   },
   sides: [
     {
-      name: 'The Rifle Brigade', short: 'British', color: '#8a7444', flag: 'tommy', music: 'modern',
+      name: 'The Rifle Brigade', short: 'British', color: '#8a7444', flag: 'tommy', music: 'allies',
       units: [
         mine('a', 'A Company guns', 'sixpdr', 10, -50, -44, 2), mine('b', 'B Company guns', 'sixpdr', 10, 50, -44, 2), mine('c', 'C Company guns', 'sixpdr', 10, 0, -36, 2, { leader: { name: 'Vic Turner', look: 'aussie42' }, note: 'He is loading a gun himself.' }), mine('s', 'Calistan\'s gun and one more', 'sixpdr', 10, -90, -70, 2, { note: 'He will knock out nine tanks, and brew tea on the last one\'s bonnet.' }), mine('ra', '239 Battery', 'sixpdr', 10, 90, -70, 2), mine('r1', 'Riflemen, west side', 'aussie42', 50, -30, -44, 25), mine('r2', 'Riflemen, east side', 'aussie42', 50, 34, -44, 25), mine('vi', 'Machine guns', 'vickers', 9, 0, -54, 3),
       ],
@@ -350,7 +350,7 @@ export const snipe: Battle = {
       },
     },
     {
-      name: 'Panzer Army Africa', short: 'Axis', color: '#8c7c5a', flag: 'desertreich', music: 'modern',
+      name: 'Panzer Army Africa', short: 'Axis', color: '#8c7c5a', flag: 'desertreich', music: 'axis',
       units: [
         theirs('p1', '21st Panzer, 1st company', 'panzer4', 5, 60, 170, 5, advance(at(4))), theirs('p2', '21st Panzer, 2nd company', 'panzer4', 5, -60, 170, 5, advance(at(24))), theirs('p3', '15th Panzer', 'panzer4', 5, 120, 190, 5, advance(at(70), [120, 0])), theirs('p4', 'Italian tanks of Littorio', 'panzer4', 4, -130, 180, 4, { note: 'Captain Preve attacks from the flank with everything he has.' }, advance(at(56), [-130, 0])), theirs('g1', 'Panzergrenadiers, left', 'afrika', 60, 20, 130, 40, advance(at(16))), theirs('g2', 'Panzergrenadiers, right', 'afrika', 60, -40, 130, 40, advance(at(40))), theirs('pk', 'Anti-tank guns', 'pakdesert', 10, 0, 140, 2), theirs('g3', 'Bersaglieri', 'afrika', 50, -110, 130, 34, advance(at(80))),
       ],
@@ -381,7 +381,7 @@ export const bastogne: Battle = {
   },
   sides: [
     {
-      name: '101st Airborne', short: 'Americans', color: '#5a6a3c', flag: 'usa44', music: 'modern',
+      name: '101st Airborne', short: 'Americans', color: '#5a6a3c', flag: 'usa44', music: 'allies',
       units: [
         mine('a', '502nd Parachute, A Company', 'airborne', 44, -40, -56, 22), mine('b', '502nd Parachute, B Company', 'airborne', 44, 36, -54, 22), mine('c', '502nd Parachute, C Company', 'airborne', 44, 110, -40, 22, { note: 'They sang carols until midnight.' }), mine('g', '327th Glider Infantry', 'airborne', 44, -120, -40, 22), mine('t', 'Team SNAFU', 'gi', 60, 0, -110, 30, { note: 'Cooks, clerks and men who lost their units. The name stands for a complaint.' }), mine('mg', 'Machine guns', 'browning', 12, 0, -60, 4), mine('at', 'Tank destroyers and guns', 'usat', 15, 60, -80, 3), mine('hw', '463rd Parachute Artillery', 'howitzer', 10, -20, -170, 2, { note: 'They have been saving shells for exactly this.' }),
       ],
@@ -396,7 +396,7 @@ export const bastogne: Battle = {
       },
     },
     {
-      name: '15th Panzergrenadier Division', short: 'Germans', color: '#5f676a', flag: 'reich', music: 'modern',
+      name: '15th Panzergrenadier Division', short: 'Germans', color: '#5f676a', flag: 'reich', music: 'axis',
       units: [
         theirs('p1', 'Panzer company, left', 'panzer4', 4, 40, 120, 4, advance(at(4))), theirs('p2', 'Panzer company, right', 'panzer4', 4, -40, 120, 4, advance(at(6))), theirs('p3', 'Panzer company, reserve', 'panzer4', 3, 0, 170, 3, advance(at(50))), theirs('g1', '115th Panzergrenadiers, 1st', 'wehrcoat', 70, 40, 130, 35, { note: 'Riding on the tanks until someone shoots at them.' }, advance(at(5))), theirs('g2', '115th Panzergrenadiers, 2nd', 'wehrcoat', 70, -40, 130, 35, advance(at(7))), theirs('v1', '77th Volksgrenadiers, left', 'volksgren', 70, 120, 120, 35, advance(at(10))), theirs('v2', '77th Volksgrenadiers, right', 'volksgren', 70, -120, 120, 35, advance(at(14))), theirs('v3', '77th Volksgrenadiers, reserve', 'volksgren', 60, 0, 190, 30, advance(at(60))),
       ],

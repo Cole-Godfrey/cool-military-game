@@ -12,7 +12,7 @@ export const hydaspes: Battle = {
   },
   sides: [
     {
-      name: 'Macedon', short: 'Macedon', color: '#7a4fae', flag: 'macedon', music: 'ancient',
+      name: 'Macedon', short: 'Macedon', color: '#7a4fae', flag: 'macedon', music: 'greek',
       units: [
         { id: 'alex', name: 'Royal squadron', troop: 'companion', men: 100, x: -70, z: -96, face: 0, files: 20, leader: { name: 'Alexander', look: 'alexander', horse: 'h_pad' }, note: 'Alexander rides at the point.' },
         { id: 'koinos', name: 'Squadron of Koinos', troop: 'companion', men: 90, x: -100, z: -96, face: 0, files: 18 },
@@ -34,7 +34,7 @@ export const hydaspes: Battle = {
       },
     },
     {
-      name: 'Kingdom of Porus', short: 'Porus', color: '#d0852c', flag: 'porus', music: 'asia',
+      name: 'Kingdom of Porus', short: 'Porus', color: '#d0852c', flag: 'porus', music: 'india',
       units: [
         { id: 'porus', name: 'Elephants of Porus', troop: 'elephant', men: 3, x: 0, z: 46, face: 180, files: 4, leader: { name: 'Porus', look: 'porus' }, note: 'The king is seven feet tall and on the largest elephant.', ai: [{ when: { on: 'near', d: 70 }, do: 'charge' }] },
         { id: 'el1', name: 'Left elephants', troop: 'elephant', men: 4, x: -40, z: 46, face: 180, files: 4, ai: [{ when: { on: 'near', d: 60 }, do: 'charge' }] },

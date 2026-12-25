@@ -1,5 +1,21 @@
 {
- "cannae:0": 0.97,
- "marathon:0": 0.6,
- "marathon:1": 1.45
+ "alesia:0": 0.83,
+ "alesia:1": 1.17,
+ "cannae:0": 1.04,
+ "cannae:1": 0.83,
+ "gaugamela:0": 0.54,
+ "gaugamela:1": 2.54,
+ "hydaspes:1": 0.71,
+ "jingxing:0": 1.1,
+ "jingxing:1": 1.06,
+ "leuctra:0": 0.85,
+ "leuctra:1": 1.36,
+ "marathon:0": 0.61,
+ "marathon:1": 1.42,
+ "teutoburg:0": 0.83,
+ "teutoburg:1": 1.13,
+ "thermopylae:0": 0.34,
+ "thermopylae:1": 1.68,
+ "watling:0": 0.55,
+ "zama:0": 1.4
 }

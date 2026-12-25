@@ -14,7 +14,7 @@ export const marathon: Battle = {
   },
   sides: [
     {
-      name: 'Athens and Plataea', short: 'Athens', color: '#2f62b8', flag: 'athens', music: 'ancient',
+      name: 'Athens and Plataea', short: 'Athens', color: '#2f62b8', flag: 'athens', music: 'greek',
       units: [
         { id: 'kall', name: 'Tribe of Aiantis', troop: 'hoplite', men: 176, x: -92, z: -52, face: 0, files: 22, leader: { name: 'Kallimachos', look: 'spartanking' }, orders: { do: 'advance' }, note: 'The polemarch leads the right.' },
         { id: 'right', name: 'Right-wing tribes', troop: 'hoplite', men: 160, x: -64, z: -52, face: 0, files: 20, orders: { do: 'advance' } },
@@ -34,7 +34,7 @@ export const marathon: Battle = {
       },
     },
     {
-      name: 'Persian expedition', short: 'Persia', color: '#b8453a', flag: 'persia', music: 'ancient',
+      name: 'Persian expedition', short: 'Persia', color: '#b8453a', flag: 'persia', music: 'persia',
       units: [
         { id: 'saka', name: 'Saka', troop: 'sparabara', men: 170, x: -16, z: 62, face: 180, files: 34, ai: [{ when: { on: 'near', d: 40 }, do: 'charge' }] },
         { id: 'pers', name: 'Persian guard', troop: 'immortal', men: 170, x: 20, z: 62, face: 180, files: 34, leader: { name: 'Artaphernes', look: 'darius' }, ai: [{ when: { on: 'near', d: 40 }, do: 'charge' }] },

@@ -13,7 +13,7 @@ export const prokhorovka: Battle = {
   },
   sides: [
     {
-      name: '5th Guards Tank Army', short: 'Soviets', color: '#b8342c', flag: 'ussr', music: 'modern',
+      name: '5th Guards Tank Army', short: 'Soviets', color: '#b8342c', flag: 'ussr', music: 'allies',
       units: [
         { id: 't1', name: '29th Tank Corps, first wave', troop: 't34', men: 8, x: -60, z: -150, face: 0, files: 8 },
         { id: 't2', name: '29th Tank Corps, second wave', troop: 't34', men: 8, x: -60, z: -190, face: 0, files: 8 },
@@ -34,7 +34,7 @@ export const prokhorovka: Battle = {
       },
     },
     {
-      name: 'SS Panzer Corps', short: 'Germans', color: '#6c7076', flag: 'reich', music: 'modern',
+      name: 'SS Panzer Corps', short: 'Germans', color: '#6c7076', flag: 'reich', music: 'axis',
       units: [
         { id: 'tiger', name: 'Tiger company', troop: 'tiger', men: 4, x: 0, z: 78, face: 180, files: 4 },
         { id: 'p1', name: 'Panzer battalion, left', troop: 'panzer4', men: 6, x: 66, z: 92, face: 180, files: 6 },
@@ -70,7 +70,7 @@ export const gettysburg: Battle = {
   },
   sides: [
     {
-      name: 'Army of the Potomac', short: 'Union', color: '#2f5da8', flag: 'union', music: 'drum',
+      name: 'Army of the Potomac', short: 'Union', color: '#2f5da8', flag: 'union', music: 'union',
       units: [
         { id: 'webb', name: 'Webb\'s Philadelphians', troop: 'union', men: 130, x: 18, z: -94, face: 0, files: 64, note: 'They hold the angle in the wall.' },
         { id: 'hall', name: 'Hall\'s brigade', troop: 'union', men: 120, x: 84, z: -97, face: 0, files: 60 },
@@ -92,7 +92,7 @@ export const gettysburg: Battle = {
       },
     },
     {
-      name: 'Army of Northern Virginia', short: 'Confederacy', color: '#9a7a4c', flag: 'csa', music: 'drum',
+      name: 'Army of Northern Virginia', short: 'Confederacy', color: '#9a7a4c', flag: 'csa', music: 'dixie',
       units: [
         { id: 'garnett', name: 'Garnett\'s brigade', troop: 'confed', men: 140, x: 30, z: 150, face: 180, files: 70, ai: [{ when: { on: 'start' }, do: 'charge', path: [[0, 20], [-4, -60]] }] },
         { id: 'kemper', name: 'Kemper\'s brigade', troop: 'confed', men: 140, x: 110, z: 150, face: 180, files: 70, ai: [{ when: { on: 'start' }, do: 'charge', path: [[70, 10], [40, -70]] }] },
