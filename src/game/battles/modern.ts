@@ -1,4 +1,5 @@
 import type { Battle } from '../battle.ts';
+import { props, shells } from './kit.ts';
 
 export const prokhorovka: Battle = {
   id: 'prokhorovka', name: 'Prokhorovka', date: '12 July 1943', day: [7, 12], year: 1943, place: 'Kursk salient, Soviet Union', era: 'Second World War', men: 5,
@@ -8,7 +9,7 @@ export const prokhorovka: Battle = {
     paint: [
       { t: 'crop', poly: [[-250, -220], [-60, -230], [-50, -90], [-240, -80]], crop: 'wheat' }, { t: 'crop', poly: [[60, -230], [250, -220], [246, -60], [70, -70]], crop: 'wheat' }, { t: 'crop', poly: [[-230, 120], [-70, 130], [-80, 240], [-240, 236]], crop: 'stubble' }, { t: 'crop', poly: [[90, 130], [240, 140], [240, 240], [96, 236]], crop: 'wheat' },
       { t: 'road', pts: [[10, -260], [4, -80], [20, 30], [6, 260]], w: 6 }, { t: 'trench', pts: [[-110, 66], [-86, 60], [-70, 66], [-44, 62]] }, { t: 'trench', pts: [[40, 60], [62, 66], [84, 58], [110, 64]] }, { t: 'wire', pts: [[-116, 48], [-40, 46]] }, { t: 'wire', pts: [[36, 44], [114, 46]] },
-      { t: 'wood', poly: [[-260, -40], [-226, -40], [-220, 40], [-260, 50]], n: 60 }, { t: 'wood', poly: [[200, 10], [260, 0], [260, 60], [214, 60]], n: 60 }, { t: 'house', at: [-150, 190], w: 5.5, l: 8, h: 2.6, rot: 20, style: 'izba' }, { t: 'house', at: [-128, 204], w: 5.5, l: 9, h: 2.6, rot: -60, style: 'izba' }, { t: 'house', at: [-168, 210], w: 5.5, l: 8, h: 2.6, rot: 10, style: 'izba' }, { t: 'prop', at: [-140, 214], kind: 'well' },
+      { t: 'wood', poly: [[-260, -40], [-226, -40], [-220, 40], [-260, 50]], n: 60 }, { t: 'wood', poly: [[200, 10], [260, 0], [260, 60], [214, 60]], n: 60 }, { t: 'house', at: [-150, 190], w: 5.5, l: 8, h: 2.6, rot: 20, style: 'izba' }, { t: 'house', at: [-128, 204], w: 5.5, l: 9, h: 2.6, rot: -60, style: 'izba' }, { t: 'house', at: [-168, 210], w: 5.5, l: 8, h: 2.6, rot: 10, style: 'izba' }, { t: 'prop', at: [-140, 214], kind: 'well' }, shells(13, 30, [-220, -110, 220, 170]), ...props('wreck_t34', [-34, 104, 215], [136, -26, 170]), ...props('wreck_pz4', [-188, 58, 30]),
     ],
   },
   sides: [

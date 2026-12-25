@@ -14,7 +14,7 @@ const LOOKS: Record<string, Look> = {
   hall: { wall: ['planks', '#6e5b47'], roof: ['thatch', '#94804f'], pitch: 1.15, thick: 0.42, over: 0.7, hip: 0.3, frame: '#4a3828', win: 0.35 },
   stone: { wall: ['rubble', '#a89d8a'], roof: ['shingle', '#5d5a57'], pitch: 0.85, frame: '#6d6455', chimney: ['rubble', '#948a7a'], win: 0.8 },
   farm: { wall: ['plaster', '#d6cfbe'], roof: ['tile', '#8f4c36'], pitch: 0.95, base: ['brick', '#8a4a38'], frame: '#c9c1ae', shutter: '#4c5a44', chimney: ['brick', '#8a4636'], win: 0.95 },
-  brick: { wall: ['brick', '#9a5642'], roof: ['tile', '#7d4333'], pitch: 0.95, frame: '#cfc6b4', shutter: '#3f4f46', chimney: ['brick', '#8a4636'], win: 0.95 },
+  brick: { wall: ['brick', '#86594a'], roof: ['tile', '#6f4a3e'], pitch: 0.95, frame: '#cfc6b4', shutter: '#3f4f46', chimney: ['brick', '#8a4636'], win: 0.95 },
   barn: { wall: ['planks', '#6b5a48'], roof: ['shingle', '#6a5f52'], pitch: 0.95, base: ['rubble', '#8f877a'], frame: '#4d3f31', win: 0 },
   cabin: { wall: ['log', '#6f5c48'], roof: ['shingle', '#6d6052'], pitch: 0.75, frame: '#54432f', chimney: ['rubble', '#8c8375'], log: true, win: 0.6 },
   izba: { wall: ['log', '#6a5745'], roof: ['planks', '#6b6157'], pitch: 0.95, frame: '#b9c3c4', shutter: '#4d6d7a', chimney: ['brick', '#8d5a48'], log: true, gable: ['planks', '#776552'], win: 0.75 },

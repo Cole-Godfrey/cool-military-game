@@ -248,7 +248,7 @@ export const leuthen: Battle = {
 export const bunkerhill: Battle = {
   id: 'bunkerhill', name: 'Bunker Hill', date: '17 June 1775', day: [6, 17], year: 1775, place: 'Charlestown, Massachusetts', era: 'American Revolution', men: 3,
   field: {
-    size: 420, geo: [42.3762, -71.0608, 130, 1.8], relief: 0.15, biome: 'meadow', sky: 'hot', sun: 40, wind: 0.3, weather: 'ash', forest: 0.12, forestKind: ['oak', 'maple'], bushes: 3, rocks: 0.6,
+    size: 420, geo: [42.3762, -71.0608, 130, 1.8], relief: 0.15, biome: 'meadow', sky: 'hot', sun: 40, wind: 0.3, weather: 'ash', forest: 0.12, forestKind: ['oak', 'beech'], bushes: 3, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.95 }, { t: 'hill', at: [-20, -80], r: 110, h: 15, flat: 0.25 }, { t: 'hill', at: [-30, -200], r: 90, h: 18, flat: 0.2 }],
     paint: [
       { t: 'sea', edge: 'w', at: 178, wob: 6 }, { t: 'breastwork', pts: [[-46, -88], [-46, -62], [-10, -56], [6, -62], [6, -86]], style: 'earth' }, { t: 'breastwork', pts: [[8, -66], [54, -70]], style: 'earth' }, { t: 'fence', pts: [[72, -96], [120, -100], [168, -104]] }, { t: 'fence', pts: [[72, -92], [120, -96], [168, -100]] }, { t: 'fence', pts: [[-90, 10], [10, 4], [110, 12]] }, { t: 'fence', pts: [[30, -30], [90, -34], [160, -30]], style: '' },

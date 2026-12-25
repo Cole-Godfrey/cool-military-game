@@ -189,7 +189,7 @@ export const adwa: Battle = {
 export const beersheba: Battle = {
   id: 'beersheba', name: 'Beersheba', date: '31 October 1917', day: [10, 31], year: 1917, place: 'Beersheba, Palestine', era: 'First World War', men: 3,
   field: {
-    size: 520, geo: [31.225, 34.83, 290, 5], relief: 0.3, biome: 'desert', sky: 'gold', sun: 30, wind: 0.5, weather: 'dust', forest: 0.02, forestKind: ['palm'], bushes: 3, rocks: 0.8,
+    size: 520, geo: [31.225, 34.83, 290, 5], relief: 0.3, biome: 'desert', sky: 'gold', sun: 30, wind: 0.5, weather: 'dust', forest: 0.02, forestKind: ['palm'], bushes: 4, rocks: 2.5,
     edits: [{ t: 'level', at: [0, 40], r: 260, k: 0.85 }],
     paint: [
       { t: 'trench', pts: [[-130, 62], [-84, 56], [-40, 62], [0, 56], [44, 62], [90, 56], [134, 62]], w: 1.8 }, { t: 'trench', pts: [[-90, 98], [-40, 92], [10, 98], [60, 92], [100, 98]], w: 1.8 }, { t: 'river', pts: [[-260, 190], [-110, 182], [20, 196], [260, 184]], w: 9, d: 0.5, shallow: true }, { t: 'road', pts: [[14, -260], [6, -60], [-6, 80], [0, 260]], w: 5 },
@@ -239,7 +239,7 @@ export const cambrai: Battle = {
     edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.8 }, { t: 'ridge', pts: [[-240, 110], [-60, 116], [70, 112], [240, 104]], w: 90, h: 9 }],
     paint: [
       { t: 'wire', pts: [[-190, 0], [-60, 4], [60, 0], [190, 4]] }, { t: 'wire', pts: [[-190, 8], [-60, 12], [60, 8], [190, 12]] }, { t: 'trench', pts: [[-190, 30], [-150, 24], [-110, 30], [-70, 24], [-30, 30], [10, 24], [50, 30], [90, 24], [130, 30], [180, 24]], w: 2.4 }, { t: 'trench', pts: [[-150, 86], [-110, 80], [-70, 86], [-30, 80], [10, 86], [50, 80], [90, 86], [140, 80]], w: 2.4 }, { t: 'wire', pts: [[-150, 68], [0, 64], [140, 68]], gaps: [[-40, 66, 8]] },
-      { t: 'road', pts: [[20, -260], [10, -80], [0, 60], [8, 260]], w: 5 }, ...houses('brick', [-20, 134, 6, 6, 9, 4.6], [24, 130, -8, 6, 9, 4.6], [44, 144, 20, 6, 9, 4.6], [-46, 148, 0, 6, 9, 4.6], [6, 156, 90, 6, 10, 4.6]), ...houses('ruin', [-66, 140, 12, 7, 8, 4], [70, 136, -20, 7, 8, 4], [-8, 144, 40, 7, 8, 4]), { t: 'house', at: [28, 166], w: 7, l: 15, h: 5.4, rot: 6, style: 'church' }, { t: 'wall', pts: [[-90, 122], [-30, 118], [60, 118], [96, 124]], style: 'brick', gaps: [[4, 118, 5]] }, { t: 'mud', poly: [[-200, -20], [200, -24], [204, 40], [-204, 44]] }, { t: 'wood', poly: [[-250, -160], [-180, -166], [-176, -80], [-250, -76]], n: 40, kind: 'bare' },
+      { t: 'road', pts: [[20, -260], [10, -80], [0, 60], [8, 260]], w: 5 }, ...houses('brick', [-20, 134, 6, 6, 9, 4.6], [24, 130, -8, 6, 9, 4.6], [44, 144, 20, 6, 9, 4.6], [-46, 148, 0, 6, 9, 4.6], [6, 156, 90, 6, 10, 4.6]), ...houses('ruin', [-66, 140, 12, 7, 8, 4], [70, 136, -20, 7, 8, 4], [-8, 144, 40, 7, 8, 4]), { t: 'house', at: [28, 166], w: 7, l: 15, h: 5.4, rot: 6, style: 'church' }, { t: 'wall', pts: [[-90, 122], [-30, 118], [60, 118], [96, 124]], style: 'brick', gaps: [[4, 118, 5]] }, { t: 'mud', poly: [[-200, -20], [200, -24], [204, 40], [-204, 44]] }, { t: 'wood', poly: [[-250, -160], [-180, -166], [-176, -80], [-250, -76]], n: 40, kind: 'bare' }, shells(3, 40, [-215, -70, 215, 150]),
     ],
   },
   sides: [
@@ -343,7 +343,7 @@ export const snipe: Battle = {
     size: 520, geo: [30.79, 28.87, 280, 5], relief: 0.3, biome: 'sand', sky: 'clear', sun: 110, wind: 0.6, weather: 'dust', forest: 0, forestKind: ['bush'], bushes: 5, rocks: 1.2,
     edits: [{ t: 'level', at: [0, 0], r: 280, k: 0.85 }, { t: 'ridge', pts: [[-220, 150], [-60, 160], [80, 154], [220, 146]], w: 70, h: 6 }, { t: 'ridge', pts: [[-60, -34], [0, -28], [60, -34]], w: 30, h: 2 }, { t: 'ridge', pts: [[190, -60], [180, 40]], w: 50, h: 5 }],
     paint: [
-      { t: 'breastwork', pts: [[-66, -46], [-40, -34], [-14, -30]], style: 'bags' }, { t: 'breastwork', pts: [[14, -30], [40, -34], [66, -46]], style: 'bags' }, { t: 'trench', pts: [[-30, -40], [-10, -36], [10, -40], [30, -36]] }, { t: 'rough', poly: [[-120, 20], [-20, 14], [-16, 70], [-124, 76]] }, { t: 'rough', poly: [[60, 40], [160, 34], [166, 90], [66, 96]] }, ...props('ammo', [-20, -60], [16, -62], [30, -58]), ...props('barrels', [-34, -66], [44, -66]), ...props('fire', [110, 120], [-90, 130]),
+      { t: 'breastwork', pts: [[-66, -46], [-40, -34], [-14, -30]], style: 'bags' }, { t: 'breastwork', pts: [[14, -30], [40, -34], [66, -46]], style: 'bags' }, { t: 'trench', pts: [[-30, -40], [-10, -36], [10, -40], [30, -36]] }, { t: 'rough', poly: [[-120, 20], [-20, 14], [-16, 70], [-124, 76]] }, { t: 'rough', poly: [[60, 40], [160, 34], [166, 90], [66, 96]] }, ...props('ammo', [-20, -60], [16, -62], [30, -58]), ...props('barrels', [-34, -66], [44, -66]), ...props('fire', [110, 120], [-90, 130]), shells(9, 18, [-180, -80, 180, 140]), ...props('wreck_pz4', [-134, 34, 25], [146, 62, 130], [-176, 98, 70]), ...props('wreck_sherman', [128, -96, 200]), ...props('barrels', [-122, 30]),
     ],
   },
   sides: [
@@ -385,11 +385,11 @@ export const snipe: Battle = {
 export const bastogne: Battle = {
   id: 'bastogne', name: 'Bastogne', date: '25 December 1944', day: [12, 25], year: 1944, place: 'Hemroulle, near Bastogne, Belgium', era: 'Second World War', men: 5,
   field: {
-    size: 480, geo: [50.018, 5.685, 300, 4], relief: 0.45, biome: 'snow', sky: 'winter', sun: 150, wind: 0.3, forest: 0.45, forestKind: ['snowpine', 'bare'], bushes: 1.5, rocks: 0.2,
+    size: 480, geo: [50.018, 5.685, 300, 4], relief: 0.45, biome: 'snow', sky: 'rose', sun: 188, wind: 0.3, forest: 0.45, forestKind: ['snowpine', 'bare'], bushes: 1.5, rocks: 0.2,
     edits: [{ t: 'level', at: [0, 0], r: 230, k: 0.75 }, { t: 'ridge', pts: [[-200, -40], [0, -34], [200, -44]], w: 50, h: 4 }],
     paint: [
       { t: 'road', pts: [[-6, -240], [4, -100], [-10, 30], [10, 240]], w: 5 }, { t: 'road', pts: [[-240, -110], [-60, -104], [80, -108], [240, -100]], w: 5 }, ...houses('stone', [24, -124, 6, 7, 11, 4.6], [44, -132, -12, 7, 10, 4.6], [-20, -128, 80, 7, 11, 4.6], [-44, -122, 4, 7, 10, 4.6], [14, -146, 30, 7, 10, 4.6]), { t: 'house', at: [-30, -152], w: 7, l: 14, h: 5.2, rot: 8, style: 'church' },
-      { t: 'wood', poly: [[70, -60], [150, -66], [156, 20], [76, 14]], n: 60, kind: 'snowpine' }, { t: 'wood', poly: [[-160, -30], [-90, -36], [-86, 40], [-164, 46]], n: 60, kind: 'snowpine' }, { t: 'wood', poly: [[-240, 170], [240, 176], [240, 240], [-240, 240]], n: 40, kind: 'snowpine' }, { t: 'trench', pts: [[-60, -56], [-40, -52], [-20, -56]], w: 1.6 }, { t: 'trench', pts: [[16, -54], [36, -50], [56, -54]], w: 1.6 }, { t: 'fence', pts: [[-80, 60], [0, 54], [70, 60]], style: 'post' }, ...props('haystack', [30, -90], [44, -94]), ...props('fire', [44, -134]), ...props('crates', [6, -118], [-8, -112]),
+      { t: 'wood', poly: [[70, -60], [150, -66], [156, 20], [76, 14]], n: 60, kind: 'snowpine' }, { t: 'wood', poly: [[-160, -30], [-90, -36], [-86, 40], [-164, 46]], n: 60, kind: 'snowpine' }, { t: 'wood', poly: [[-240, 170], [240, 176], [240, 240], [-240, 240]], n: 40, kind: 'snowpine' }, { t: 'trench', pts: [[-60, -56], [-40, -52], [-20, -56]], w: 1.6 }, { t: 'trench', pts: [[16, -54], [36, -50], [56, -54]], w: 1.6 }, { t: 'fence', pts: [[-80, 60], [0, 54], [70, 60]], style: 'post' }, ...props('haystack', [30, -90], [44, -94]), ...props('fire', [44, -134]), ...props('crates', [6, -118], [-8, -112]), shells(17, 16, [-150, -90, 150, 150]), ...props('wreck_sherman', [112, -112, 100]), ...props('wreck_pz4', [46, 112, 190]),
     ],
   },
   sides: [
