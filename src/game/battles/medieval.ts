@@ -2,7 +2,7 @@ import type { Battle } from '../battle.ts';
 import { advance, at, charge, hold, mine, near, once, plan, shaped, skirmish, start, theirs } from './kit.ts';
 
 export const tours: Battle = {
-  id: 'tours', name: 'Tours', date: 'October 732', day: [10, 25], year: 732, place: 'Between Tours and Poitiers, France', era: 'Early Middle Ages', men: 15,
+  id: 'tours', name: 'Tours', date: 'October 732', day: [10, 10], year: 732, place: 'Between Tours and Poitiers, France', era: 'Early Middle Ages', men: 15,
   field: {
     size: 420, geo: [46.72, 0.5, 190, 5], relief: 0.35, biome: 'autumn', sky: 'frost', sun: 70, wind: 0.4, forest: 0.6, forestKind: ['autumn', 'oak'], bushes: 3, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 40], r: 230, k: 0.75 }, { t: 'hill', at: [0, -80], r: 120, rz: 80, h: 9, flat: 0.35 }],
