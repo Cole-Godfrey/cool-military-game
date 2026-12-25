@@ -401,7 +401,7 @@ export const bastogne: Battle = {
       play: {
         who: 'the 101st Airborne Division', goal: { kind: 'hold', zone: [0, -118, 40], t: 235 }, time: 237,
         task: 'Keep them out of Hemroulle.',
-        brief: 'It is three in the morning on Christmas Day and minus fifteen. You are surrounded, short of everything, and the general has answered a demand for surrender with one word: "Nuts." Eighteen white-painted tanks with infantry riding on the back are coming across the snow. If they pass this village they will have breakfast in Bastogne.',
+        brief: 'It is first light on Christmas Day and minus fifteen. You are surrounded, short of everything, and the general has answered a demand for surrender with one word: "Nuts." Eighteen white-painted tanks with infantry riding on the back are coming across the snow. If they pass this village they will have breakfast in Bastogne.',
         tip: 'Let the tanks through, then shoot at the men behind them. A tank on its own in a village does not last.',
         zone: [[-190, -190, 190, -24]],
         start: { a: plan(hold(), -40, -26), b: plan(hold(), 36, -26), c: plan(hold(), 160, -100), g: plan(hold(), -160, -100), t: plan(hold(), 0, -176), mg: plan(hold(), 0, -180), at: plan(hold(), 100, -170), hw: plan(hold(), 40, -180) },
@@ -416,7 +416,7 @@ export const bastogne: Battle = {
       play: {
         who: 'Colonel Wolfgang Maucke', goal: { kind: 'take', zone: [0, -118, 40], t: 235 }, time: 237,
         task: 'Break into the village.',
-        brief: 'You arrived last night, have never seen this ground in daylight, and asked for one more day. No. It has to be a Christmas present for someone in Berlin. When the sun comes up the American planes will too, and your tanks are standing on a white sheet.',
+        brief: 'You arrived last night, have never seen this ground in daylight, and asked for one more day. No. It has to be a Christmas present for someone in Berlin. Now the sun is coming up, the American planes will be next, and your tanks are standing on a white sheet.',
         tip: 'The woods on both sides are where the trouble will come from. Clear them before the tanks go past.',
         zone: [[-180, 80, 180, 220]],
         start: { p1: plan(hold()), p2: plan(hold()), p3: plan(hold()), g1: plan(hold()), g2: plan(hold()), v1: plan(hold()), v2: plan(hold()), v3: plan(hold()) },
