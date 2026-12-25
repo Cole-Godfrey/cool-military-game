@@ -5,7 +5,10 @@ import { flagUrl } from '../game/flags.ts';
 import type { Kind } from '../sim/types.ts';
 
 // dark or light lettering, whichever reads better on a colour
-export const on = (hex: string) => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.262 ? '#16181b' : '#fff'; };
+const lum = (c: number[]) => { const [r, g, b] = c.map(q => { const v = q / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+export const on = (hex: string) => (lum(rgb(hex)) > 0.262 ? '#16181b' : '#fff');
+// an army's colour, light enough to see on the dark panels
+export const lit = (hex: string) => { let c = rgb(hex); while (lum(c) < 0.15) c = c.map(v => v + (255 - v) * 0.08); return `rgb(${c.map(Math.round).join()})`; };
 export const Flag = ({ name, h }: { name: string; h: number }) => <img class="flag" src={flagUrl(name, Math.round(h * 2))} height={h} alt="" />;
 
 // the signs used on battle maps: a solid block for foot, a block cut corner to corner for horse, wheels and a barrel for guns

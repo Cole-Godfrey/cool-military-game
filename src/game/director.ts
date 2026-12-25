@@ -1,5 +1,5 @@
 // moves the camera by itself: a slow look over the field before the battle, and film-like shots during it.
-import { E, ESTRIDE, U } from '../sim/sim.ts';
+import { E, ESTRIDE, S, U } from '../sim/sim.ts';
 import { eye, project, type View } from './camera.ts';
 import type { Session, UnitView } from './session.ts';
 import { play, ui } from './session.ts';
@@ -60,11 +60,14 @@ export class Director {
     if (q.kind === 'gun') return { x: u.x, z: u.z, yaw: f + k * (0.75 - p * 0.25), pitch: 0.2, dist: 14 + u.hw * 0.5, lift: 0.3 };
     let x = 0, z = 0, n = 0; ui.units.value.forEach((o, i) => { if (o.gone || o.waiting) return; const w = (0.2 + (this.heat[i] ?? 0) + (o.contact > 0.1 ? 3 : 0)) * Math.exp(-Math.hypot(o.x - u.x, o.z - u.z) / 26); x += o.x * w; z += o.z * w; n += w; }); return { x: x / n, z: z / n, yaw: this.away + k * (0.5 - p * 0.35), pitch: 0.46, dist: 74 + p * 10, lift: 0 };
   }
+  // how many of a unit are close to what the camera looks at. the middle of a scattered one can be empty
+  private near(u: UnitView, v: View): number { const A = this.s.world.army; let n = 0; for (let i = u.first; i < u.first + u.n; i++) if (A.st[i] !== S.dead && A.st[i] !== S.gone && Math.hypot(A.x[i] - v.x, A.z[i] - v.z) < 10) n++; return n; }
   private cut(live: UnitView[]) {
     this.away = this.homeYaw(live); let best = -1e9, got: Shot | null = null; const was = this.shot; for (const [k, v] of this.seen) this.seen.set(k, v * 0.62); const hot = live.reduce((a, b) => ((this.heat[b.i] ?? 0) + b.contact * 4 > (this.heat[a.i] ?? 0) + a.contact * 4 ? b : a));
     for (const u of live) for (const kind of ['side', 'over', 'face', 'chase', 'gun', 'high'] as const) {
       const busy = u.contact > 0.12, crew = u.kind === 'crew'; if ((kind === 'gun') !== crew && kind !== 'high') continue; if (kind === 'high' && u !== hot) continue; let q = Math.min(8, this.heat[u.i] ?? 0) * 1.3 + (busy ? 6 : 0) + (u.charging ? 5 : 0) + (u.moving ? 2 : 0) + (u.mine ? 1.5 : 0) + (u.boss ? 1 : 0) - (u.broken ? 8 : 0) - (this.seen.get(u.i) ?? 0) * 5 - (was?.kind === kind ? 3 : 0);
       if (kind === 'side') q += busy ? 3 : -1; else if (kind === 'over') q += busy ? 1 : 1.5; else if (kind === 'face') q += u.moving && !busy ? 3 : -5; else if (kind === 'chase') q += u.kind === 'horse' && u.moving && !busy ? 4 : -7; else if (kind === 'high') q = 4 + (this.cuts % 5 === 0 ? 14 : -8);
+      if (kind !== 'high' && !crew) { const n = this.near(u, this.frame({ kind, u: u.i, side: 1 }, 0)); q += n < 4 ? -12 : Math.min(3, n / 8); }
       for (const side of [1, -1] as const) { const s = q + this.r() * 3; if (s <= best || !this.clear(this.frame({ kind, u: u.i, side }, 0)) || !this.clear(this.frame({ kind, u: u.i, side }, 1))) continue; best = s; got = { kind, u: u.i, side, t: 0, for: (kind === 'high' ? 6.5 : 5) + this.r() * 2.5 }; }
     }
     this.cuts++; this.shot = got ?? { kind: 'high', u: live[0].i, side: 1, t: 0, for: 5 }; if (this.shot.kind !== 'high') this.seen.set(this.shot.u, (this.seen.get(this.shot.u) ?? 0) + 1); this.s.rig.set(this.frame(this.shot, 0), true);

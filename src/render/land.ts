@@ -33,7 +33,7 @@ export const rgba8 = (d: Uint8Array, w: number, h = w, fmt: THREE.PixelFormat = 
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
 
 export const COVER_TYPES = ['grass', 'wheat', 'plough', 'stubble', 'reeds', 'scrub', 'heather', 'flowers', 'bare', 'snow'];
-const COVER_COL: [string, string][] = [['', ''], ['#c8a652', '#e0c478'], ['#6a5238', '#7a6042'], ['#c4ab6a', '#d8c48a'], ['#7c8246', '#a8a05c'], ['#6c7038', '#8a8648'], ['#7a5260', '#94687c'], ['#6a8238', '#a89c50'], ['#8a7452', '#9a8462'], ['#e8eef6', '#f4f8ff'], ['#6f675d', '#7b7268']], WINTER: Record<number, [string, string]> = { 4: ['#a8946a', '#c6b48c'], 5: ['#7c6c50', '#988a6e'], 6: ['#5e4a44', '#75625a'], 7: ['#94855c', '#b0a078'] };
+const COVER_COL: [string, string][] = [['', ''], ['#c8a652', '#e0c478'], ['#6a5238', '#7a6042'], ['#c4ab6a', '#d8c48a'], ['#7c8246', '#a8a05c'], ['#6c7038', '#8a8648'], ['#5e4b41', '#7f6a5c'], ['#6a8238', '#a89c50'], ['#8a7452', '#9a8462'], ['#e8eef6', '#f4f8ff'], ['#6f675d', '#7b7268']], WINTER: Record<number, [string, string]> = { 4: ['#a8946a', '#c6b48c'], 5: ['#7c6c50', '#988a6e'], 6: ['#5e4a44', '#75625a'], 7: ['#94855c', '#b0a078'] };
 
 // shade thrown by hills, marched once over the whole landscape
 export function hillShade(f: Field, sun: THREE.Vector3): Shared {

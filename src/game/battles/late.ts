@@ -8,7 +8,7 @@ export const balaclava: Battle = {
     size: 500, geo: [44.545, 33.635, 80, 4], relief: 0.3, biome: 'steppe', sky: 'afternoon', sun: 60, wind: 0.5, forest: 0.08, forestKind: ['oak', 'bush'], bushes: 4, rocks: 1.5,
     edits: [{ t: 'level', at: [0, 0], r: 260, k: 0.8 }, { t: 'ridge', pts: [[150, -230], [140, -60], [146, 90], [130, 230]], w: 76, h: 19 }, { t: 'ridge', pts: [[-156, -230], [-146, -60], [-150, 90], [-134, 230]], w: 76, h: 17 }],
     paint: [
-      { t: 'breastwork', pts: [[-158, 28], [-140, 24], [-124, 34]], style: 'earth', side: 1 }, { t: 'breastwork', pts: [[-160, -60], [-142, -64], [-126, -54]], style: 'earth', side: 1 }, { t: 'road', pts: [[-190, -240], [-150, -60], [-154, 90], [-130, 240]], w: 5 }, { t: 'crop', poly: [[-60, -60], [40, -66], [50, 20], [-54, 24]], crop: 'heather' }, { t: 'crop', poly: [[-90, 110], [90, 106], [94, 170], [-96, 174]], crop: 'stubble' },
+      { t: 'breastwork', pts: [[-158, 28], [-140, 24], [-124, 34]], style: 'earth', side: 1 }, { t: 'breastwork', pts: [[-160, -60], [-142, -64], [-126, -54]], style: 'earth', side: 1 }, { t: 'road', pts: [[-190, -240], [-150, -60], [-154, 90], [-130, 240]], w: 5 }, { t: 'crop', poly: [[-60, -60], [40, -66], [50, 20], [-54, 24]], crop: 'scrub' }, { t: 'crop', poly: [[-90, 110], [90, 106], [94, 170], [-96, 174]], crop: 'stubble' },
     ],
   },
   sides: [

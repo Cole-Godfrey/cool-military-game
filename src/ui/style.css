@@ -111,7 +111,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 26px; border: 0; bord
 .tag i.low { background: #ffb03a; }
 .tag b { position: absolute; bottom: 21px; left: 0; transform: translateX(-50%); background: var(--paper); padding: 2px 7px; font-size: 13px; line-height: 1.35; white-space: nowrap; display: none; }
 .tag.named b, .tag:hover b, .tag.on b { display: block; }
-.tag.on b { background: var(--ink); color: #fff; }
+.tag.on { z-index: 3; } .tag.on b { background: var(--ink); color: #fff; }
 .tag.broke { opacity: .75; }
 
 /* the battle */

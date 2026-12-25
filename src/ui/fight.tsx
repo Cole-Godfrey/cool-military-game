@@ -1,7 +1,7 @@
 import { keep, save } from '../game/daily.ts';
 import { play, ui } from '../game/session.ts';
 import { session } from './app.tsx';
-import { Btn, Flag, mmss, Mute, num, Pick, round } from './bits.tsx';
+import { Btn, Flag, lit, mmss, Mute, num, Pick, round } from './bits.tsx';
 import { useCover } from './cover.ts';
 
 export function Fight() {
@@ -9,11 +9,11 @@ export function Fight() {
   return (
     <>
       <div class="score" aria-live="off" ref={top}>
-        <div class="us"><b><Flag name={me.flag} h={18} />{me.short}</b><span>{num(round(a * one))}</span><i><em style={{ width: `${(a / Math.max(1, an)) * 100}%`, background: me.color }} />{g.kind === 'last' && g.keep ? <s style={{ left: `${g.keep * 100}%` }} /> : null}</i></div>
+        <div class="us"><b><Flag name={me.flag} h={18} />{me.short}</b><span>{num(round(a * one))}</span><i><em style={{ width: `${(a / Math.max(1, an)) * 100}%`, background: lit(me.color) }} />{g.kind === 'last' && g.keep ? <s style={{ left: `${g.keep * 100}%` }} /> : null}</i></div>
         <p class="clock"><b>{mmss(left)}</b><span>{g.kind === 'hold' || g.kind === 'last' ? 'to hold' : 'left'}</span></p>
-        <div class="them"><b>{foe.short}<Flag name={foe.flag} h={18} /></b><span>{num(round(f * one))}</span><i><em style={{ width: `${(f / Math.max(1, fn)) * 100}%`, background: foe.color }} /></i></div>
+        <div class="them"><b>{foe.short}<Flag name={foe.flag} h={18} /></b><span>{num(round(f * one))}</span><i><em style={{ width: `${(f / Math.max(1, fn)) * 100}%`, background: lit(foe.color) }} /></i></div>
       </div>
-      <ol class="feed" aria-live="polite">{ui.feed.value.map(l => <li key={l.id} class={l.loud ? 'loud' : ''} style={{ '--c': l.color }}>{l.text}</li>)}</ol>
+      <ol class="feed" aria-live="polite">{ui.feed.value.map(l => <li key={l.id} class={l.loud ? 'loud' : ''} style={{ '--c': lit(l.color) }}>{l.text}</li>)}</ol>
       <div class="play" ref={bar}>
         <Btn class="pause" on={ui.paused.value} aria-label={ui.paused.value ? 'Go on' : 'Pause'} onClick={() => (ui.paused.value = !ui.paused.value)}><svg viewBox="0 0 20 20" aria-hidden="true">{ui.paused.value ? <path d="M5 2.500l12 7.500-12 7.500z" /> : <path d="M4 3h4v14H4zM12 3h4v14h-4z" />}</svg></Btn>
         <Pick label="Speed" value={ui.speed.value} set={v => { ui.speed.value = v; ui.paused.value = false; }} items={[[0.5, '½×'], [1, '1×'], [2, '2×'], [4, '4×']]} />
