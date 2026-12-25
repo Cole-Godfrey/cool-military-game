@@ -21,7 +21,7 @@ import { Flares } from './flares.ts';
 import { Tanks } from './tanks.ts';
 
 export class World {
-  frame: Frame; army!: Army; terrain!: Terrain; sky!: Sky; grass!: Grass; forest!: Forest; fx!: Fx; props!: Props; mats!: Mats; guns!: Guns; tanks!: Tanks; banners!: Banners; air!: Air; flares: Flares | null = null; hills!: HillShade; fight = false; private since = 0; private hours: [number, number] = [12, 12]; private lasts = 240; private hour = 12; // the hours of the day the battle covers, in how many seconds, and the hour it is now
+  frame: Frame; army!: Army; terrain!: Terrain; sky!: Sky; grass!: Grass; forest!: Forest; fx!: Fx; props!: Props; mats!: Mats; guns!: Guns; tanks!: Tanks; banners!: Banners; air!: Air; flares: Flares | null = null; hills!: HillShade; fight = false; private since = 0; private hours: [number, number] = [12, 12]; private lasts = 240; hour = 12; // the hours of the day the battle covers, in how many seconds, and the hour it is now
   time = 0; private dirty = false; private dirtyT = 0; private state!: Uint8Array;
   constructor(canvas: HTMLCanvasElement, public battle: Battle, public field: Field, public quality = 1) { this.frame = new Frame(canvas, quality); }
   height = (x: number, z: number): number => { const y = this.land(x, z), b = this.field.bridges; return b.length ? Math.max(y, onDeck(b, x, z)) : y; };

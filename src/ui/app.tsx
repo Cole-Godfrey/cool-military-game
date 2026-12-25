@@ -39,7 +39,7 @@ export function App() {
 }
 function Field() {
   const el = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { const s = new Session(el.current!), i = new Input(s, el.current!), a = new Sound(s); session.value = s; if (import.meta.env.DEV) Object.assign(window, { __s: s, __ui: ui, __play: play }); s.open(route.value.pick, route.value.day).then(() => { a.open(); (window as any).__ready = true; }, e => { ui.error.value = String(e?.message ?? e); console.error(e); }); const stop = effect(() => { const v = ui.sel.value; void v; s.mark(); }); return () => { stop(); i.close(); a.close(); s.close(); session.value = null; }; }, []);
+  useEffect(() => { const s = new Session(el.current!), i = new Input(s, el.current!), a = new Sound(s); session.value = s; if (import.meta.env.DEV) Object.assign(window, { __s: s, __ui: ui, __play: play, __snd: a }); s.open(route.value.pick, route.value.day).then(() => { a.open(); (window as any).__ready = true; }, e => { ui.error.value = String(e?.message ?? e); console.error(e); }); const stop = effect(() => { const v = ui.sel.value; void v; s.mark(); }); return () => { stop(); i.close(); a.close(); s.close(); session.value = null; }; }, []);
   return <canvas class="field" ref={el} />;
 }
 function Loading() {
