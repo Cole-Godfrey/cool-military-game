@@ -1,4 +1,4 @@
-// Tiny binary container: a JSON header plus aligned typed arrays.
+// tiny binary container: a json header plus aligned typed arrays.
 const TYPES = { f32: Float32Array, u32: Uint32Array, i32: Int32Array, u16: Uint16Array, i16: Int16Array, u8: Uint8Array, i8: Int8Array } as const;
 type TypeName = keyof typeof TYPES;
 export type AnyArray = Float32Array | Uint32Array | Int32Array | Uint16Array | Int16Array | Uint8Array | Int8Array;

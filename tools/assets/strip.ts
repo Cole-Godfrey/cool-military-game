@@ -1,4 +1,4 @@
-// Writes a contact sheet of posed meshes for dev/strip.html
+// writes a contact sheet of posed meshes for dev/strip.html
 import fs from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
 import { NBONES } from '../../src/shared/rig.ts';

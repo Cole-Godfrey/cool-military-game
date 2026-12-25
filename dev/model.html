@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#888}canvas{display:block}</style>
+<script type="module">
+import * as THREE from 'three';
+import { unpack } from '/src/shared/pack.ts';
+const q = new URLSearchParams(location.search); const names = q.get('m').split(','); const lod = +(q.get('lod') || 0), yaws = (q.get('yaw') || '20').split(',').map(Number), gap = +(q.get('gap') || 1.5);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.95;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x7d868f);
+const mat = (A, N, K) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { A: { value: A }, N: { value: N }, K: { value: K }, sun: { value: new THREE.Vector3(0.55, 0.62, 0.56).normalize() }, dbg: { value: +(q.get('dbg') || 0) }, beast: { value: q.get('dye') ? 1 : 0 }, coat: { value: new THREE.Color('#' + (q.get('coat') || '7a4a2a')) }, dye: { value: new THREE.Color('#' + (q.get('dye') || 'a3322a')) } },
+  vertexShader: `out vec2 vUv; out vec3 vP; out mat3 vR; void main(){ vUv = uv; vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; vR = mat3(modelMatrix); gl_Position = projectionMatrix * viewMatrix * p; }`,
+  fragmentShader: `in vec2 vUv; in vec3 vP; in mat3 vR; uniform sampler2D A, N, K; uniform vec3 sun; uniform int dbg, beast; uniform vec3 coat, dye; layout(location=0) out vec4 o;
+  vec3 tm(vec3 x){ x *= .95; return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
+  vec3 sky(vec3 d){ return mix(vec3(.28,.25,.2), mix(vec3(.75,.8,.86), vec3(.32,.48,.78), smoothstep(0.,.7,d.y)), smoothstep(-.15,.1,d.y)); }
+  void main(){ vec3 a = texture(A, vUv).rgb; a = pow(a, vec3(2.2)); vec3 nr = texture(N, vUv).rgb; vec3 k = texture(K, vUv).rgb; vec3 n = normalize(vR * (nr * 2. - 1.)); float ro = max(.08, k.z), me = clamp(1. - k.x * 2., 0., 1.), ao = k.y; if (beast == 1) { a *= mix(vec3(1.), coat * 3.2, clamp(k.x * 2. - 1., 0., 1.)) * mix(vec3(1.), dye * 3.2, me); me = 0.; }
+  vec3 v = normalize(cameraPosition - vP), h = normalize(v + sun); float nl = max(dot(n, sun), 0.), nv = max(dot(n, v), .001), nh = max(dot(n, h), 0.), vh = max(dot(v, h), 0.); vec3 f0 = mix(vec3(.04), a, me); float al = ro * ro, d = nh * nh * (al * al - 1.) + 1., D = al * al / (3.1416 * d * d), g = .5 / mix(2. * nl * nv, nl + nv, al); vec3 F = f0 + (1. - f0) * pow(1. - vh, 5.);
+  vec3 L = vec3(1., .93, .82) * 3.4; vec3 dif = a * (1. - me); vec3 c = (dif / 3.1416 + D * g * F) * nl * L * mix(1., ao, .4); vec3 rf = reflect(-v, n); vec3 amb = mix(vec3(.26,.24,.2), vec3(.55,.62,.75), n.y * .5 + .5) * dif * ao; vec3 sp = mix(sky(rf), vec3(.45), ro) * (f0 + (max(vec3(1. - ro), f0) - f0) * pow(1. - nv, 5.)) * mix(ao, 1., .2); c += amb * .9 + sp * .85;
+  if (dbg == 1) c = n * .5 + .5; if (dbg == 2) c = vec3(ao); if (dbg == 3) c = a; if (dbg == 4) c = vec3(k.x); if (dbg == 5) c = vec3(vUv, 0.); o = vec4(dbg > 0 ? c : pow(tm(c), vec3(1. / 2.2)), 1.); }`, side: THREE.DoubleSide });
+const cells = names.length * yaws.length; let i = 0;
+for (const n of names) {
+  const { meta, a } = unpack(await (await fetch(`/${q.get("d") || "tmp/q"}/${n}.bin?` + Math.random())).arrayBuffer()); const L = Math.min(lod, meta.lods.length - 1);
+  const bmp = await createImageBitmap(new Blob([a['img' + L]], { type: 'image/avif' }), { colorSpaceConversion: 'none' }); const S = meta.lods[L].tex; const cv = new OffscreenCanvas(S, S * 3), cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0); const T = [0, 1, 2].map(k => { const t = new THREE.DataTexture(new Uint8Array(cx.getImageData(0, k * S, S, S).data.buffer), S, S, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(meta.ps ? Float32Array.from(a['pos' + L], v => v * meta.ps) : a['pos' + L], 3)); g.setAttribute('uv', new THREE.BufferAttribute(a['uv' + L], 2, true)); g.setIndex(new THREE.BufferAttribute(a['idx' + L], 1)); const M = mat(...T); if (q.get('wire')) M.wireframe = true;
+  for (const y of yaws) { const m = new THREE.Mesh(g, M); m.rotation.y = y * Math.PI / 180; m.position.x = (i++ - (cells - 1) / 2) * gap; s.add(m); }
+}
+const fy = +(q.get('fy') || 0.98), fh = +(q.get('fh') || 2.5); const as = innerWidth / innerHeight; const H = q.get('fh') ? fh : Math.max(2.5, cells * gap / as); const c = new THREE.PerspectiveCamera(18, as, 0.1, 100); const D = H / 2 / Math.tan(9 * Math.PI / 180); c.position.set(0, fy + D * 0.12, D); c.lookAt(0, fy, 0); r.render(s, c); window.__ready = true;
+</script>

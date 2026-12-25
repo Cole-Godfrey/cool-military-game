@@ -1,4 +1,4 @@
-// Bones shared by every human figure. Order matters: parents come before children.
+// bones shared by every human figure. order matters: parents come before children.
 export const BONES = [
   'pelvis', 'spine', 'chest', 'neck', 'head',
   'clavL', 'uarmL', 'farmL', 'handL',
@@ -20,7 +20,7 @@ export const PARENT: Int8Array = Int8Array.from([
   12, 8, 2,
 ]);
 
-// Bones driven by the upper-body clip. They are stored relative to the pelvis so any
+// bones driven by the upper-body clip. they are stored relative to the pelvis so any
 // upper clip can play on top of any set of legs.
 export const UPPER = new Set<number>([
   B.spine, B.chest, B.neck, B.head, B.clavL, B.uarmL, B.farmL, B.handL,

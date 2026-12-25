@@ -1,4 +1,4 @@
-// Reads the CC0 animation packs (glb) and CMU motion capture (bvh) and retargets them onto our rig.
+// reads the cc0 animation packs (glb) and cmu motion capture (bvh) and retargets them onto our rig.
 import fs from 'node:fs';
 import path from 'node:path';
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
@@ -143,3 +143,19 @@ export function fk(joints: Vector3[], q: Quaternion[], p: Vector3): Vector3[] {
 }
 export const UAL1_FILE = path.join(RAW, 'ual1/x/Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb');
 export const UAL2_FILE = path.join(RAW, 'ual2/x/Universal Animation Library 2 [Standard]/Unreal-Godot/UAL2_Standard.glb');
+
+// turns a stretch of captured walking or running into a clean loop that stays in place facing +z
+export function loopOf(c: Clip, joints: Vector3[], minS: number, maxS: number, from = 0, to = c.n): Clip & { speed: number; err: number } {
+  const legs = [B.thighL, B.shinL, B.thighR, B.shinR, B.uarmL, B.uarmR, B.chest], lo = Math.round(minS * c.fps), hi = Math.round(maxS * c.fps); let best = { e: 1e9, a: 0, n: lo };
+  // steady heading over the stretch
+  const face = (f: number) => { const v = new Vector3(0, 0, 1).applyQuaternion(c.q[f][B.pelvis]); return Math.atan2(v.x, v.z); };
+  const feat = (f: number, y: number) => { const r = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -y); return legs.map(b => r.clone().multiply(c.q[f][b])); };
+  for (let a = from + 2; a + lo + 3 < to; a += 1) for (let n = lo; n <= hi && a + n + 3 < to; n++) { const d = c.p[a + n].clone().sub(c.p[a]), y = Math.atan2(d.x, d.z); if (Math.hypot(d.x, d.z) < 0.2) continue; let e = Math.abs(c.p[a].y - c.p[a + n].y) * 6 + Math.abs(Math.atan2(Math.sin(face(a) - y), Math.cos(face(a) - y))) * 0.4; for (const k of [0, 3]) { const A = feat(a + k, y), Z = feat(a + n + k, y); A.forEach((q, i) => (e += q.angleTo(Z[i]) * 0.5)); } if (e < best.e) best = { e, a, n }; }
+  const { a, n } = best, d = c.p[a + n].clone().sub(c.p[a]), y = Math.atan2(d.x, d.z), R = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -y), q: Quaternion[][] = [], p: Vector3[] = []; const len = Math.hypot(d.x, d.z);
+  for (let f = 0; f <= n; f++) {
+    const t = f / n, w = t < 0.75 ? 0 : (t - 0.75) / 0.25, s = w * w * (3 - 2 * w), g = a - n + f; // ease the tail into the frames before the start
+    const at = (F: number, i: number) => R.clone().multiply(c.q[F][i]), pos = (F: number, k: number) => { const v = c.p[F].clone().sub(c.p[a]).applyQuaternion(R); v.z -= (len * (F - a)) / n; v.z += len * 0 * k; return new Vector3(v.x, c.p[F].y, v.z); };
+    const src = g >= 0 ? g : a + f - n < 0 ? 0 : a + f - n; const usable = a - n >= 0; const Q = joints.map((_, i) => { const u = at(a + f, i); return s > 0 ? (usable ? u.slerp(at(src, i), s) : u.slerp(at(a, i), s * (f === n ? 1 : s))) : u; }); q.push(Q); const P = pos(a + f, 0); if (s > 0) P.lerp(usable ? pos(src, 1) : pos(a, 1), s); p.push(P);
+  }
+  return { n: n + 1, fps: c.fps, q, p, speed: len / (n / c.fps), err: best.e };
+}

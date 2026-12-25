@@ -1,4 +1,4 @@
-// Turns the CC0 MakeHuman base mesh into a rigged male body with closed fists.
+// turns the cc0 makehuman base mesh into a rigged male body with closed fists.
 import fs from 'node:fs';
 import path from 'node:path';
 import { Quaternion, Vector3 } from 'three';
@@ -15,6 +15,7 @@ export interface Human {
   joints: Vector3[];      // rest joint position per bone
   region: Uint8Array;     // strongest bone per vertex
   eyes: { c: Vector3; r: number }[];
+  grip: Record<'L' | 'R', { axis: Vector3; along: Vector3 }>; // fist tunnel towards the thumb, and wrist to knuckles
 }
 
 type Mix = Record<string, number>;
@@ -68,7 +69,7 @@ let cache: ReturnType<typeof parseObj> | null = null;
 export function loadHuman(face: 'caucasian' | 'african' | 'asian' = 'caucasian', muscle = 0.45): Human {
   const obj = (cache ??= parseObj());
   const v = Float64Array.from(obj.v);
-  // All faces share one skeleton, so the ethnic target only shapes the head and hands off at the neck.
+  // all faces share one skeleton, so the ethnic target only shapes the head and hands off at the neck
   const base: Mix = { 'universal-male-young-averagemuscle-averageweight': 1 - muscle, 'universal-male-young-maxmuscle-averageweight': muscle, 'caucasian-male-young': 1 };
   const bodyV = Float64Array.from(v);
   for (const [n, w] of Object.entries(base)) for (const [i, x, y, z] of loadTarget(n)) { bodyV[i * 3] += x * w; bodyV[i * 3 + 1] += y * w; bodyV[i * 3 + 2] += z * w; }
@@ -97,13 +98,14 @@ export function loadHuman(face: 'caucasian' | 'african' | 'asian' = 'caucasian',
   }
 
   // --- close the hands: rotate finger bones, blended with the original rig weights
+  const grip = {} as Human['grip'];
   const W: Record<string, [number, number][]> = JSON.parse(fs.readFileSync(path.join(RAW, 'rigs/default_weights.mhw'), 'utf8')).weights;
   const N = v.length / 3;
   for (const s of ['L', 'R']) {
     const J = (b: string, e = 'head') => jointOf(verts, `${b}.${s}____${e}`);
     const wrist = J('wrist'), idx = J('finger2-1'), pin = J('finger5-1'), mid = J('finger3-1');
     const along = mid.clone().sub(wrist).normalize();
-    const across = idx.clone().sub(pin).normalize();
+    const across = idx.clone().sub(pin).normalize(); grip[s as 'L' | 'R'] = { axis: across.clone().addScaledVector(along, -across.dot(along)).normalize(), along: along.clone() };
     // normal pointing out of the palm
     const palm = new Vector3().crossVectors(along, across).normalize(); if (s === 'L') palm.negate();
     const bones: { name: string; q: Quaternion; o: Vector3; parent: number }[] = [];
@@ -187,7 +189,7 @@ export function loadHuman(face: 'caucasian' | 'african' | 'asian' = 'caucasian',
     let r = 0; for (const i of seen) r += c.distanceTo(new Vector3(verts[i * 3], verts[i * 3 + 1], verts[i * 3 + 2])); r /= seen.size;
     return { c: toM(c), r: r * S };
   });
-  return { pos, uv: new Float32Array(uv), tris: new Uint32Array(tris), bi, bw, joints, region, eyes };
+  return { pos, uv: new Float32Array(uv), tris: new Uint32Array(tris), bi, bw, joints, region, eyes, grip };
 }
 
 if (process.argv[1]?.endsWith('human.ts')) {
