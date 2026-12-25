@@ -65,6 +65,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 26px; border: 0; bord
 .forces .sym { width: 24px; height: 16px; }
 .note { font-size: 14.5px; color: var(--ink2); }
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 6px; }
+.brief .foot { position: sticky; bottom: -28px; background: var(--paper); margin-bottom: -28px; padding: 12px 0 28px; }
 .foot .btn:not(.main) { background: var(--paper2); height: 54px; }
 .foot .btn:not(.main):hover { background: var(--paper3); }
 
@@ -185,6 +186,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 26px; border: 0; bord
   .panel { width: auto; right: 0; top: auto; max-height: 66dvh; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); --w: calc(100vw - 36px); gap: 14px; }
   @keyframes in { from { transform: translateY(28px); opacity: 0; } }
   .title { font-size: min(92px, calc(var(--w, 340px) / (var(--len) * .455))); }
+  .brief .foot { bottom: calc(-18px - env(safe-area-inset-bottom)); margin-bottom: calc(-18px - env(safe-area-inset-bottom)); padding: 10px 0 calc(18px + env(safe-area-inset-bottom)); } .brief .foot .main { flex: 1; }
   .head { margin-bottom: 4px; } .head .when { display: none; } .head nav { margin-left: auto; } .head .btn { margin-left: -6px; }
   .wide { display: none !important; }
   .goal { padding: 8px 11px; flex: 1; } .goal p { font-size: 13.5px; } .goal h1 { font-size: 15px; }
