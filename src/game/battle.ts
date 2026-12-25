@@ -12,6 +12,7 @@ export interface Play {
   zone: [number, number, number, number][]; // where units may stand: x0, z0, x1, z1
   start?: Plan;                // how the army stands when the player first sees it
   best?: Plan;                 // how it was really won, used for testing and the replay
+  past?: Plan;                 // the same before any tuning, which the other side keeps to
 }
 export interface BattleSide extends SideSpec { play?: Play; flag: string; music?: string }
 export interface Battle {

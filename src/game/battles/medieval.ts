@@ -486,7 +486,7 @@ export const nagashino: Battle = {
 export const sekigahara: Battle = {
   id: 'sekigahara', name: 'Sekigahara', date: '21 October 1600', day: [10, 21], year: 1600, place: 'Sekigahara, Japan', era: 'Sengoku Period', men: 75,
   field: {
-    size: 480, geo: [35.369, 136.463, 280, 6], relief: 0.4, biome: 'japan', sky: 'mist', sun: 160, wind: 0.3, forest: 0.7, forestKind: ['pine', 'maple', 'autumn'], bushes: 3, rocks: 0.6,
+    size: 480, geo: [35.369, 136.463, 280, 6], relief: 0.4, biome: 'japanfall', sky: 'mist', sun: 160, wind: 0.3, forest: 0.7, forestKind: ['pine', 'maple', 'autumn'], bushes: 3, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.8 }, { t: 'hill', at: [150, 70], r: 74, h: 17, flat: 0.35 }, { t: 'hill', at: [-120, 130], r: 80, h: 15, flat: 0.3 }, { t: 'hill', at: [0, -206], r: 80, h: 10, flat: 0.4 }],
     paint: [
       { t: 'road', pts: [[10, -240], [0, -90], [14, 30], [-6, 240]], w: 6 }, { t: 'road', pts: [[-240, 0], [-100, 10], [10, 20]], w: 5 }, { t: 'river', pts: [[90, -240], [82, -110], [96, 0], [74, 110], [86, 240]], w: 5, shallow: true }, { t: 'crop', poly: [[-90, -60], [-14, -64], [-10, 6], [-94, 10]], crop: 'stubble' }, { t: 'crop', poly: [[14, -60], [70, -58], [76, 10], [20, 14]], crop: 'reeds' },

@@ -8,7 +8,7 @@ export interface GroundData { size: number; n: number; h: Float32Array; kn: numb
 const FOOT = Float32Array.of(1, 0.72, 0, 0.5, 0.52, 1.06, 0, 0.55, 0.34, 0.5, 0.86, 0.72);
 const HORSE = Float32Array.of(1, 0.45, 0, 0.5, 0.34, 1.05, 0, 0.2, 0.16, 0.25, 0.62, 0.45);
 //                      tanks flatten wire and cross trenches
-const TANK = Float32Array.of(1, 0.4, 0, 0.7, 0.45, 1.1, 0, 0.5, 0.42, 0.75, 0.8, 0.85);
+const TANK = Float32Array.of(1, 0.4, 0, 0.7, 0.72, 1.1, 0, 0.55, 0.5, 0.85, 0.8, 0.9);
 export const COVER = Float32Array.of(0, 0.35, 0, 0, 0, 0, 0, 0.72, 0.3, 0.12, 0, 0.12);
 
 export class Ground {

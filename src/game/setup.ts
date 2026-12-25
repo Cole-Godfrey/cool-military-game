@@ -13,7 +13,7 @@ export const applyPlan = (u: UnitSpec, p?: Plan[string]): UnitSpec => (p ? { ...
 export const order = (b: Battle, me: number) => [me, ...b.sides.map((_, i) => i).filter(i => i !== me)];
 export function sidesFor(b: Battle, me: number, plan: Plan): SideSpec[] {
   const seat = order(b, me), turn = (u: UnitSpec): UnitSpec => (u.ai?.some(s => s.side !== undefined) ? { ...u, ai: u.ai.map(s => (s.side === undefined ? s : { ...s, side: seat.indexOf(s.side) })) } : u); // a traitor's new side has to follow the seating
-  return seat.map((i, k) => { const s = b.sides[i], start = s.play?.start ?? {}; if (k) { const best = s.play?.best ?? {}; return { ...s, units: s.units.map(u => (u.ai ? turn(u) : applyPlan(applyPlan(u, start[u.id]), best[u.id]))) }; } // left to itself a side does what it really did
+  return seat.map((i, k) => { const s = b.sides[i], start = s.play?.start ?? {}; if (k) { const best = s.play?.past ?? s.play?.best ?? {}; return { ...s, units: s.units.map(u => (u.ai ? turn(u) : applyPlan(applyPlan(u, start[u.id]), best[u.id]))) }; } // left to itself a side does what it really did
     return { ...s, units: s.units.map(u => { const q = applyPlan(applyPlan(u, start[u.id]), plan[u.id]); return u.fixed ? turn(q) : { ...q, ai: undefined }; }) }; });
 }
 export const groundOf = (f: Field) => { // the sim only needs the playable square out of the wider height map
