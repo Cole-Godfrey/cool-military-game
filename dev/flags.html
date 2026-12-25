@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:12px;background:#8a8f94;font:12px sans-serif;display:flex;flex-wrap:wrap;gap:12px}div{text-align:center}</style>
+<script type="module">
+import { FLAGS, drawFlag, aspect } from '/src/game/flags.ts';
+for (const k in FLAGS) { const h = 130, c = document.createElement('canvas'); c.width = h * aspect(k); c.height = h; drawFlag(c.getContext('2d'), k, 0, 0, h); const d = document.createElement('div'); d.append(c, document.createElement('br'), k); document.body.append(d); } window.__ready = true;
+</script>

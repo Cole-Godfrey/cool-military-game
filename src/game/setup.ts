@@ -5,6 +5,7 @@ import type { SideSpec, UnitSpec } from '../sim/types.ts';
 import { buildField, type Field, type Land, onDeck } from '../world/field.ts';
 import type { Battle, Plan } from './battle.ts';
 import { GUNS } from './guns.ts';
+import ODDS from './odds.json' with { type: 'json' };
 import { TROOPS } from './troops.ts';
 
 export const applyPlan = (u: UnitSpec, p?: Plan[string]): UnitSpec => (p ? { ...u, ...p, orders: { ...u.orders, ...p.orders } } : u);
@@ -16,9 +17,10 @@ export function sidesFor(b: Battle, me: number, plan: Plan): SideSpec[] {
 }
 export const groundOf = (f: Field) => { // the sim only needs the playable square out of the wider height map
   const step = f.span / (f.n - 1), n = Math.round(f.size / step) + 1, h = new Float32Array(n * n), s = f.size / (n - 1); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = Math.min(f.n - 1.001, (i * s - f.size / 2 + f.span / 2) / step), z = Math.min(f.n - 1.001, (j * s - f.size / 2 + f.span / 2) / step), a = x | 0, b = z | 0, u = x - a, v = z - b, p = a + b * f.n; h[i + j * n] = (f.h[p] * (1 - u) + f.h[p + 1] * u) * (1 - v) + (f.h[p + f.n] * (1 - u) + f.h[p + f.n + 1] * u) * v; if (f.bridges.length) h[i + j * n] = Math.max(h[i + j * n], onDeck(f.bridges, i * s - f.size / 2, j * s - f.size / 2)); } return new Ground({ size: f.size, n, h, kn: f.kn, kind: f.kind }); };
-export function setupFor(b: Battle, me: number, plan: Plan, ground: Ground, seed: number): Setup {
-  const o = order(b, me), play = b.sides[me].play!; return { seed, ground, troops: TROOPS, guns: GUNS, sides: sidesFor(b, me, plan), goal: play.goal, rules: play.rules, time: play.time, hostile: b.hostile ? o.map(i => o.map(j => b.hostile![i][j])) : undefined };
+export function setupFor(b: Battle, me: number, plan: Plan, ground: Ground, seed: number, odds = (ODDS as Record<string, number>)[b.id + ':' + me] ?? 1): Setup {
+  const o = order(b, me), play = b.sides[me].play!; return { seed, ground, odds, troops: TROOPS, guns: GUNS, sides: sidesFor(b, me, plan), goal: play.goal, rules: play.rules, time: play.time, hostile: b.hostile ? o.map(i => o.map(j => b.hostile![i][j])) : undefined };
 }
 export const fieldOf = (b: Battle, land: Land | null) => buildField(b.field, land, hash(b.id));
 export const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
-export const newSim = (b: Battle, me: number, plan: Plan, ground: Ground, seed: number) => new Sim(setupFor(b, me, plan, ground, seed));
+export const newSim = (b: Battle, me: number, plan: Plan, ground: Ground, seed: number, odds?: number) => new Sim(setupFor(b, me, plan, ground, seed, odds));
+export const seedOf = (b: Battle, me: number) => hash(b.id + ':' + me) & 0x7fffffff;

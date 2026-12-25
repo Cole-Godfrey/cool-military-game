@@ -16,6 +16,7 @@ export interface GunType { name: string; ball: number; can: number; reload: numb
 export interface Setup {
   seed: number; ground: Ground; troops: Record<string, Troop>; guns: Record<string, GunType>; sides: SideSpec[]; goal: Goal; rules?: Rule[]; time: number;
   hostile?: boolean[][];                     // who fights whom, defaults to everyone else
+  odds?: number;                             // how much harder the player's army hits and holds than history alone would have it
   start?: (sim: Sim) => void; tick?: (sim: Sim, t: number) => void;
 }
 
@@ -44,7 +45,7 @@ const PACE = 1.5; // men spend more time watching for an opening than striking
 const POSTS = [[0.95, 0.9], [-0.95, 0.9], [1.0, -0.4], [-1.0, -0.4], [0, -2.1], [1.6, -2.6], [-1.6, -2.6]], NEST = [[0, -0.95], [-0.66, -0.35], [1.5, -1.5], [-1.7, -1.9], [0.4, -3], [2.4, -2.6], [-2.4, -2.8]];
 export class Sim {
   tick = 0; rng: Rng; g: Ground; units: Unit[] = []; n = 0; sides: number; hostile: boolean[][]; guns: Gun[] = []; ev: number[] = []; done = 0; reason = ''; progress = 0; held = 0; men0: number[] = []; exited: number[] = [];
-  x!: Float32Array; z!: Float32Array; vx!: Float32Array; vz!: Float32Array; kx!: Float32Array; kz!: Float32Array; yaw!: Float32Array; hp!: Float32Array; hhp!: Float32Array; sta!: Float32Array; un!: Uint16Array; sd!: Uint8Array; st!: Uint8Array; act!: Uint8Array; actT!: Int32Array; until!: Int32Array; cd!: Float32Array; tg!: Int32Array; hitAt!: Int32Array; slot!: Int32Array; ammo!: Int16Array; nerve!: Float32Array; mounted!: Uint8Array; rel!: Float32Array; foes!: Uint8Array; wpn!: Uint8Array; low!: Uint8Array; gunOf!: Int16Array; jx!: Float32Array; jz!: Float32Array; aim!: Float32Array; r!: Float32Array; half!: Float32Array; im!: Float32Array;
+  x!: Float32Array; z!: Float32Array; vx!: Float32Array; vz!: Float32Array; kx!: Float32Array; kz!: Float32Array; yaw!: Float32Array; hp!: Float32Array; hhp!: Float32Array; sta!: Float32Array; un!: Uint16Array; sd!: Uint8Array; st!: Uint8Array; act!: Uint8Array; actT!: Int32Array; until!: Int32Array; cd!: Float32Array; tg!: Int32Array; hitAt!: Int32Array; slot!: Int32Array; ammo!: Int16Array; nerve!: Float32Array; mounted!: Uint8Array; rel!: Float32Array; foes!: Uint8Array; wpn!: Uint8Array; low!: Uint8Array; might: number[] = []; gunOf!: Int16Array; jx!: Float32Array; jz!: Float32Array; aim!: Float32Array; r!: Float32Array; half!: Float32Array; im!: Float32Array;
   private head!: Int32Array; private next!: Int32Array; private gw: number; private gh: number;
   // things in the air
   pn = 0; px = new Float32Array(4096); py = new Float32Array(4096); pz = new Float32Array(4096); pvx = new Float32Array(4096); pvy = new Float32Array(4096); pvz = new Float32Array(4096); pk = new Uint8Array(4096); pd = new Float32Array(4096); pp = new Float32Array(4096); ps = new Uint8Array(4096); pid = new Int32Array(4096); page = new Float32Array(4096); pu = new Uint16Array(4096); private pseq = 0;
@@ -52,6 +53,7 @@ export class Sim {
   constructor(public setup: Setup) {
     this.rng = new Rng(setup.seed); this.g = setup.ground.own(); this.sides = setup.sides.length; this.gw = Math.ceil(this.g.size / CELL) + 2; this.gh = this.gw;
     this.hostile = setup.hostile ?? setup.sides.map((a, i) => setup.sides.map((b, j) => i !== j && (a.ally === undefined || a.ally !== b.ally)));
+    const od = setup.odds ?? 1; this.might = setup.sides.map((_, i) => (this.hostile[0][i] ? 1 : od));
     let n = 0; for (const s of setup.sides) for (const u of s.units) n += u.men + (u.leader ? 1 : 0); this.n = n; this.alloc(n);
     let k = 0;
     setup.sides.forEach((s, si) => { this.exited.push(0); let men = 0; for (const spec of s.units) { const T = setup.troops[spec.troop]; if (!T) throw new Error('no troop ' + spec.troop); const u = new Unit(spec, T); u.i = this.units.length; u.side = si; u.first = k; u.n0 = spec.men + (spec.leader ? 1 : 0); k += u.n0; men += u.n0; this.units.push(u); this.raise(u); } this.men0.push(men); });
@@ -244,7 +246,7 @@ export class Sim {
 
   // ---------- nerve
   private spirit(u: Unit) {
-    if (this.st[u.first] === S.wait) return; const dt = 6 * DT, L = u.lost - u.seen; u.seen = u.lost; const loss = L / u.n0; u.shock = u.shock * 0.94 + loss * 100; u.mor -= loss * 100 * (0.46 + u.shock * 0.03);
+    if (this.st[u.first] === S.wait) return; const dt = 6 * DT, L = u.lost - u.seen; u.seen = u.lost; const loss = L / u.n0; u.shock = u.shock * 0.94 + loss * 100; u.mor -= (loss * 100 * (0.46 + u.shock * 0.03)) / this.might[u.side];
     if (u.broken) { if (u.fleeing <= 0 && u.ready <= 0) return; if (!u.rallied && this.tick - u.brokeAt > HZ * 9 && u.near > 70 && u.T.nerve > 58 && u.alive > u.n0 * 0.45 && u.shock < 2) { u.rallied = true; this.rally(u); } return; }
     let d = 0; const engaged = u.contact > 0.08; const horse = u.T.kind === 'horse' || u.T.kind === 'elephant', prey = u.nearU >= 0 && this.units[u.nearU].broken; if (engaged) { d += prey ? 1 : -0.3; if (u.flankHits > 0 && !prey) d -= Math.min(4.5, (u.flankHits / Math.max(6, u.ready)) * (horse ? 14 : 55)); } else if (u.near > 45 && u.shock < 1.5) d += 0.6; else d += 0.1; u.flankHits *= 0.8;
     let foe = 0, pal = 0; for (const o of this.units) { if (o === u || o.alive <= 0 || this.st[o.first] === S.wait) continue; const q = len(o.cx - u.cx, o.cz - u.cz); if (this.hostile[u.side][o.side]) { if (q < 45 + o.rad) { foe += o.broken ? 0 : o.ready * (o.T.kind === 'horse' ? 1.6 : 1); if (o.charging && o.T.kind === 'horse' && !o.broken && q < 60 + u.rad && this.gap(u, o) < 30) d -= horse ? 0.5 : u.shape === 'square' || u.w.reach > 3 ? 0.2 : u.w.brace ? 0.9 : 3.6; if (o.T.fear && !o.broken) d -= (o.T.fear * (u.T.kind === 'horse' ? 2 : 1) * Math.max(0, 1 - q / 60)) / 10; } } else if (o.side === u.side && q < 40 + o.rad) pal += o.broken ? 0 : o.ready; }
@@ -321,7 +323,7 @@ export class Sim {
     if (ui.T.kind === 'elephant') { const X = this.x[e], Z = this.z[e], c = this.cell(X, Z); for (let j = this.head[c]; j >= 0; j = this.next[j]) if (j !== e && this.st[j] < S.dead && this.hostile[this.sd[i]][this.sd[j]] && !this.half[j] && R.chance(0.55)) { this.hurt(j, w.dmg * R.range(0.4, 1), 0.6, dx, dz, 2.5, i, 1); if (this.st[j] < S.dead) this.fell(j, dx * 4, dz * 4, 2.6); } }
   }
   hurt(e: number, dmg: number, pen: number, dx: number, dz: number, force: number, by: number, cause: number) {
-    const u = this.units[this.un[e]], T = u.T; if (this.st[e] >= S.dead) return; if (T.kind === 'tank') { if (dmg < 110) return; const q = -(dx * sin(this.yaw[e]) + dz * cos(this.yaw[e])); dmg *= q > 0.55 ? 0.7 : q > -0.6 ? 1.35 : 2; } dmg *= 1 - T.armour * (1 - pen); const big = T.kind === 'elephant' || T.kind === 'tank';
+    const u = this.units[this.un[e]], T = u.T; if (this.st[e] >= S.dead) return; dmg *= (by >= 0 ? this.might[this.sd[by]] : 1) / this.might[this.sd[e]]; if (T.kind === 'tank') { if (dmg < 110) return; const q = -(dx * sin(this.yaw[e]) + dz * cos(this.yaw[e])); dmg *= q > 0.55 ? 0.7 : q > -0.6 ? 1.35 : 2; } dmg *= 1 - T.armour * (1 - pen); const big = T.kind === 'elephant' || T.kind === 'tank';
     if (this.mounted[e] && this.rng.chance(0.42)) { this.hhp[e] -= dmg; this.emit(E.blood, this.x[e], this.z[e], 1.1, dx, dz, dmg); if (this.hhp[e] <= 0) this.horseDown(e, dx, dz, force, by); return; }
     this.hp[e] -= dmg; if (dmg > 6 && !(T.kind === 'tank')) this.emit(E.blood, this.x[e], this.z[e], this.mounted[e] ? 2.1 : big ? 2 : 1.2, dx, dz, dmg); if (!big) { this.kx[e] += dx * force * 0.9; this.kz[e] += dz * force * 0.9; } this.cd[e] = Math.max(this.cd[e], 0.35);
     if (this.hp[e] <= 0) this.kill(e, dx, dz, force, by, cause);
