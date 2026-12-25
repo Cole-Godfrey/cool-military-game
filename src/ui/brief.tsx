@@ -24,7 +24,7 @@ export function Brief() {
   const b = ui.battle.value, p = play(), rec = recOf(ui.day.value, { battle: b.id, side: ui.me.value }), n = rec.tries.length, box = useCover<HTMLElement>('left'); return (
     <main class="panel brief" ref={box}>
       <Head />
-      <h1 class="title" style={{ '--len': longest(b.name) }}>{b.name}</h1>
+      <h1 class="title" style={{ '--len': longest(b.name), '--all': b.name.length }}>{b.name}</h1>
       <p class="where">{b.date}. {b.place}.</p>
       <div class="task"><p>You fight as {p.who}.</p><h2>{p.task}</h2><p>{p.goal.kind === 'hold' || p.goal.kind === 'last' ? `Hold on for ${span(p.goal.t)}.` : `You have ${span(p.time)}.`}</p></div>
       <p class="text">{p.brief}</p>

@@ -296,7 +296,7 @@ export const bunkerhill: Battle = {
 export const trenton: Battle = {
   id: 'trenton', name: 'Trenton', date: '26 December 1776', day: [12, 26], year: 1776, place: 'Trenton, New Jersey', era: 'American Revolution', men: 4,
   field: {
-    size: 400, geo: [40.2215, -74.765, 170, 2], relief: 0.2, biome: 'snow', sky: 'dawn', sun: 60, wind: 1, weather: 'snow', forest: 0.35, forestKind: ['bare', 'snowpine'], bushes: 1.5, rocks: 0.2,
+    size: 400, geo: [40.2215, -74.765, 170, 2], relief: 0.2, biome: 'snow', sky: 'storm', sun: 60, haze: 2.4, wind: 1, weather: 'snow', forest: 0.35, forestKind: ['bare', 'snowpine'], bushes: 1.5, rocks: 0.2,
     edits: [{ t: 'level', at: [0, 20], r: 220, k: 0.9 }, { t: 'tilt', dir: 180, from: 30, to: 170, h: 9 }],
     paint: [
       { t: 'road', pts: [[4, -200], [6, -70], [16, 20], [20, 128]], w: 6 }, { t: 'road', pts: [[4, -80], [-20, -50], [-26, 40], [-30, 200]], w: 6 }, { t: 'road', pts: [[-200, 60], [-90, 70], [20, 74]], w: 5 }, { t: 'river', pts: [[-200, 142], [-90, 136], [20, 146], [200, 130]], w: 11, d: 2.2 }, { t: 'bridge', from: [-29, 128], to: [-30, 152], w: 5, style: 'stone' },
