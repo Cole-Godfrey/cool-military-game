@@ -16,7 +16,7 @@ try {
   page.on('pageerror', e => logs.push('[pageerror] ' + (e.stack || e.message)));
   page.on('requestfailed', r => logs.push('[failed] ' + r.url()));
   await page.goto(url.startsWith('http') ? url : 'http://localhost:5173' + url, { waitUntil: 'load', timeout: opt.timeout });
-  await page.waitForFunction('window.__ready === true', { timeout: opt.timeout }).catch(() => logs.push('[shot] __ready never became true'));
+  await Promise.race([page.waitForFunction('window.__ready === true', { timeout: opt.timeout }), new Promise((_, no) => page.on('pageerror', no))]).catch(() => logs.push('[shot] __ready never became true'));
   if (opt.eval) { const r = await page.evaluate(opt.eval); if (r !== undefined) console.log(typeof r === 'string' ? r : JSON.stringify(r)); }
   await new Promise(r => setTimeout(r, opt.wait));
   if (out && out !== '-') await page.screenshot({ path: out });
