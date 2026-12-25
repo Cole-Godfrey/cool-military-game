@@ -4,7 +4,7 @@ import { advance, at, charge, hold, mine, near, once, plan, props, shaped, skirm
 export const thermopylae: Battle = {
   id: 'thermopylae', name: 'Thermopylae', date: 'August 480 BC', day: [8, 20], year: -480, place: 'The Hot Gates, Greece', era: 'Greek and Persian Wars', men: 8,
   field: {
-    size: 400, geo: [38.796, 22.536, 275, 3], relief: 0.15, biome: 'greece', sky: 'hot', sun: 150, wind: 0.6, forest: 0.3, forestKind: ['pine', 'olive'], bushes: 5, rocks: 6,
+    size: 400, geo: [38.796, 22.536, 275, 3], relief: 0.15, biome: 'greece', sky: 'hot', hours: [14.5, 18.9], skies: [{ h: 14.5, sky: 'hot' }, { h: 17.6, sky: 'gold' }, { h: 18.9, sky: 'dusk', k: 0.5 }], wind: 0.6, forest: 0.3, forestKind: ['pine', 'olive'], bushes: 5, rocks: 6,
     edits: [{ t: 'level', at: [0, 0], r: 280, k: 0.95 }, { t: 'cliff', pts: [[104, 210], [92, 130], [64, 74], [28, 34], [20, -8], [44, -56], [74, -120], [96, -210]], h: 52, w: 30 }, { t: 'hill', at: [30, -92], r: 24, h: 8 }],
     paint: [
       { t: 'sea', edge: 'e', at: 34, wob: 5 }, { t: 'road', pts: [[10, -210], [6, -110], [-6, -40], [-8, 20], [10, 90], [24, 210]], w: 5 }, { t: 'wall', pts: [[-33, -20], [-14, -19], [6, -21]], gaps: [[-12, -19, 4]] },
@@ -61,7 +61,7 @@ export const thermopylae: Battle = {
 export const leuctra: Battle = {
   id: 'leuctra', name: 'Leuctra', date: '6 July 371 BC', day: [7, 6], year: -371, place: 'Boeotia, Greece', era: 'Wars of the Greek Cities', men: 8,
   field: {
-    size: 420, geo: [38.265, 23.174, 180, 4], relief: 0.35, biome: 'greece', sky: 'bright', sun: 330, wind: 0.4, forest: 0.3, forestKind: ['olive', 'cypress', 'oak'], bushes: 4, rocks: 1.6,
+    size: 420, geo: [38.265, 23.174, 180, 4], relief: 0.35, biome: 'greece', sky: 'bright', hours: [15, 17], wind: 0.4, forest: 0.3, forestKind: ['olive', 'cypress', 'oak'], bushes: 4, rocks: 1.6,
     edits: [{ t: 'level', at: [0, 10], r: 210, k: 0.7 }, { t: 'tilt', dir: 0, from: 90, to: 200, h: 7 }, { t: 'tilt', dir: 180, from: 100, to: 200, h: 6 }],
     paint: [
       { t: 'crop', poly: [[-150, -60], [-60, -70], [-50, 40], [-160, 50]], crop: 'stubble' }, { t: 'crop', poly: [[-40, -72], [120, -64], [130, 30], [-34, 42]], crop: 'stubble' }, { t: 'road', pts: [[-60, -210], [-44, -60], [-52, 60], [-20, 210]], w: 4 },
@@ -123,7 +123,7 @@ export const leuctra: Battle = {
 export const gaugamela: Battle = {
   id: 'gaugamela', name: 'Gaugamela', date: '1 October 331 BC', day: [10, 1], year: -331, place: 'Near Erbil, Iraq', era: 'Wars of Alexander', men: 35,
   field: {
-    size: 520, geo: [36.56, 43.44, 150, 9], relief: 0.12, biome: 'levant', sky: 'bright', sun: 60, wind: 0.7, weather: 'dust', forest: 0.03, bushes: 1.6, rocks: 0.8,
+    size: 520, geo: [36.56, 43.44, 150, 9], relief: 0.12, biome: 'levant', sky: 'bright', hours: [14.3, 17.2], skies: [{ h: 14.3, sky: 'bright' }, { h: 15.9, sky: 'bright' }, { h: 17.2, sky: 'gold' }], wind: 0.7, weather: 'dust', forest: 0.03, bushes: 1.6, rocks: 0.8,
     edits: [{ t: 'level', at: [0, 20], r: 300, k: 0.8 }, { t: 'tilt', dir: 180, from: 150, to: 260, h: 10 }],
     paint: [
       { t: 'crop', poly: [[-90, 26], [110, 20], [120, 60], [-96, 64]], crop: 'bare' }, { t: 'road', pts: [[-40, -260], [-10, -90], [6, 40], [30, 260]], w: 5 }, { t: 'rough', poly: [[-240, -60], [-190, -70], [-184, 40], [-236, 60]] }, { t: 'rough', poly: [[190, 60], [236, 40], [240, 150], [196, 140]] },
@@ -188,7 +188,7 @@ export const gaugamela: Battle = {
 export const cannae: Battle = {
   id: 'cannae', name: 'Cannae', date: '2 August 216 BC', day: [8, 2], year: -216, place: 'Apulia, Italy', era: 'Second Punic War', men: 45,
   field: {
-    size: 460, geo: [41.306, 16.133, 10, 7], relief: 0.2, biome: 'italy', sky: 'hot', sun: 100, wind: 0.8, weather: 'dust', forest: 0.12, forestKind: ['poplar', 'olive', 'oak'], bushes: 2, rocks: 0.6,
+    size: 460, geo: [41.306, 16.133, 10, 7], relief: 0.2, biome: 'italy', sky: 'hot', hours: [8.5, 10.5], wind: 0.8, weather: 'dust', forest: 0.12, forestKind: ['poplar', 'olive', 'oak'], bushes: 2, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.8 }],
     paint: [
       { t: 'river', pts: [[176, -240], [168, -120], [184, -20], [170, 90], [186, 240]], w: 22, d: 1.6 }, { t: 'crop', poly: [[-170, -110], [-40, -120], [-30, 0], [-180, 10]], crop: 'stubble' }, { t: 'crop', poly: [[-20, -118], [130, -100], [140, 40], [-10, 30]], crop: 'stubble' }, { t: 'crop', poly: [[-120, 60], [60, 50], [70, 150], [-130, 160]], crop: 'bare' },
@@ -243,7 +243,7 @@ export const cannae: Battle = {
 export const zama: Battle = {
   id: 'zama', name: 'Zama', date: '19 October 202 BC', day: [10, 19], year: -202, place: 'North of Siliana, Tunisia', era: 'Second Punic War', men: 35,
   field: {
-    size: 440, geo: [36.3, 9.45, 200, 5], relief: 0.25, biome: 'greece', sky: 'clear', sun: 300, wind: 0.4, forest: 0.08, forestKind: ['olive', 'pine'], bushes: 4, rocks: 1.4,
+    size: 440, geo: [36.3, 9.45, 200, 5], relief: 0.25, biome: 'greece', sky: 'clear', hours: [9, 11.5], wind: 0.4, forest: 0.08, forestKind: ['olive', 'pine'], bushes: 4, rocks: 1.4,
     edits: [{ t: 'level', at: [0, 0], r: 230, k: 0.8 }],
     paint: [{ t: 'crop', poly: [[-90, -20], [60, -26], [70, 30], [-96, 36]], crop: 'bare' }, { t: 'road', pts: [[-220, 100], [-90, 118], [60, 104], [220, 130]], w: 4 }, { t: 'trees', at: [[-170, -140], [-160, -120], [168, -150], [180, 60], [-184, 70]], kind: 'olive' }, { t: 'rough', poly: [[150, -40], [208, -50], [210, 40], [160, 36]] }, { t: 'house', at: [-180, 170], w: 7, l: 9, h: 2.8, rot: 20, style: 'roman' }],
   },
@@ -293,7 +293,7 @@ export const zama: Battle = {
 export const jingxing: Battle = {
   id: 'jingxing', name: 'Jingxing', date: 'November 205 BC', day: [11, 14], year: -205, place: 'Jingxing Pass, Hebei, China', era: 'Chu and Han', men: 40,
   field: {
-    size: 440, geo: [38.07, 114.1, 90, 4], relief: 0.3, biome: 'autumn', sky: 'dawn', sun: 20, wind: 0.5, forest: 0.4, forestKind: ['autumn', 'pine', 'oak'], bushes: 4, rocks: 2,
+    size: 440, geo: [38.07, 114.1, 90, 4], relief: 0.3, biome: 'autumn', sky: 'dawn', hours: [7.2, 9.5], wind: 0.5, forest: 0.4, forestKind: ['autumn', 'pine', 'oak'], bushes: 4, rocks: 2,
     edits: [{ t: 'level', at: [0, 0], r: 230, k: 0.8 }, { t: 'ridge', pts: [[150, -90], [164, 20], [150, 120]], w: 60, h: 16 }, { t: 'hill', at: [0, 160], r: 90, h: 6, flat: 0.6 }],
     paint: [
       { t: 'river', pts: [[-230, -152], [-110, -146], [0, -152], [120, -146], [230, -156]], w: 24, d: 2.2 }, { t: 'road', pts: [[4, -138], [-6, -60], [4, 40], [0, 128]], w: 5 }, { t: 'road', pts: [[150, -128], [166, -60], [164, 60], [128, 142], [68, 168]], w: 9 }, { t: 'wood', poly: [[112, -100], [206, -110], [210, 130], [128, 126], [118, 20]], n: 34, kind: 'pine' }, { t: 'wood', poly: [[-210, 10], [-164, 0], [-160, 120], [-210, 130]], n: 26, kind: 'autumn' },
@@ -346,7 +346,7 @@ export const jingxing: Battle = {
 export const alesia: Battle = {
   id: 'alesia', name: 'Alesia', date: 'September 52 BC', day: [9, 26], year: -52, place: 'Alise-Sainte-Reine, France', era: 'Gallic War', men: 45,
   field: {
-    size: 440, geo: [47.537, 4.485, 270, 5], relief: 0.3, biome: 'meadow', sky: 'gusty', sun: 300, wind: 0.6, forest: 0.45, forestKind: ['oak', 'beech'], bushes: 2, rocks: 0.8,
+    size: 440, geo: [47.537, 4.485, 270, 5], relief: 0.3, biome: 'meadow', sky: 'gusty', hours: [13.5, 17.6], skies: [{ h: 13.5, sky: 'gusty' }, { h: 16, sky: 'gusty' }, { h: 17.3, sky: 'gold' }], wind: 0.6, forest: 0.45, forestKind: ['oak', 'beech'], bushes: 2, rocks: 0.8,
     edits: [{ t: 'level', at: [0, 20], r: 240, k: 0.85 }, { t: 'hill', at: [0, -200], r: 110, h: 24, flat: 0.45 }, { t: 'hill', at: [170, 60], r: 80, h: 14 }, { t: 'cut', pts: [[-190, 50], [0, 52], [190, 46]], w: 4.5, d: 1.6 }, { t: 'cut', pts: [[-190, -56], [0, -58], [190, -52]], w: 4.5, d: 1.6 }],
     paint: [
       { t: 'breastwork', pts: [[-190, 42], [0, 44], [190, 38]], gaps: [[-70, 43, 7], [70, 42, 7]], style: 'earth' }, { t: 'stakes', pts: [[-190, 60], [0, 62], [190, 56]], gaps: [[-70, 61, 9], [70, 60, 9]] }, { t: 'breastwork', pts: [[190, -44], [0, -50], [-190, -48]], gaps: [[-40, -49, 6], [100, -47, 6]], style: 'earth' }, { t: 'stakes', pts: [[190, -62], [0, -68], [-190, -66]], gaps: [[-40, -67, 8], [100, -65, 8]] },
@@ -398,7 +398,7 @@ export const alesia: Battle = {
 export const teutoburg: Battle = {
   id: 'teutoburg', name: 'Teutoburg Forest', date: 'September AD 9', day: [9, 11], year: 9, place: 'Kalkriese, Germany', era: 'Early Roman Empire', men: 18,
   field: {
-    size: 460, geo: [52.408, 8.129, 350, 4], relief: 0.4, biome: 'forest', sky: 'storm', sun: 60, wind: 0.9, weather: 'rain', forest: 0.7, forestKind: ['beech', 'oak'], bushes: 5, rocks: 0.6,
+    size: 460, geo: [52.408, 8.129, 350, 4], relief: 0.4, biome: 'forest', sky: 'storm', hours: [11, 14], wind: 0.9, weather: 'rain', forest: 0.7, forestKind: ['beech', 'oak'], bushes: 5, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 40], r: 250, k: 0.7 }, { t: 'tilt', dir: 180, from: 24, to: 150, h: 17 }],
     paint: [
       { t: 'road', pts: [[-230, 34], [-120, 26], [-20, 34], [90, 24], [230, 32]], w: 7 }, { t: 'marsh', poly: [[-230, 66], [-90, 60], [40, 66], [230, 58], [230, 230], [-230, 230]] }, { t: 'mud', poly: [[-230, 44], [0, 48], [230, 42], [230, 58], [40, 66], [-90, 60], [-230, 66]] },
@@ -449,7 +449,7 @@ export const teutoburg: Battle = {
 export const watling: Battle = {
   id: 'watling', name: 'Watling Street', date: 'Summer AD 61', day: [7, 28], year: 61, place: 'The English Midlands', era: 'Early Roman Empire', men: 15,
   field: {
-    size: 420, geo: [52.56, -1.52, 120, 4], relief: 0.4, biome: 'green', sky: 'cumulus', sun: 320, wind: 0.5, forest: 0.6, forestKind: ['oak', 'beech'], bushes: 2, rocks: 0.4,
+    size: 420, geo: [52.56, -1.52, 120, 4], relief: 0.4, biome: 'green', sky: 'cumulus', hours: [10.5, 13], wind: 0.5, forest: 0.6, forestKind: ['oak', 'beech'], bushes: 2, rocks: 0.4,
     edits: [{ t: 'level', at: [0, 60], r: 200, k: 0.7 }, { t: 'tilt', dir: 180, from: 10, to: 150, h: 13 }, { t: 'ridge', pts: [[92, -210], [84, -100], [110, -10]], w: 60, h: 11 }, { t: 'ridge', pts: [[-92, -210], [-84, -100], [-110, -10]], w: 60, h: 11 }],
     paint: [
       { t: 'wood', poly: [[62, -210], [58, -100], [76, -24], [130, -6], [210, -20], [210, -210]], n: 40 }, { t: 'wood', poly: [[-62, -210], [-58, -100], [-76, -24], [-130, -6], [-210, -20], [-210, -210]], n: 40 }, { t: 'wood', poly: [[-66, -210], [66, -210], [62, -126], [0, -118], [-62, -126]], n: 40 },
@@ -497,7 +497,7 @@ export const watling: Battle = {
 export const trasimene: Battle = {
   id: 'trasimene', name: 'Lake Trasimene', date: '21 June 217 BC', day: [6, 21], year: -217, place: 'Umbria, Italy', era: 'Second Punic War', men: 40,
   field: {
-    size: 460, geo: [43.205, 12.065, 190, 5], relief: 0.12, biome: 'italy', sky: 'mist', sun: 262, haze: 10, wind: 0.12, forest: 0.32, forestKind: ['oak', 'olive', 'poplar'], bushes: 5, rocks: 2,
+    size: 460, geo: [43.205, 12.065, 190, 5], relief: 0.12, biome: 'italy', sky: 'mist', hours: [5.6, 8.4], skies: [{ h: 5.6, sky: 'mist', haze: 10 }, { h: 7.4, sky: 'mist', haze: 7 }, { h: 8.4, sky: 'mist', haze: 3.6 }], haze: 10, wind: 0.12, forest: 0.32, forestKind: ['oak', 'olive', 'poplar'], bushes: 5, rocks: 2,
     edits: [{ t: 'level', at: [0, 20], r: 270, k: 0.88 }, { t: 'tilt', dir: 180, from: -10, to: 130, h: 30 }, { t: 'hill', at: [214, 6], r: 66, h: 22 }, { t: 'hill', at: [-222, -26], r: 70, h: 22 }],
     paint: [
       { t: 'sea', edge: 'n', at: 98, wob: 9 }, { t: 'road', pts: [[-232, 68], [-150, 58], [-50, 64], [40, 60], [130, 66], [232, 62]], w: 5 },
@@ -556,7 +556,7 @@ export const trasimene: Battle = {
 export const carrhae: Battle = {
   id: 'carrhae', name: 'Carrhae', date: '9 June 53 BC', day: [6, 9], year: -53, place: 'Near Harran, Turkey', era: 'Roman and Parthian wars', men: 30,
   field: {
-    size: 480, geo: [36.72, 39.0, 300, 8], relief: 0.2, biome: 'desert', sky: 'hot', sun: 60, wind: 0.7, weather: 'dust', forest: 0, bushes: 1.5, rocks: 0.5,
+    size: 480, geo: [36.72, 39.0, 300, 8], relief: 0.2, biome: 'desert', sky: 'hot', hours: [14.2, 18.2], skies: [{ h: 14.2, sky: 'hot' }, { h: 17.2, sky: 'gold' }, { h: 18.2, sky: 'evening', k: 0.8 }], wind: 0.7, weather: 'dust', forest: 0, bushes: 1.5, rocks: 0.5,
     edits: [{ t: 'level', at: [0, 0], r: 280, k: 0.9 }, { t: 'hill', at: [158, 76], r: 34, h: 5.5 }, { t: 'hill', at: [-196, -150], r: 50, h: 4 }],
     paint: [
       { t: 'road', pts: [[-238, 96], [-120, 84], [0, 78], [120, 96], [238, 88]], w: 4 }, { t: 'rough', poly: [[90, -40], [190, -60], [200, 30], [110, 20]] }, { t: 'rough', poly: [[-210, -90], [-110, -110], [-90, -40], [-190, -20]] }, { t: 'crop', poly: [[-236, 40], [-160, 30], [-150, 130], [-236, 140]], crop: 'stubble' },

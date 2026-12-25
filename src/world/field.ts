@@ -24,16 +24,16 @@ export type Paint =
   | { t: 'craters'; at: [number, number, number][] }                                     // shell holes: x, z, radius
   | { t: 'stakes' | 'wall' | 'hedge' | 'fence' | 'wire' | 'wagons' | 'breastwork'; pts: P2[]; gaps?: [number, number, number][]; style?: string; side?: number }
   | { t: 'house'; at: P2; w: number; l: number; h?: number; rot?: number; style?: string }
-  | { t: 'prop'; at: P2; kind: string; rot?: number; r?: number; s?: number }
+  | { t: 'prop'; at: P2; kind: string; rot?: number; r?: number; s?: number; up?: number; from?: number } // up, from: how high a fire burns and from which hour
   | { t: 'bridge'; from: P2; to: P2; w: number; style?: string; rise?: number };
-// a later state of the sky. t: second of the fight, k: how bright it is against the photo, low: how much of the sun's own light is left, el: how high the sun stands
-export interface Turn { t: number; sky: string; sun?: number; el?: number; k?: number; low?: number; stars?: number }
+// the sky at some hour of the day. k: how bright it is against the photo, low: how much of the light that throws shadows is left, moon: the light comes from the moon, at this compass bearing and height
+export interface Turn { h: number; sky: string; k?: number; low?: number; stars?: number; haze?: number; moon?: [number, number] }
 export interface FieldSpec {
   size: number; geo: [number, number, number, number]; // lat, lon, compass bearing the player faces, how many real metres one game metre stands for
   relief?: number;      // how much of the real relief to keep on the field itself
   lift?: number;        // vertical exaggeration of the far landscape
   edits?: Edit[]; paint?: Paint[]; bumps?: number;
-  biome: string; sky: string; sun?: number; first?: Omit<Turn, 't' | 'sky' | 'sun'>; turn?: Turn[]; // first: the same settings for the sky it starts with
+  biome: string; sky: string; hours?: [number, number]; skies?: Turn[]; // the hours the fight lasts, which put the sun where it was, and other skies on the way
    haze?: number; weather?: 'rain' | 'snow' | 'dust' | 'ash'; wind?: number; flares?: [number, number][]; // places where parachute flares are lit one after the other
   forest?: number; forestKind?: string[]; bushes?: number; rocks?: number; clear?: number; // trees outside the field, and loose cover on it
 }
@@ -46,7 +46,7 @@ export interface Field {
   far: Float32Array; farN: number; farSpan: number;
   splat: Uint8Array; sn: number;           // rgba: worn earth, crop or second cover, mud, wet or water edge
   grass: Uint8Array;                       // height of cover, type, which way the rows run, and wild growth: above 128 scrub, below it lush
-  trees: Tree[]; walls: Wall[]; water: { y: number; kind: 'river' | 'sea' | 'ice'; pts?: P2[]; w?: number }[]; ends: [x: number, z: number, dx: number, dz: number, w: number][]; roads: { pts: P2[]; w: number }[]; houses: Extract<Paint, { t: 'house' }>[]; props: { x: number; z: number; y: number; kind: string; rot: number; s: number }[]; bridges: Bridge[];
+  trees: Tree[]; walls: Wall[]; water: { y: number; kind: 'river' | 'sea' | 'ice'; pts?: P2[]; w?: number }[]; ends: [x: number, z: number, dx: number, dz: number, w: number][]; roads: { pts: P2[]; w: number }[]; houses: Extract<Paint, { t: 'house' }>[]; props: { x: number; z: number; y: number; up?: number; from?: number; kind: string; rot: number; s: number }[]; bridges: Bridge[];
 }
 // height of a bridge's deck, t from 0 to 1 along it
 export const deckOf = (b: Bridge) => (t: number) => mix(b.ya, b.yb, t) + sin(t * PI) * b.rise;
@@ -143,7 +143,7 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
   for (const c of holes) around(c, kn, 1, size, (o, d) => { if (d < 0.85 && (kind[o] === G.open || kind[o] === G.road)) kind[o] = G.rough; });
   const put = (x: number, z: number, r: number) => { for (let a = -r; a <= r; a += 0.8) for (let b = -r; b <= r; b += 0.8) if (a * a + b * b <= r * r) cell(x + a, z + b, G.block); };
   const houses = paint.filter(p => p.t === 'house') as Extract<Paint, { t: 'house' }>[]; for (const b of houses) { const a = ((b.rot ?? 0) * PI) / 180, c = cos(a), s = sin(a); for (let u = -b.w / 2; u <= b.w / 2; u += 0.6) for (let v = -b.l / 2; v <= b.l / 2; v += 0.6) cell(b.at[0] + u * c + v * s, b.at[1] - u * s + v * c, G.block); }
-  const props: Field['props'] = []; for (const p of paint) if (p.t === 'prop') { let y = Y(p.at[0], p.at[1]); if (p.kind in FLOAT) { if (p.kind === 'lcvp') y += 0.6; seas.forEach((s, i) => { if (seaD(s, p.at[0], p.at[1]) > 4) y = Math.max(y, slvl[i] - FLOAT[p.kind]); }); } props.push({ x: p.at[0], z: p.at[1], y, kind: p.kind, rot: ((p.rot ?? R.range(0, 360)) * PI) / 180, s: p.s ?? 1 }); const w = p.kind.startsWith('wreck'), kd = w ? 'wreck' : p.kind, r = p.r ?? (SOLID[kd] ?? 0) * (p.s ?? 1), l = LONG[kd], a = props[props.length - 1].rot + (w ? PI / 2 : 0); if (l) for (let q = -l; q <= l; q += 1.5) put(p.at[0] + cos(a) * q, p.at[1] - sin(a) * q, r); else if (r) put(p.at[0], p.at[1], r); }
+  const props: Field['props'] = []; for (const p of paint) if (p.t === 'prop') { let y = Y(p.at[0], p.at[1]); if (p.kind in FLOAT) { if (p.kind === 'lcvp') y += 0.6; seas.forEach((s, i) => { if (seaD(s, p.at[0], p.at[1]) > 4) y = Math.max(y, slvl[i] - FLOAT[p.kind]); }); } props.push({ x: p.at[0], z: p.at[1], y, kind: p.kind, rot: ((p.rot ?? R.range(0, 360)) * PI) / 180, s: p.s ?? 1, up: p.up, from: p.from }); const w = p.kind.startsWith('wreck'), kd = w ? 'wreck' : p.kind, r = p.r ?? (SOLID[kd] ?? 0) * (p.s ?? 1), l = LONG[kd], a = props[props.length - 1].rot + (w ? PI / 2 : 0); if (l) for (let q = -l; q <= l; q += 1.5) put(p.at[0] + cos(a) * q, p.at[1] - sin(a) * q, r); else if (r) put(p.at[0], p.at[1], r); }
   for (const p of paint) if (p.t === 'stakes' || p.t === 'wall' || p.t === 'hedge' || p.t === 'fence' || p.t === 'wire' || p.t === 'wagons' || p.t === 'breastwork') { // split at the gaps
     let run: P2[] = []; const fl = () => { if (run.length > 1) walls.push({ kind: p.t, style: p.style ?? '', side: p.side, pts: run }); run = []; }; for (let i = 0; i + 1 < p.pts.length; i++) { const [a, b] = [p.pts[i], p.pts[i + 1]], l = len(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.ceil(l / 2)); for (let q = 0; q <= m; q++) { const x = mix(a[0], b[0], q / m), z = mix(a[1], b[1], q / m); if (gapAt(p.gaps, x, z)) fl(); else if (!run.length || len(x - run[run.length - 1][0], z - run[run.length - 1][1]) > 0.5) run.push([x, z]); } } fl(); }
   // trees: placed copses on the field, loose forest beyond it

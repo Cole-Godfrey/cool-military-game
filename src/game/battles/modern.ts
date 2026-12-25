@@ -4,7 +4,7 @@ import { props, shells } from './kit.ts';
 export const prokhorovka: Battle = {
   id: 'prokhorovka', name: 'Prokhorovka', date: '12 July 1943', day: [7, 12], year: 1943, place: 'Kursk salient, Soviet Union', era: 'Second World War', men: 5,
   field: {
-    size: 520, geo: [51.028, 36.70, 225, 4], relief: 0.8, biome: 'steppe', sky: 'storm', sun: 120, wind: 0.6, forest: 0.12, forestKind: ['oak', 'poplar'], bushes: 4, rocks: 0,
+    size: 520, geo: [51.028, 36.70, 225, 4], relief: 0.8, biome: 'steppe', sky: 'storm', hours: [9, 13], wind: 0.6, forest: 0.12, forestKind: ['oak', 'poplar'], bushes: 4, rocks: 0,
     edits: [{ t: 'ridge', pts: [[-260, 60], [-80, 76], [60, 70], [260, 92]], w: 90, h: 7 }, { t: 'cut', pts: [[-150, 18], [-40, 26], [70, 20]], w: 5, d: 2.2 }],
     paint: [
       { t: 'crop', poly: [[-250, -220], [-60, -230], [-50, -90], [-240, -80]], crop: 'wheat' }, { t: 'crop', poly: [[60, -230], [250, -220], [246, -60], [70, -70]], crop: 'wheat' }, { t: 'crop', poly: [[-230, 120], [-70, 130], [-80, 240], [-240, 236]], crop: 'stubble' }, { t: 'crop', poly: [[90, 130], [240, 140], [240, 240], [96, 236]], crop: 'wheat' },
@@ -62,7 +62,7 @@ export const prokhorovka: Battle = {
 export const gettysburg: Battle = {
   id: 'gettysburg', name: 'Gettysburg', date: '3 July 1863', day: [7, 3], year: 1863, place: 'Cemetery Ridge, Pennsylvania', era: 'American Civil War', men: 9,
   field: {
-    size: 460, geo: [39.8125, -77.2405, 285, 3], relief: 0.9, biome: 'meadow', sky: 'hot', sun: 60, wind: 0.25, forest: 0.45, forestKind: ['oak', 'beech'], bushes: 3, rocks: 2.5,
+    size: 460, geo: [39.8125, -77.2405, 285, 3], relief: 0.9, biome: 'meadow', sky: 'summer', hours: [15, 16.3], wind: 0.25, forest: 0.45, forestKind: ['oak', 'beech'], bushes: 3, rocks: 2.5,
     paint: [
       { t: 'crop', poly: [[-200, 30], [-40, 20], [-30, 130], [-200, 140]], crop: 'wheat' }, { t: 'crop', poly: [[60, 40], [200, 30], [206, 140], [70, 150]], crop: 'stubble' }, { t: 'road', pts: [[-230, 58], [-60, 26], [110, -10], [230, -34]], w: 6 }, { t: 'fence', pts: [[-226, 64], [-60, 32], [110, -4], [226, -28]], style: 'post' }, { t: 'fence', pts: [[-226, 50], [-60, 18], [110, -18], [226, -42]], style: 'post' },
       { t: 'wall', pts: [[-190, -118], [-60, -112], [-16, -110]] }, { t: 'wall', pts: [[-16, -110], [-16, -92]] }, { t: 'wall', pts: [[-16, -92], [60, -94]] }, { t: 'breastwork', pts: [[60, -94], [190, -98]], style: 'logs' }, { t: 'wood', poly: [[8, -126], [26, -128], [30, -144], [10, -146]], n: 420, kind: 'oak' },

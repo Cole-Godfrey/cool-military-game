@@ -8,7 +8,7 @@ export const SKIES: Record<string, string> = {
   clear: 'syferfontein_18d_clear_puresky', noon: 'pizzo_pernice_puresky', hot: 'rustig_koppie_puresky', cumulus: 'kloofendal_48d_partly_cloudy_puresky', bright: 'kloofendal_38d_partly_cloudy_puresky', summer: 'sunflowers_puresky', gusty: 'table_mountain_2_puresky',
   afternoon: 'qwantani_late_afternoon_puresky', gold: 'wasteland_clouds_puresky', evening: 'evening_road_01_puresky', ember: 'industrial_sunset_02_puresky', dusk: 'kloppenheim_06_puresky', dawn: 'qwantani_dawn_puresky', sunrise: 'qwantani_sunrise_puresky', rose: 'belfast_sunset_puresky',
   overcast: 'kloofendal_overcast_puresky', grey: 'mud_road_puresky', storm: 'overcast_soil_puresky', broken: 'kloppenheim_03_puresky', mist: 'kloofendal_28d_misty_puresky', fog: 'kloofendal_misty_morning_puresky', winter: 'snow_field_puresky', frost: 'snow_field_2_puresky', cirrus: 'rocky_ridge_puresky',
-  moon: 'qwantani_moonrise_puresky', darkness: 'kloppenheim_07_puresky',
+  moon: 'qwantani_moonrise_puresky', darkness: 'kloppenheim_07_puresky', high: 'kloofendal_43d_clear_puresky', sunset: 'qwantani_sunset_puresky', nightfall: 'qwantani_dusk_2_puresky', night: 'qwantani_night_puresky',
 };
 function hdr(b: Buffer): { w: number; h: number; d: Float32Array } {
   let p = 0; const line = () => { let e = p; while (b[e] !== 10) e++; const s = b.toString('latin1', p, e); p = e + 1; return s; }; let s = line(); while (s !== '') s = line(); const m = /-Y (\d+) \+X (\d+)/.exec(line())!, h = +m[1], w = +m[2], d = new Float32Array(w * h * 3), row = new Uint8Array(w * 4);
@@ -16,8 +16,9 @@ function hdr(b: Buffer): { w: number; h: number; d: Float32Array } {
   return { w, h, d };
 }
 // a low sun is mostly hidden in these pictures, so its light is put back by hand. ev: how bright the picture is shown, calm: how much of the light's tint to drop
-const TUNE: Record<string, { ev?: number; sun?: [number, number, number]; el?: number; keep?: boolean; calm?: number; wb?: [number, number, number]; stars?: number; pic?: number }> = {
-  moon: { ev: 0.2, sun: [0.15, 0.19, 0.25], el: 36, calm: 0.35, wb: [1, 1, 1], stars: 1, pic: 0.75 }, darkness: { ev: 0.125, sun: [0.1, 0.12, 0.15], el: 40, calm: 0.5, wb: [0.9, 1, 1.14], stars: 0.7, pic: 0.33 }, // pic: the picture itself against the light it gives
+const TUNE: Record<string, { ev?: number; sun?: [number, number, number]; el?: number; keep?: boolean; calm?: number; wb?: [number, number, number]; stars?: number; pic?: number; soft?: number; tint?: [number, number, number] }> = { // soft: holds back everything much brighter than the middle of the sky, such as the glare round the moon
+  moon: { soft: 0.5, ev: 0.085, sun: [0.15, 0.19, 0.25], el: 36, calm: 0.35, wb: [1, 1, 1], stars: 1, pic: 0.6 }, darkness: { ev: 0.125, sun: [0.1, 0.12, 0.15], el: 40, calm: 0.5, wb: [0.9, 1, 1.14], stars: 0.7, pic: 0.33 }, // pic: the picture itself against the light it gives
+  sunset: { ev: 0.5, sun: [1.35, 0.78, 0.44], el: 6 }, nightfall: { soft: 3, ev: 0.24, sun: [0.12, 0.13, 0.17], el: 20, calm: 0.35 }, night: { soft: 0.6, tint: [0.62, 0.86, 1.4], ev: 0.14, sun: [0.12, 0.15, 0.2], el: 40, calm: 0.4, wb: [0.97, 1, 1.05], stars: 1, pic: 0.34 },
   gold: { ev: 0.5, sun: [2.1, 1.22, 0.55], el: 13 }, evening: { ev: 0.5, sun: [1.5, 0.98, 0.56], el: 14 }, ember: { ev: 0.42, sun: [1.7, 0.72, 0.3], el: 9, calm: 0.5 }, dusk: { ev: 0.42, sun: [1.05, 0.62, 0.4], el: 11 }, dawn: { ev: 0.46, sun: [1.25, 0.8, 0.52], el: 11 }, sunrise: { ev: 0.46, sun: [1.5, 0.88, 0.5], el: 11 }, rose: { ev: 0.62, sun: [1.1, 0.62, 0.44], el: 10 }, cirrus: { ev: 0.52, sun: [1.9, 1.35, 0.8], el: 13 },
   mist: { ev: 0.62, sun: [0.5, 0.44, 0.34], el: 28 }, fog: { ev: 0.62 }, winter: { ev: 0.66, sun: [0.42, 0.38, 0.32], el: 16 }, frost: { ev: 0.6, sun: [1.1, 0.92, 0.7], el: 14 }, overcast: { ev: 0.66, sun: [0.2, 0.19, 0.17], el: 45 }, grey: { ev: 0.62, sun: [0.12, 0.12, 0.12], el: 45 }, storm: { ev: 0.62, sun: [0.3, 0.28, 0.24], el: 32 }, broken: { ev: 0.8, sun: [1.3, 1.18, 1.0], el: 42 }, bright: { ev: 0.85 }, afternoon: { ev: 0.9 }, gusty: { ev: 0.9 }, summer: { ev: 0.95 },
 };
@@ -25,6 +26,7 @@ const RANGE = 14, GAMMA = 2.6, names = process.argv.slice(2).length ? process.ar
 const index = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
 await pool(names, 4, async n => {
   const id = SKIES[n], { w, h, d } = hdr(await grab(`https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/${id}_2k.hdr`, `raw/ph/hdr/${id}_2k.hdr`)), H = h / 2;
+  const soft = TUNE[n]?.soft; if (soft) { const l: number[] = []; for (let i = 0; i < w * H; i += 37) l.push(d[i * 3] * 0.21 + d[i * 3 + 1] * 0.72 + d[i * 3 + 2] * 0.07); l.sort((a, b) => a - b); const m = l[l.length >> 1] * soft; for (let i = 0; i < w * H; i++) { const k = 1 / (1 + (d[i * 3] * 0.21 + d[i * 3 + 1] * 0.72 + d[i * 3 + 2] * 0.07) / m); for (let c = 0; c < 3; c++) d[i * 3 + c] *= k * (TUNE[n].tint?.[c] ?? 1); } }
   // brightest spot, then the light above the surrounding sky counts as sun
   let bx = 0, by = 0, bv = 0; const lum = (o: number) => d[o] * 0.21 + d[o + 1] * 0.72 + d[o + 2] * 0.07; for (let y = 2; y < H; y++) for (let x = 0; x < w; x++) { const v = lum((y * w + x) * 3); if (v > bv) { bv = v; bx = x; by = y; } }
   const dir = (x: number, y: number) => { const t = ((y + 0.5) / h) * Math.PI, a = ((x + 0.5) / w) * 2 * Math.PI; return [Math.sin(t) * Math.sin(a), Math.cos(t), -Math.sin(t) * Math.cos(a)]; }; const all: number[] = []; for (let y = 0; y < H; y += 8) for (let x = 0; x < w; x += 8) all.push(lum((y * w + x) * 3)); all.sort((a, b) => a - b); const med = all[all.length >> 1], S = dir(bx, by);

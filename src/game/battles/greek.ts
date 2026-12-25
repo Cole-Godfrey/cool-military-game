@@ -3,7 +3,7 @@ import type { Battle } from '../battle.ts';
 export const hydaspes: Battle = {
   id: 'hydaspes', name: 'The Hydaspes', date: 'May 326 BC', day: [5, 21], year: -326, place: 'Jhelum River, Punjab', era: 'Wars of Alexander', men: 12,
   field: {
-    size: 460, geo: [32.825, 73.62, 215, 6], relief: 0.4, biome: 'india', sky: 'broken', sun: 250, wind: 0.5, forest: 0.35, forestKind: ['acacia', 'mango', 'palm'], bushes: 4, rocks: 0.6,
+    size: 460, geo: [32.825, 73.62, 215, 6], relief: 0.4, biome: 'india', sky: 'broken', hours: [15, 17], wind: 0.5, forest: 0.35, forestKind: ['acacia', 'mango', 'palm'], bushes: 4, rocks: 0.6,
     paint: [
       { t: 'river', pts: [[-196, -250], [-188, -120], [-200, 0], [-184, 120], [-196, 250]], w: 58, d: 2.4 }, { t: 'marsh', poly: [[-162, -40], [-138, -20], [-140, 40], [-160, 60]] }, { t: 'road', pts: [[40, -230], [30, -90], [52, 60], [34, 230]], w: 4 },
       { t: 'crop', poly: [[90, -180], [190, -170], [196, -90], [100, -84]], crop: 'stubble' }, { t: 'crop', poly: [[110, 120], [200, 110], [210, 200], [120, 206]], crop: 'wheat' }, { t: 'wood', poly: [[150, -30], [228, -50], [228, 70], [172, 60]], n: 22, kind: 'mango' }, { t: 'trees', at: [[-120, -150], [-110, 140], [80, -120], [-70, 190], [60, 180]], kind: 'acacia' },

@@ -4,7 +4,7 @@ import { advance, at, charge, hold, houses, mine, near, once, plan, props, shape
 export const breitenfeld: Battle = {
   id: 'breitenfeld', name: 'Breitenfeld', date: '17 September 1631', day: [9, 17], year: 1631, place: 'North of Leipzig, Saxony', era: 'Thirty Years\' War', men: 35,
   field: {
-    size: 480, geo: [51.405, 12.36, 190, 6], relief: 0.3, biome: 'meadow', sky: 'gusty', sun: 60, wind: 0.8, weather: 'dust', forest: 0.15, forestKind: ['oak', 'poplar'], bushes: 2, rocks: 0.2,
+    size: 480, geo: [51.405, 12.36, 190, 6], relief: 0.3, biome: 'meadow', sky: 'gusty', hours: [14, 17.6], skies: [{ h: 14, sky: 'gusty' }, { h: 16.3, sky: 'gusty' }, { h: 17.5, sky: 'gold' }], wind: 0.8, weather: 'dust', forest: 0.15, forestKind: ['oak', 'poplar'], bushes: 2, rocks: 0.2,
     edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.85 }, { t: 'ridge', pts: [[-200, 96], [0, 90], [200, 100]], w: 60, h: 4 }],
     paint: [
       { t: 'crop', poly: [[-220, -30], [-70, -34], [-66, 50], [-226, 54]], crop: 'plough' }, { t: 'crop', poly: [[-54, -30], [60, -34], [64, 46], [-50, 50]], crop: 'stubble' }, { t: 'crop', poly: [[76, -34], [226, -30], [230, 56], [80, 48]], crop: 'bare' }, { t: 'crop', poly: [[-200, -170], [-60, -176], [-56, -96], [-204, -90]], crop: 'stubble' }, { t: 'crop', poly: [[60, 110], [210, 116], [206, 190], [66, 186]], crop: 'plough' },
@@ -54,7 +54,7 @@ export const breitenfeld: Battle = {
 export const rocroi: Battle = {
   id: 'rocroi', name: 'Rocroi', date: '19 May 1643', day: [5, 19], year: 1643, place: 'Rocroi, Ardennes', era: 'Thirty Years\' War', men: 28,
   field: {
-    size: 460, geo: [49.905, 4.51, 40, 5], relief: 0.3, biome: 'green', sky: 'sunrise', sun: 60, wind: 0.3, forest: 0.6, forestKind: ['oak', 'birch', 'beech'], bushes: 3, rocks: 0.2,
+    size: 460, geo: [49.905, 4.51, 40, 5], relief: 0.3, biome: 'green', sky: 'sunrise', hours: [4.6, 7], wind: 0.3, forest: 0.6, forestKind: ['oak', 'birch', 'beech'], bushes: 3, rocks: 0.2,
     edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.85 }, { t: 'ridge', pts: [[-160, -66], [0, -60], [160, -70]], w: 50, h: 4 }, { t: 'ridge', pts: [[-160, 86], [0, 80], [160, 90]], w: 50, h: 4 }],
     paint: [
       { t: 'marsh', poly: [[110, -40], [200, -50], [210, 60], [130, 50]] }, { t: 'wood', poly: [[-140, -90], [-220, -110], [-220, 110], [-160, 100], [-130, 40], [-126, -20]], n: 36, kind: 'oak' }, { t: 'wood', poly: [[150, -220], [220, -220], [220, -90], [170, -100]], n: 34, kind: 'birch' }, { t: 'road', pts: [[-40, -230], [-20, -80], [10, 40], [0, 230]], w: 5 }, { t: 'crop', poly: [[-90, 116], [40, 110], [44, 170], [-96, 176]], crop: 'wheat' },
@@ -89,7 +89,7 @@ export const rocroi: Battle = {
         task: 'Break the French army.',
         brief: 'Paris is open if this army goes away. Your tercios are the finest foot soldiers alive and you have put a thousand muskets in the wood on your left as a surprise. More men are due from Luxembourg tomorrow. The boy commanding the French does not look as though he will wait for them.',
         tip: 'Nothing breaks a tercio except being left alone. Keep horse near it on both sides.',
-        zone: [[-110, 40, 130, 180]],
+        zone: [[-110, 40, 130, 180], [-142, -16, -112, 20]],
         start: { t1: plan(hold(), -34, 130), t2: plan(hold(), 0, 130), t3: plan(hold(), 34, 130), m1: plan(hold()), m2: plan(hold()), alb: plan(hold()), ise: plan(hold()), gun: plan(hold()) },
         best: { t1: plan(advance(at(30)), -30, 70, 15), t2: plan(advance(at(30)), 0, 66, 15), t3: plan(advance(at(30)), 30, 70, 15), m1: plan(advance(at(20)), -14, 56, 40), m2: plan(advance(at(20)), 24, 56, 40), alb: plan(charge(near(50)), -86, 80, 25), ise: plan(charge(at(6), [110, -40], [40, -110]), 100, 60, 20), gun: plan(hold(), 0, 46, 5) },
       },
@@ -102,7 +102,7 @@ export const rocroi: Battle = {
 export const naseby: Battle = {
   id: 'naseby', name: 'Naseby', date: '14 June 1645', day: [6, 14], year: 1645, place: 'Northamptonshire, England', era: 'English Civil War', men: 15,
   field: {
-    size: 480, geo: [52.413, -0.99, 350, 4], relief: 0.3, biome: 'green', sky: 'gusty', sun: 118, wind: 0.8, forest: 0.3, forestKind: ['oak', 'beech'], bushes: 3, rocks: 0,
+    size: 480, geo: [52.413, -0.99, 350, 4], relief: 0.3, biome: 'green', sky: 'gusty', hours: [9, 11], wind: 0.8, forest: 0.3, forestKind: ['oak', 'beech'], bushes: 3, rocks: 0,
     edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.85 }, { t: 'ridge', pts: [[-250, -76], [-80, -68], [80, -66], [250, -78]], w: 58, h: 8 }, { t: 'ridge', pts: [[-250, 104], [-60, 96], [80, 98], [250, 108]], w: 56, h: 8 }],
     paint: [
       { t: 'hedge', pts: [[158, -96], [154, -40], [159, 20], [154, 84]] }, { t: 'hedge', pts: [[158, -96], [204, -100]] }, { t: 'hedge', pts: [[154, 84], [214, 90]] }, { t: 'rough', poly: [[-206, -20], [-112, -26], [-106, 36], [-198, 44]] }, { t: 'crop', poly: [[-204, -18], [-120, -24], [-112, 34], [-198, 40]], crop: 'scrub' }, { t: 'crop', poly: [[-90, -170], [-10, -176], [-6, -116], [-86, -110]], crop: 'wheat' }, { t: 'crop', poly: [[20, -178], [110, -172], [104, -118], [24, -114]], crop: 'plough' }, { t: 'crop', poly: [[-60, 140], [40, 136], [44, 196], [-56, 200]], crop: 'wheat' }, { t: 'marsh', poly: [[60, 2], [124, -2], [128, 26], [66, 30]] }, { t: 'river', pts: [[-250, 26], [-170, 12], [-104, 20], [-52, 6], [-10, 16], [44, 6], [92, 16], [150, 4], [250, 22]], w: 2.2, d: 0.5, shallow: true },
@@ -154,7 +154,7 @@ export const naseby: Battle = {
 export const vienna: Battle = {
   id: 'vienna', name: 'Vienna', date: '12 September 1683', day: [9, 12], year: 1683, place: 'Kahlenberg, above Vienna', era: 'Great Turkish War', men: 70,
   field: {
-    size: 500, geo: [48.262, 16.325, 135, 7], relief: 0.4, biome: 'meadow', sky: 'afternoon', sun: 150, wind: 0.6, forest: 0.5, forestKind: ['oak', 'beech', 'autumn'], bushes: 3, rocks: 0.6,
+    size: 500, geo: [48.262, 16.325, 135, 7], relief: 0.4, biome: 'meadow', sky: 'afternoon', hours: [16, 18.2], skies: [{ h: 16, sky: 'afternoon' }, { h: 16.9, sky: 'afternoon' }, { h: 18.1, sky: 'sunset', k: 0.9 }], wind: 0.6, forest: 0.5, forestKind: ['oak', 'beech', 'autumn'], bushes: 3, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 120], r: 190, k: 0.85 }, { t: 'tilt', dir: 180, from: -40, to: 250, h: 34 }],
     paint: [
       { t: 'crop', poly: [[-200, -40], [-60, -44], [-56, 26], [-206, 30]], crop: 'scrub' }, { t: 'crop', poly: [[60, -40], [150, -44], [156, 20], [64, 24]], crop: 'scrub' }, { t: 'wall', pts: [[-200, 34], [-120, 32], [-58, 30]] }, { t: 'wall', pts: [[62, 28], [110, 26], [156, 24]] }, { t: 'road', pts: [[30, -250], [10, -120], [-10, 20], [0, 250]], w: 6 }, { t: 'river', pts: [[210, -250], [196, -90], [206, 60], [200, 250]], w: 14, d: 2 },
@@ -204,7 +204,7 @@ export const vienna: Battle = {
 export const culloden: Battle = {
   id: 'culloden', name: 'Culloden', date: '16 April 1746', day: [4, 16], year: 1746, place: 'Drummossie Moor, near Inverness', era: 'Jacobite Rising', men: 8,
   field: {
-    size: 420, geo: [57.4775, -4.0925, 250, 2.4], relief: 0.4, biome: 'moor', sky: 'storm', sun: 150, wind: 1, weather: 'rain', forest: 0.12, forestKind: ['pine', 'birch'], bushes: 3, rocks: 1,
+    size: 420, geo: [57.4775, -4.0925, 250, 2.4], relief: 0.4, biome: 'moor', sky: 'storm', hours: [12.9, 14.2], wind: 1, weather: 'rain', forest: 0.12, forestKind: ['pine', 'birch'], bushes: 3, rocks: 1,
     edits: [{ t: 'level', at: [0, 0], r: 230, k: 0.75 }],
     paint: [
       { t: 'marsh', poly: [[-130, -10], [-50, -16], [-40, 30], [-120, 36]] }, { t: 'marsh', poly: [[-10, 18], [40, 14], [44, 40], [-6, 44]] }, { t: 'wall', pts: [[92, 130], [90, 40], [92, -30]] }, { t: 'wall', pts: [[92, -30], [200, -34]] }, { t: 'wall', pts: [[92, 60], [200, 58]] }, { t: 'wall', pts: [[-150, 120], [-90, 116]] }, { t: 'road', pts: [[-20, -210], [-26, -80], [-34, 60], [-20, 210]], w: 4 },
@@ -252,7 +252,7 @@ export const culloden: Battle = {
 export const plassey: Battle = {
   id: 'plassey', name: 'Plassey', date: '23 June 1757', day: [6, 23], year: 1757, place: 'Palashi, Bengal', era: 'Seven Years\' War', men: 12,
   field: {
-    size: 480, geo: [23.79, 88.255, 0, 4], relief: 0.1, biome: 'india', sky: 'storm', sun: 215, haze: 1.6, weather: 'rain', wind: 0.6, forest: 0.18, forestKind: ['mango', 'palm'], bushes: 4, rocks: 0,
+    size: 480, geo: [23.79, 88.255, 0, 4], relief: 0.1, biome: 'india', sky: 'storm', hours: [14, 17], haze: 1.6, weather: 'rain', wind: 0.6, forest: 0.18, forestKind: ['mango', 'palm'], bushes: 4, rocks: 0,
     edits: [{ t: 'level', at: [0, 0], r: 260, k: 0.95 }, { t: 'ridge', pts: [[-6, 36], [-10, 60], [6, 76], [32, 74], [44, 56]], w: 6, h: 2.2 }],
     paint: [
       { t: 'sea', edge: 'w', at: 168, wob: 8, wide: 150 }, { t: 'wood', poly: [[-78, -196], [112, -196], [112, -66], [-78, -66]], n: 58, kind: 'mango' }, { t: 'breastwork', pts: [[-82, -58], [16, -60], [114, -58]], style: 'earth' }, { t: 'breastwork', pts: [[-84, -190], [-84, -60]], style: 'earth' },
@@ -304,7 +304,7 @@ export const plassey: Battle = {
 export const leuthen: Battle = {
   id: 'leuthen', name: 'Leuthen', date: '5 December 1757', day: [12, 5], year: 1757, place: 'Leuthen, Silesia', era: 'Seven Years\' War', men: 45,
   field: {
-    size: 480, geo: [51.147, 16.77, 10, 7], relief: 0.3, biome: 'snow', sky: 'frost', sun: 200, wind: 0.4, forest: 0.25, forestKind: ['snowpine', 'bare'], bushes: 1, rocks: 0.1,
+    size: 480, geo: [51.147, 16.77, 10, 7], relief: 0.3, biome: 'snow', sky: 'frost', hours: [13.2, 16.2], skies: [{ h: 13.2, sky: 'frost' }, { h: 14.8, sky: 'frost' }, { h: 15.6, sky: 'sunset', k: 0.85 }, { h: 16.3, sky: 'nightfall', k: 1.15 }], wind: 0.4, forest: 0.25, forestKind: ['snowpine', 'bare'], bushes: 1, rocks: 0.1,
     edits: [{ t: 'level', at: [0, 20], r: 250, k: 0.85 }, { t: 'ridge', pts: [[130, -160], [150, -20], [140, 120]], w: 50, h: 7 }],
     paint: [
       ...houses('frame', [-34, 84, 6], [-50, 96, -12], [-30, 108, 30], [-60, 112, 84], [-44, 124, 4], [-72, 98, -30], [-22, 126, 12], [-70, 130, 60]), { t: 'house', at: [-46, 146], w: 8, l: 16, h: 6, rot: 4, style: 'church' }, { t: 'wall', pts: [[-64, 136], [-28, 134]] }, { t: 'wall', pts: [[-28, 134], [-26, 160]].reverse() as [number, number][] }, { t: 'road', pts: [[-30, -240], [-20, -60], [-40, 100], [-34, 240]], w: 5 }, { t: 'road', pts: [[240, 90], [60, 96], [-40, 102], [-240, 110]], w: 5 },
@@ -352,7 +352,7 @@ export const leuthen: Battle = {
 export const bunkerhill: Battle = {
   id: 'bunkerhill', name: 'Bunker Hill', date: '17 June 1775', day: [6, 17], year: 1775, place: 'Charlestown, Massachusetts', era: 'American Revolution', men: 3,
   field: {
-    size: 420, geo: [42.3762, -71.0608, 130, 1.8], relief: 0.15, biome: 'meadow', sky: 'hot', sun: 40, wind: 0.3, weather: 'ash', forest: 0.12, forestKind: ['oak', 'beech'], bushes: 3, rocks: 0.6,
+    size: 420, geo: [42.3762, -71.0608, 130, 1.8], relief: 0.15, biome: 'meadow', sky: 'hot', hours: [15, 17.3], wind: 0.3, weather: 'ash', forest: 0.12, forestKind: ['oak', 'beech'], bushes: 3, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.95 }, { t: 'hill', at: [-20, -80], r: 110, h: 15, flat: 0.25 }, { t: 'hill', at: [-30, -200], r: 90, h: 18, flat: 0.2 }],
     paint: [
       { t: 'sea', edge: 'w', at: 178, wob: 6 }, { t: 'breastwork', pts: [[-46, -88], [-46, -62], [-10, -56], [6, -62], [6, -86]], style: 'earth' }, { t: 'breastwork', pts: [[8, -66], [54, -70]], style: 'earth' }, { t: 'fence', pts: [[72, -96], [120, -100], [168, -104]] }, { t: 'fence', pts: [[72, -92], [120, -96], [168, -100]] }, { t: 'fence', pts: [[-90, 10], [10, 4], [110, 12]] }, { t: 'fence', pts: [[30, -30], [90, -34], [160, -30]], style: '' },
@@ -400,7 +400,7 @@ export const bunkerhill: Battle = {
 export const trenton: Battle = {
   id: 'trenton', name: 'Trenton', date: '26 December 1776', day: [12, 26], year: 1776, place: 'Trenton, New Jersey', era: 'American Revolution', men: 4,
   field: {
-    size: 400, geo: [40.2215, -74.765, 170, 2], relief: 0.2, biome: 'snow', sky: 'storm', sun: 60, haze: 2.4, wind: 1, weather: 'snow', forest: 0.35, forestKind: ['bare', 'snowpine'], bushes: 1.5, rocks: 0.2,
+    size: 400, geo: [40.2215, -74.765, 170, 2], relief: 0.2, biome: 'snow', sky: 'storm', hours: [8.2, 9.5], haze: 2.4, wind: 1, weather: 'snow', forest: 0.35, forestKind: ['bare', 'snowpine'], bushes: 1.5, rocks: 0.2,
     edits: [{ t: 'level', at: [0, 20], r: 220, k: 0.9 }, { t: 'tilt', dir: 180, from: 30, to: 170, h: 9 }],
     paint: [
       { t: 'road', pts: [[4, -200], [6, -70], [16, 20], [20, 128]], w: 6 }, { t: 'road', pts: [[4, -80], [-20, -50], [-26, 40], [-30, 200]], w: 6 }, { t: 'road', pts: [[-200, 60], [-90, 70], [20, 74]], w: 5 }, { t: 'river', pts: [[-200, 142], [-90, 136], [20, 146], [200, 130]], w: 11, d: 2.2 }, { t: 'bridge', from: [-29, 128], to: [-30, 152], w: 5, style: 'stone' },
@@ -448,7 +448,7 @@ export const trenton: Battle = {
 export const cowpens: Battle = {
   id: 'cowpens', name: 'Cowpens', date: '17 January 1781', day: [1, 17], year: 1781, place: 'Cowpens, South Carolina', era: 'American Revolution', men: 2,
   field: {
-    size: 380, geo: [35.1365, -81.818, 150, 1.6], relief: 0.4, biome: 'prairie', sky: 'sunrise', sun: 40, wind: 0.2, forest: 0.4, forestKind: ['bare', 'pine'], bushes: 2, rocks: 0.1,
+    size: 380, geo: [35.1365, -81.818, 150, 1.6], relief: 0.4, biome: 'prairie', sky: 'sunrise', hours: [7.1, 8.3], wind: 0.2, forest: 0.4, forestKind: ['bare', 'pine'], bushes: 2, rocks: 0.1,
     edits: [{ t: 'level', at: [0, 0], r: 200, k: 0.8 }, { t: 'ridge', pts: [[-140, -66], [0, -62], [140, -68]], w: 44, h: 4.5 }, { t: 'ridge', pts: [[-140, -140], [0, -136], [140, -142]], w: 44, h: 5 }],
     paint: [
       { t: 'road', pts: [[6, -190], [0, -60], [-6, 60], [4, 190]], w: 4 }, { t: 'trees', at: [[-60, -30], [40, -20], [80, -44], [-100, 20], [110, 30], [-30, 46], [60, 60], [-80, -90], [90, -100], [-140, -10], [140, -30], [24, 100], [-50, 110], [-20, -100]], kind: 'bare' }, { t: 'trees', at: [[-120, 60], [130, 80], [-150, -60], [150, 0]], kind: 'pine' }, { t: 'wood', poly: [[-190, 120], [190, 126], [190, 190], [-190, 190]], n: 40, kind: 'bare' }, { t: 'marsh', poly: [[120, -120], [180, -124], [186, -40], [130, -44]] },
@@ -493,7 +493,7 @@ export const cowpens: Battle = {
 export const pyramids: Battle = {
   id: 'pyramids', name: 'The Pyramids', date: '21 July 1798', day: [7, 21], year: 1798, place: 'Embabeh, opposite Cairo', era: 'French Revolutionary Wars', men: 25,
   field: {
-    size: 480, geo: [30.09, 31.19, 190, 6], relief: 0.1, biome: 'desert', sky: 'hot', sun: 170, wind: 0.6, weather: 'dust', forest: 0.06, forestKind: ['palm'], bushes: 1.5, rocks: 0.4,
+    size: 480, geo: [30.09, 31.19, 190, 6], relief: 0.1, biome: 'desert', sky: 'hot', hours: [14.7, 17], wind: 0.6, weather: 'dust', forest: 0.06, forestKind: ['palm'], bushes: 1.5, rocks: 0.4,
     edits: [{ t: 'level', at: [0, 0], r: 260, k: 0.95 }],
     paint: [
       { t: 'sea', edge: 'w', at: 200, wob: 6, wide: 170 }, { t: 'crop', poly: [[110, -200], [186, -200], [188, -30], [120, -36]], crop: 'reeds' }, { t: 'crop', poly: [[60, -180], [104, -184], [108, -60], [66, -56]], crop: 'scrub' }, { t: 'breastwork', pts: [[186, 60], [130, 54], [96, 66]].reverse() as [number, number][], style: 'earth', side: -1 }, ...houses('mud', [136, 90, 4, 7, 7, 3.2], [152, 96, -8, 7, 6, 3], [168, 88, 12, 7, 7, 3.6], [140, 108, 30, 7, 7, 3], [158, 114, 0, 8, 7, 3.4], [174, 108, 8, 7, 7, 3], [126, 122, -14, 7, 6, 3], [148, 130, 6, 7, 7, 3.2]), { t: 'house', at: [162, 134], w: 3.4, l: 3.4, h: 11, rot: 0, style: 'tower' }, { t: 'trees', at: [[120, -40], [128, 20], [116, 80], [180, 40], [176, 128], [130, 140], [100, 100], [188, -60], [112, -100], [150, 146], [96, 130]], kind: 'palm' }, { t: 'road', pts: [[90, -240], [86, -80], [94, 60], [110, 240]], w: 5 }, ...props('tentround', [20, 200], [44, 206], [-10, 210], [70, 196]), ...props('pyramid', [-820, 1180, 0], [-1010, 1230, 0], [-1150, 1200, 0]),
@@ -539,7 +539,7 @@ export const pyramids: Battle = {
 export const austerlitz: Battle = {
   id: 'austerlitz', name: 'Austerlitz', date: '2 December 1805', day: [12, 2], year: 1805, place: 'Pratzen Heights, Moravia', era: 'Napoleonic Wars', men: 40,
   field: {
-    size: 480, geo: [49.128, 16.765, 120, 7], relief: 0.4, biome: 'autumn', sky: 'sunrise', sun: 20, wind: 0.2, haze: 1.7, forest: 0.15, forestKind: ['bare'], bushes: 1.5, rocks: 0.1,
+    size: 480, geo: [49.128, 16.765, 120, 7], relief: 0.4, biome: 'autumn', sky: 'sunrise', hours: [8.2, 11], skies: [{ h: 8.2, sky: 'sunrise', haze: 5 }, { h: 9.4, sky: 'sunrise', haze: 1.5 }], wind: 0.2, haze: 1.7, forest: 0.15, forestKind: ['bare'], bushes: 1.5, rocks: 0.1,
     edits: [{ t: 'level', at: [0, -40], r: 230, k: 0.7 }, { t: 'hill', at: [10, 80], r: 150, rz: 110, h: 20, flat: 0.35 }],
     paint: [
       { t: 'river', pts: [[-240, -120], [-110, -128], [0, -122], [120, -130], [240, -120]], w: 6, d: 0.9, shallow: true }, { t: 'crop', poly: [[-190, -90], [-40, -94], [-36, -20], [-196, -16]], crop: 'plough' }, { t: 'crop', poly: [[20, -94], [170, -90], [174, -14], [26, -20]], crop: 'stubble' }, { t: 'crop', poly: [[-90, 50], [80, 46], [90, 120], [-96, 126]], crop: 'bare' }, { t: 'road', pts: [[-20, -240], [-14, -120], [4, 20], [20, 240]], w: 5 },
@@ -587,7 +587,7 @@ export const austerlitz: Battle = {
 export const neworleans: Battle = {
   id: 'neworleans', name: 'New Orleans', date: '8 January 1815', day: [1, 8], year: 1815, place: 'Chalmette, Louisiana', era: 'War of 1812', men: 6,
   field: {
-    size: 420, geo: [29.9425, -89.9905, 120, 3], relief: 0.05, biome: 'meadow', sky: 'fog', sun: 30, haze: 7, wind: 0.2, forest: 0.5, forestKind: ['bare', 'oak'], bushes: 2, rocks: 0,
+    size: 420, geo: [29.9425, -89.9905, 120, 3], relief: 0.05, biome: 'meadow', sky: 'fog', hours: [7, 8.5], skies: [{ h: 7, sky: 'fog', haze: 7 }, { h: 8.4, sky: 'fog', haze: 3.4 }], haze: 7, wind: 0.2, forest: 0.5, forestKind: ['bare', 'oak'], bushes: 2, rocks: 0,
     edits: [{ t: 'level', at: [0, 0], r: 260, k: 1 }],
     paint: [
       { t: 'sea', edge: 'e', at: 172, wob: 4, wide: 260 }, { t: 'river', pts: [[-172, -42], [-40, -44], [124, -42]], w: 4.4, d: 1.3, shallow: true }, { t: 'breastwork', pts: [[-166, -51], [-40, -53], [124, -51]], style: 'cotton' }, { t: 'crop', poly: [[-140, 20], [100, 16], [104, 110], [-144, 116]], crop: 'stubble' }, { t: 'mud', poly: [[-150, -36], [110, -38], [112, -6], [-152, -2]] },
@@ -633,7 +633,7 @@ export const neworleans: Battle = {
 export const waterloo: Battle = {
   id: 'waterloo', name: 'Waterloo', date: '18 June 1815', day: [6, 18], year: 1815, place: 'Mont-Saint-Jean, Belgium', era: 'Napoleonic Wars', men: 55,
   field: {
-    size: 500, geo: [50.6785, 4.412, 195, 5.5], relief: 0.35, biome: 'green', sky: 'broken', sun: 200, wind: 0.5, forest: 0.25, forestKind: ['beech', 'oak'], bushes: 2, rocks: 0,
+    size: 500, geo: [50.6785, 4.412, 195, 5.5], relief: 0.35, biome: 'green', sky: 'broken', hours: [16, 20.1], skies: [{ h: 16, sky: 'broken' }, { h: 18, sky: 'broken' }, { h: 19.3, sky: 'gold' }, { h: 20.1, sky: 'dusk', k: 0.75 }], wind: 0.5, forest: 0.25, forestKind: ['beech', 'oak'], bushes: 2, rocks: 0,
     edits: [{ t: 'level', at: [0, 10], r: 250, k: 0.8 }, { t: 'ridge', pts: [[-220, -76], [-60, -70], [60, -68], [220, -78]], w: 56, h: 8 }, { t: 'ridge', pts: [[-220, 122], [0, 116], [220, 124]], w: 60, h: 7 }],
     paint: [
       { t: 'road', pts: [[16, -250], [12, -80], [8, 40], [0, 250]], w: 6 }, { t: 'road', pts: [[-250, -86], [-90, -78], [80, -76], [250, -86]], w: 4 }, { t: 'crop', poly: [[-90, -40], [-10, -44], [-14, 60], [-96, 66]], crop: 'wheat' }, { t: 'crop', poly: [[40, -40], [150, -44], [156, 60], [44, 66]], crop: 'wheat' }, { t: 'crop', poly: [[-60, 90], [-10, 86], [-12, 150], [-66, 154]], crop: 'stubble' }, { t: 'crop', poly: [[30, 90], [170, 94], [176, 160], [34, 156]], crop: 'plough' }, { t: 'mud', poly: [[-60, 30], [30, 26], [60, 60], [-50, 70]] },
@@ -684,7 +684,7 @@ export const waterloo: Battle = {
 export const chacabuco: Battle = {
   id: 'chacabuco', name: 'Chacabuco', date: '12 February 1817', day: [2, 12], year: 1817, place: 'North of Santiago, Chile', era: 'Spanish American wars of independence', men: 5,
   field: {
-    size: 460, geo: [-32.995, -70.69, 185, 3.5], relief: 0.4, biome: 'mexico', sky: 'summer', sun: 250, wind: 0.4, forest: 0.1, forestKind: ['acacia', 'cypress'], bushes: 9, rocks: 3,
+    size: 460, geo: [-32.995, -70.69, 185, 3.5], relief: 0.4, biome: 'mexico', sky: 'summer', hours: [9.5, 11.5], wind: 0.4, forest: 0.1, forestKind: ['acacia', 'cypress'], bushes: 9, rocks: 3,
     edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.8 }, { t: 'hill', at: [-104, 112], r: 58, h: 19, flat: 0.15 }, { t: 'hill', at: [112, 104], r: 60, h: 23, flat: 0.15 }, { t: 'ridge', pts: [[-60, 92], [0, 82], [70, 90]], w: 34, h: 5 }, { t: 'hill', at: [-200, -90], r: 74, h: 30, flat: 0.1 }, { t: 'hill', at: [196, -80], r: 80, h: 32, flat: 0.1 }, { t: 'tilt', dir: 180, from: 60, to: 210, h: 16 }],
     paint: [
       { t: 'road', pts: [[30, -230], [16, -140], [-6, -40], [8, 60], [0, 230]], w: 4.5 }, { t: 'river', pts: [[-230, 20], [-110, 34], [-20, 26], [90, 40], [230, 30]], w: 3, d: 0.7, shallow: true }, { t: 'rough', poly: [[-130, -30], [-40, -36], [-34, 16], [-124, 20]] }, { t: 'crop', poly: [[-40, 160], [50, 164], [46, 212], [-44, 208]], crop: 'wheat' },
@@ -732,7 +732,7 @@ export const chacabuco: Battle = {
 export const alamo: Battle = {
   id: 'alamo', name: 'The Alamo', date: '6 March 1836', day: [3, 6], year: 1836, place: 'San Antonio de Béxar, Texas', era: 'Texas Revolution', men: 1,
   field: {
-    size: 340, geo: [29.4258, -98.4861, 0, 1], relief: 0.1, biome: 'prairie', sky: 'dawn', sun: 285, wind: 0.25, forest: 0.12, forestKind: ['poplar', 'oak'], bushes: 4, rocks: 0.5,
+    size: 340, geo: [29.4258, -98.4861, 0, 1], relief: 0.1, biome: 'prairie', sky: 'dawn', hours: [5.3, 6.75], skies: [{ h: 5.3, sky: 'moon', k: 1.2, moon: [255, 28] }, { h: 5.75, sky: 'moon', k: 1.5, low: 0.3, moon: [258, 24] }, { h: 6.25, sky: 'dawn', k: 0.5 }, { h: 6.75, sky: 'dawn' }], wind: 0.25, forest: 0.12, forestKind: ['poplar', 'oak'], bushes: 4, rocks: 0.5,
     edits: [{ t: 'level', at: [0, 0], r: 200, k: 0.95 }],
     paint: [
       // north, west and south walls, the log palisade, then the yard behind the long barracks
@@ -759,7 +759,7 @@ export const alamo: Battle = {
         task: 'Hold the plaza until sunrise.',
         brief: 'You have an old mission with a quarter of a mile of wall round it and fewer than two hundred men to put on the wall. The Mexican army has been shelling you for twelve days. A red flag flies from the church in town, which means no prisoners. The guns stopped last night so that everyone would sleep, and it worked. It is half past five and there is something moving in the dark on the north side.',
         tip: 'There are not enough of you to man every wall. The north side is the weakest and they know it. Keep men in the middle of the plaza, because somewhere they will get over.',
-        zone: [[-22, -66, 24, 44], [-52, -44, -34, 12], [-33, -66, -14, -46]],
+        zone: [[-22, -71, 24, 44], [-52, -44, -34, 12], [-33, -66, -14, -46]],
         start: { tra: plan(hold(), -8, -14, 18), wes: plan(hold(), 10, -14, 18, 90), low: plan(hold(), 0, -26, 16, 180), cro: plan(hold(), -8, -50, 14, 180), lon: plan(hold(), -8, 4, 18), gon: plan(hold(), 6, 14, 18), g1: plan(hold(), 0, 28, 2), g2: plan(hold(), 14, -46, 1, 180), g3: plan(hold(), -16, -56, 1, 180) },
         best: { tra: plan(hold(), 0, 44, 36), wes: plan(hold(), 24, 0, 22, 90), low: plan(hold(), 8, -68, 20, 180), cro: plan(hold(), -24, -66, 16, 180), lon: plan(hold(once('tra', 'breaks'), [0, 0]), -18, 32, 14, 300), gon: plan(hold(once('tra', 'fights'), [0, 36]), 0, 8, 26), g1: plan(hold(), 12, 42, 2), g2: plan(hold(), 21, 36, 1, 0), g3: plan(hold(), -28, -64, 1, 180) },
       },

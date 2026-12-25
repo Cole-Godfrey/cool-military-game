@@ -1,6 +1,7 @@
 // the sky, the light it gives, and how both move on while a battle is fought.
 import * as THREE from 'three';
 import type { Turn } from '../world/field.ts';
+import { sunAt } from '../world/sun.ts';
 import type { Shared } from './crowd.ts';
 import { GROUND, HEAD, LIGHT, LIGHT_UNIFORMS, NOISE } from './glsl.ts';
 
@@ -16,7 +17,8 @@ export class HillShade {
 }
 
 export interface SkyInfo { gain: number; gamma: number; sun: [number, number, number]; sunCol: [number, number, number]; sh: [number, number, number][]; haze: [number, number, number]; wb: [number, number, number]; disc: number; stars?: number }
-interface Look { t: number; tex: THREE.Texture; yaw: number; az: number; el: number; sun: number[]; sh: number[][]; haze: number[]; gain: number; lum: number; cloud: number; stars: number; disc: number; wb: number[] }
+interface Look { h: number; tex: THREE.Texture; yaw: number; own: THREE.Vector3; moon?: [number, number]; sun: number[]; sh: number[][]; haze: number[]; gain: number; lum: number; cloud: number; stars: number; disc: number; warm: number; wb: number[]; fog: number }
+export interface Spot { lat: number; bearing: number; day: number } // where and when the field is, and which way its far side lies
 // how much shade passing clouds throw under each sky
 const CLOUD: Record<string, number> = { cumulus: 0.72, bright: 0.45, summer: 0.6, gusty: 0.7, afternoon: 0.5, broken: 0.72, gold: 0.3, cirrus: 0.2, noon: 0.25, storm: 0.55, ember: 0.25, evening: 0.2, frost: 0.2, winter: 0.35 };
 let cloudTex: THREE.Texture | undefined;
@@ -24,7 +26,7 @@ function clouds(): THREE.Texture { if (cloudTex) return cloudTex; const S = 256,
 // two photos at once while one sky turns into the next. a sun that is in the photo but has moved on is clipped away
 const PANO = `uniform sampler2D uPanoA, uPanoB; uniform vec4 uMix; uniform vec3 uCap; // brightness and turn of each photo; clip of each, gamma
 vec3 pano(vec2 a){ vec3 c = vec3(0.); if (uMix.x > 0.) c += min(pow(textureLod(uPanoA, vec2(fract(a.x + uMix.z), a.y), 0.).rgb, vec3(uCap.z)), vec3(uCap.x)) * uMix.x; if (uMix.y > 0.) c += min(pow(textureLod(uPanoB, vec2(fract(a.x + uMix.w), a.y), 0.).rgb, vec3(uCap.z)), vec3(uCap.y)) * uMix.y; return c; }`;
-const lum = (v: number[]) => v[0] * 0.21 + v[1] * 0.72 + v[2] * 0.07;
+const lum = (v: number[]) => v[0] * 0.21 + v[1] * 0.72 + v[2] * 0.07, RED = [0.12, 0.42, 0.72]; // what the air takes out of the light of a low sun
 
 export class Sky {
   mesh: THREE.Mesh; wb: [number, number, number] = [1, 1, 1]; private small: THREE.WebGLRenderTarget; private mat: THREE.RawShaderMaterial; private blur!: Pass; private looks: Look[] = []; private at = -1; private drawn = -1; private r!: THREE.WebGLRenderer; private bounce = [0, 0, 0]; private U: Shared;
@@ -35,25 +37,33 @@ export class Sky {
       if (uStars > 0. && d.y > .02) { vec3 a = abs(d), q = d / max(a.x, max(a.y, a.z)); vec2 g = (a.x >= a.y && a.x >= a.z ? q.yz + 3. * sign(d.x) : a.y >= a.z ? q.xz + 7. : q.xy + 11. * sign(d.z)) * 74. + 900., id = floor(g), at = fract(g) - .5 - (vec2(vh(id + 3.1), vh(id + 7.7)) - .5) * .7; float lit = pow(vh(id), 9.); c += mix(vec3(1., .86, .7), vec3(.75, .87, 1.), vh(id + 5.3)) * smoothstep(.05 + .06 * lit, .0, length(at)) * lit * 1.5 * uStars * smoothstep(.02, .2, d.y); }
       float hz = exp(-max(d.y, 0.) * uEdge.x); c = mix(c, min(mix(uFogCol, skyMap(normalize(vec3(d.x, max(d.y, 0.) + .06, d.z)), 5.), .6), vec3(1.05)) + uSunCol * pow(s, 8.) * .04, hz * uEdge.y); /* the same colour the fog has, so the ground ends without a line */ o = vec4(c + (hash12(gl_FragCoord.xy) - .5) * .004, 1.); }`, uniforms: { ...shared, ...this.U, uInvVP: { value: new THREE.Matrix4() }, uEdge: { value: new THREE.Vector2(26, 0.4) }, uDisc: { value: 1 }, uStars: { value: 0 } } }); this.mesh = new THREE.Mesh(full(), this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 4;
   }
-  async load(r: THREE.WebGLRenderer, bounce: number[], haze: number, turns: Turn[]) {
-    const all: Record<string, SkyInfo> = await (await fetch('/assets/sky/index.json')).json(), pics: Record<string, Promise<THREE.Texture>> = {}, sh = this.shared; this.r = r; this.bounce = bounce; this.at = this.drawn = -1;
+  // spot is missing on the preview pages, where the sun stays put: clockwise from straight ahead, in degrees
+  async load(r: THREE.WebGLRenderer, bounce: number[], haze: number, turns: Turn[], spot?: Spot, still = 140) {
+    const all: Record<string, SkyInfo> = await (await fetch('/assets/sky/index.json')).json(), pics: Record<string, Promise<THREE.Texture>> = {}, turned: Record<string, number> = {}, sh = this.shared; this.r = r; this.bounce = bounce; this.at = this.drawn = -1; this.spot = spot;
     const pic = async (name: string) => { const bmp = await createImageBitmap(await (await fetch(`/assets/sky/${name}.avif`)).blob(), { colorSpaceConversion: 'none' }), t = new THREE.Texture(bmp as any); t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.flipY = false; t.needsUpdate = true; return t; };
-    this.looks = await Promise.all(turns.map(async (q): Promise<Look> => {
-      const k = all[q.sky], sun = k.sunCol[0] < 0.1 ? [0.3, 0.27, 0.22] : k.sunCol, tex = await (pics[q.sky] ??= pic(q.sky)), sky = lum(k.sh[0]) + lum(k.sh[1]), sl = lum(sun); let g = 1, sk = 1; if (k.disc && sl > sky * 5) { g = 1 / (sky * (5 * Math.max(k.sun[1], 0.25) + 1)); sk = (sky * g * 5) / sl; } // a very bright sun is held back, as a camera would
-      const az0 = Math.atan2(k.sun[0], -k.sun[2]), az = q.sun === undefined ? az0 : Math.atan2(-Math.sin(q.sun * DEG), -Math.cos(q.sun * DEG)), c = Math.cos(az - az0), s = Math.sin(az - az0), b = q.k ?? 1, amb = k.sh.map(v => v.map(e => e * g * b)), Z = amb[2], X = amb[3]; amb[2] = X.map((x, i) => x * s + Z[i] * c); amb[3] = X.map((x, i) => x * c - Z[i] * s);
-      return { t: q.t, tex, yaw: (az0 - az) / (2 * Math.PI), az, el: q.el === undefined ? Math.asin(k.sun[1]) : q.el * DEG, sun: sun.map(v => v * sk * b * (q.low ?? 1)), sh: amb, haze: k.haze.map(v => v * g * b), gain: k.gain * g * b, lum: lum(amb[0]), cloud: CLOUD[q.sky] ?? 0, stars: q.stars ?? k.stars ?? 0, disc: k.disc && k.sunCol[0] > 0.02 ? 1 : 0, wb: k.wb };
-    }));
-    sh.uCloud.value = clouds(); (sh.uCloudK.value as THREE.Vector4).set(0.13, 0.37, 1 / 430, 0); (sh.uFog.value as THREE.Vector4).set(0.00026 * haze, 0.009, 0, 1); this.mat.uniforms.uEdge.value.set(26 / Math.max(0.5, haze), 1 - Math.exp(-0.43 * haze)); this.U.uCap.value.z = all[turns[0].sky].gamma; sh.uSkyYaw.value = 0; sh.uSkyGain.value = 1; sh.uSky.value = this.small.texture;
-    this.blur ??= new Pass(`${PANO} uniform vec3 uFloor; void main(){ vec3 c = pano(vec2(v.x, min(v.y * 2., .985))); if (v.y >= .5) c = mix(c, uFloor, smoothstep(.5, .56, v.y)); o = vec4(min(c, vec3(24.)), 1.); }`, { ...this.U, uFloor: sh.uGroundCol }); this.turn(0);
+    this.still = [still * DEG, Math.asin(all[turns[0].sky].sun[1])]; const texs = await Promise.all(turns.map(q => (pics[q.sky] ??= pic(q.sky))));
+    this.looks = turns.map((q, n): Look => {
+      const k = all[q.sky], [az, el] = q.moon ? this.moonlight(q.moon) : this.where(q.h), sun = k.sunCol[0] < 0.1 ? [0.3, 0.27, 0.22] : k.sunCol, sky = lum(k.sh[0]) + lum(k.sh[1]), sl = lum(sun); let g = 1, sk = 1; if (k.disc && sl > sky * 5) { g = 1 / (sky * (5 * Math.max(Math.sin(el), 0.25) + 1)); sk = (sky * g * 5) / sl; } // a very bright sun is held back, as a camera would
+      const az0 = Math.atan2(k.sun[0], -k.sun[2]), rot = (turned[q.sky] ??= Math.atan2(-Math.sin(az), -Math.cos(az)) - az0), c = Math.cos(rot), s = Math.sin(rot), b = q.k ?? 1, amb = k.sh.map(v => v.map(e => e * g * b)), Z = amb[2], X = amb[3]; amb[2] = X.map((x, i) => x * s + Z[i] * c); amb[3] = X.map((x, i) => x * c - Z[i] * s); // the photo is turned so that its sun stands where ours is, once
+      return { h: q.h, tex: texs[n], yaw: -rot / (2 * Math.PI), own: new THREE.Vector3(Math.sin(az0 + rot) * Math.hypot(k.sun[0], k.sun[2]), k.sun[1], -Math.cos(az0 + rot) * Math.hypot(k.sun[0], k.sun[2])), moon: q.moon && [az, el], sun: sun.map(v => v * sk * b * (q.low ?? 1)), sh: amb, haze: k.haze.map(v => v * g * b), gain: k.gain * g * b, lum: lum(amb[0]), cloud: CLOUD[q.sky] ?? 0, stars: q.stars ?? k.stars ?? 0, disc: q.moon ? 0.25 : k.disc && k.sunCol[0] > 0.02 ? 1 : 0, warm: k.disc, wb: k.wb, fog: q.haze ?? haze };
+    });
+    sh.uCloud.value = clouds(); (sh.uCloudK.value as THREE.Vector4).set(0.13, 0.37, 1 / 430, 0); this.U.uCap.value.z = all[turns[0].sky].gamma; sh.uSkyYaw.value = 0; sh.uSkyGain.value = 1; sh.uSky.value = this.small.texture;
+    this.blur ??= new Pass(`${PANO} uniform vec3 uFloor; void main(){ vec3 c = pano(vec2(v.x, min(v.y * 2., .985))); if (v.y >= .5) c = mix(c, uFloor, smoothstep(.5, .56, v.y)); o = vec4(min(c, vec3(24.)), 1.); }`, { ...this.U, uFloor: sh.uGroundCol }); this.turn(turns[0].h);
   }
-  // the light at second t of the fight
-  turn(t: number) {
-    const K = this.looks; let i = 0; while (i < K.length - 2 && t >= K[i + 1].t) i++; const a = K[i], b = K[Math.min(i + 1, K.length - 1)], f = a === b ? 0 : Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))); if (i + f === this.at) return; this.at = i + f;
-    const sh = this.shared, mix = (p: number, q: number) => p + (q - p) * f, geo = (p: number, q: number) => Math.exp(mix(Math.log(Math.max(p, 1e-4)), Math.log(Math.max(q, 1e-4)))), S = sh.uSh.value as THREE.Vector3[], sun = sh.uSunCol.value as THREE.Vector3, dir = sh.uSunDir.value as THREE.Vector3; let da = b.az - a.az; da -= 2 * Math.PI * Math.round(da / (2 * Math.PI)); const az = a.az + da * f, el = mix(a.el, b.el); dir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
-    for (let c = 0; c < 3; c++) { const s0 = geo(a.sh[0][c], b.sh[0][c]); sun.setComponent(c, mix(a.sun[c], b.sun[c])); S[0].setComponent(c, s0); for (let j = 1; j < 4; j++) S[j].setComponent(c, s0 * mix(a.sh[j][c] / a.sh[0][c], b.sh[j][c] / b.sh[0][c])); sh.uFogCol.value.setComponent(c, geo(a.haze[c], b.haze[c])); sh.uGroundCol.value.setComponent(c, this.bounce[c] * (sun.getComponent(c) * Math.max(dir.y, 0) * 0.8 + s0 + S[1].getComponent(c)) * 0.95); this.wb[c] = mix(a.wb[c], b.wb[c]); }
-    const L = geo(a.lum, b.lum), cap = (k: Look) => { if (!k.disc) return 1; const q = Math.acos(Math.min(1, Math.sin(k.el) * dir.y + Math.cos(k.el) * Math.cos(el) * Math.cos(k.az - az))) / DEG, m = Math.min(1, q / 5); return 1 - m * m * (3 - 2 * m) * 0.84; }, u = this.mat.uniforms;
-    this.U.uPanoA.value = a.tex; this.U.uPanoB.value = b.tex; this.U.uMix.value.set((a.gain * L * (1 - f)) / a.lum, (b.gain * L * f) / b.lum, a.yaw, b.yaw); this.U.uCap.value.x = cap(a); this.U.uCap.value.y = cap(b); u.uStars.value = mix(a.stars, b.stars); u.uDisc.value = mix(a.disc, b.disc); sh.uCloudK.value.w = mix(a.cloud, b.cloud);
-    if (Math.abs(this.at - this.drawn) > 0.012 || f === 1) { this.drawn = this.at; this.blur.run(this.r, this.small); }
+  private spot?: Spot; private still: [number, number] = [0, 1];
+  // clockwise from straight ahead, and height
+  private where(h: number): [number, number] { const s = this.spot; if (!s) return this.still; const [az, el] = sunAt(s.lat, s.day, h); return [az - s.bearing * DEG, el]; }
+  private moonlight([az, el]: [number, number]): [number, number] { return [(az - (this.spot?.bearing ?? 0)) * DEG, el * DEG]; }
+  // the light at some hour of the day
+  turn(h: number) {
+    if (h === this.at) return; this.at = h; const K = this.looks; let i = 0; while (i < K.length - 2 && h >= K[i + 1].h) i++; const a = K[i], b = K[Math.min(i + 1, K.length - 1)], f = a === b ? 0 : Math.max(0, Math.min(1, (h - a.h) / (b.h - a.h)));
+    const sh = this.shared, mix = (p: number, q: number) => p + (q - p) * f, geo = (p: number, q: number) => Math.exp(mix(Math.log(Math.max(p, 1e-4)), Math.log(Math.max(q, 1e-4)))), S = sh.uSh.value as THREE.Vector3[], sun = sh.uSunCol.value as THREE.Vector3, dir = sh.uSunDir.value as THREE.Vector3;
+    // the light that throws shadows: sun or moon, and through the dark from one to the other
+    const night = f < 0.5 ? a.moon : b.moon, swap = !a.moon !== !b.moon, wa = swap ? Math.max(0, 1 - 2 * f) : 1 - f, wb = swap ? Math.max(0, 2 * f - 1) : f; let [az, el] = night ? (swap || !a.moon || !b.moon ? night : [mix(a.moon[0], b.moon[0]), mix(a.moon[1], b.moon[1])]) : this.where(h); const up = Math.max(0, Math.min(1, (el / DEG + 0.8) / 5)), risen = night ? 1 : up * up * (3 - 2 * up), red = night ? 0 : Math.max(0, Math.min(1, (13 - el / DEG) / 12)) * mix(a.warm, b.warm); el = Math.max(el, 0.03); dir.set(-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    for (let c = 0; c < 3; c++) { const s0 = geo(a.sh[0][c], b.sh[0][c]); sun.setComponent(c, (a.sun[c] * wa + b.sun[c] * wb) * risen * (1 - red * RED[c])); S[0].setComponent(c, s0); for (let j = 1; j < 4; j++) S[j].setComponent(c, s0 * mix(a.sh[j][c] / a.sh[0][c], b.sh[j][c] / b.sh[0][c])); sh.uFogCol.value.setComponent(c, geo(a.haze[c], b.haze[c])); sh.uGroundCol.value.setComponent(c, this.bounce[c] * (sun.getComponent(c) * dir.y * 0.8 + s0 + S[1].getComponent(c)) * 0.95); this.wb[c] = mix(a.wb[c], b.wb[c]); }
+    const L = geo(a.lum, b.lum), same = a.tex === b.tex && a.yaw === b.yaw, fog = geo(a.fog, b.fog), u = this.mat.uniforms, cap = (k: Look) => { if (!k.warm) return 1; const q = k.moon ? 1 : Math.min(1, k.own.angleTo(dir) / DEG / 5); return 1 - q * q * (3 - 2 * q) * 0.55; };
+    this.U.uPanoA.value = a.tex; this.U.uPanoB.value = b.tex; this.U.uMix.value.set(same ? L * mix(a.gain / a.lum, b.gain / b.lum) : (a.gain * L * (1 - f)) / a.lum, same ? 0 : (b.gain * L * f) / b.lum, a.yaw, b.yaw); this.U.uCap.value.x = cap(a); this.U.uCap.value.y = cap(b); u.uStars.value = mix(a.stars, b.stars); u.uDisc.value = mix(a.disc, b.disc); sh.uCloudK.value.w = mix(a.cloud, b.cloud); (sh.uFog.value as THREE.Vector4).set(0.00026 * fog, 0.009, 0, 1); u.uEdge.value.set(26 / Math.max(0.5, fog), 1 - Math.exp(-0.43 * fog));
+    if (Math.abs(i + f - this.drawn) > 0.012 || f === 1) { this.drawn = i + f; this.blur.run(this.r, this.small); }
   }
   update(inv: THREE.Matrix4) { this.mat.uniforms.uInvVP.value.copy(inv); }
 }

@@ -5,7 +5,7 @@ import { advance, at, charge, hold, houses, mine, near, once, plan, props, shell
 export const balaclava: Battle = {
   id: 'balaclava', name: 'Balaclava', date: '25 October 1854', day: [10, 25], year: 1854, place: 'North Valley, Crimea', era: 'Crimean War', men: 2,
   field: {
-    size: 500, geo: [44.545, 33.635, 80, 4], relief: 0.3, biome: 'steppe', sky: 'afternoon', sun: 60, wind: 0.5, forest: 0.08, forestKind: ['oak', 'bush'], bushes: 4, rocks: 1.5,
+    size: 500, geo: [44.545, 33.635, 80, 4], relief: 0.3, biome: 'steppe', sky: 'afternoon', hours: [11.2, 12.2], wind: 0.5, forest: 0.08, forestKind: ['oak', 'bush'], bushes: 4, rocks: 1.5,
     edits: [{ t: 'level', at: [0, 0], r: 260, k: 0.8 }, { t: 'ridge', pts: [[150, -230], [140, -60], [146, 90], [130, 230]], w: 76, h: 19 }, { t: 'ridge', pts: [[-156, -230], [-146, -60], [-150, 90], [-134, 230]], w: 76, h: 17 }],
     paint: [
       { t: 'breastwork', pts: [[-158, 28], [-140, 24], [-124, 34]], style: 'earth', side: 1 }, { t: 'breastwork', pts: [[-160, -60], [-142, -64], [-126, -54]], style: 'earth', side: 1 }, { t: 'road', pts: [[-190, -240], [-150, -60], [-154, 90], [-130, 240]], w: 5 }, { t: 'crop', poly: [[-60, -60], [40, -66], [50, 20], [-54, 24]], crop: 'scrub' }, { t: 'crop', poly: [[-90, 110], [90, 106], [94, 170], [-96, 174]], crop: 'stubble' },
@@ -52,7 +52,7 @@ export const balaclava: Battle = {
 export const littlebighorn: Battle = {
   id: 'littlebighorn', name: 'Greasy Grass', date: '25 June 1876', day: [6, 25], year: 1876, place: 'Little Bighorn River, Montana', era: 'Great Sioux War', men: 1,
   field: {
-    size: 420, geo: [45.57, -107.434, 60, 2], relief: 0.55, biome: 'prairie', sky: 'cumulus', sun: 70, wind: 0.7, weather: 'dust', forest: 0.03, forestKind: ['poplar'], bushes: 6, rocks: 0.3,
+    size: 420, geo: [45.57, -107.434, 60, 2], relief: 0.55, biome: 'prairie', sky: 'cumulus', hours: [16, 17.5], wind: 0.7, weather: 'dust', forest: 0.03, forestKind: ['poplar'], bushes: 6, rocks: 0.3,
     edits: [{ t: 'level', at: [0, -100], r: 130, k: 0.7 }, { t: 'ridge', pts: [[120, 40], [60, 70], [0, 96], [-60, 124]], w: 50, h: 13 }, { t: 'cut', pts: [[-60, -90], [-50, -20], [-30, 40]], w: 6, d: 2.4, soft: 10 }],
     paint: [
       { t: 'river', pts: [[-210, -150], [-110, -166], [-30, -146], [60, -166], [210, -150]], w: 14, d: 1.4, fords: [[0, -152, 26], [-120, -165, 20]] }, { t: 'trees', at: [[-150, -172], [-90, -184], [-60, -170], [40, -180], [90, -176], [150, -170], [-30, -186], [120, -190]], kind: 'poplar' }, { t: 'rough', poly: [[-90, -40], [-10, -46], [6, 30], [-80, 40]] }, { t: 'crop', poly: [[20, -70], [120, -80], [130, 0], [30, 10]], crop: 'scrub' },
@@ -97,7 +97,7 @@ export const littlebighorn: Battle = {
 export const isandlwana: Battle = {
   id: 'isandlwana', name: 'Isandlwana', date: '22 January 1879', day: [1, 22], year: 1879, place: 'Zululand, South Africa', era: 'Anglo-Zulu War', men: 8,
   field: {
-    size: 480, geo: [-28.3565, 30.655, 45, 4], relief: 0.2, biome: 'africa', sky: 'bright', sun: 318, wind: 0.5, forest: 0.03, forestKind: ['acacia'], bushes: 6, rocks: 5,
+    size: 480, geo: [-28.3565, 30.655, 45, 4], relief: 0.2, biome: 'africa', sky: 'bright', hours: [12.4, 15.2], skies: [{ h: 12.4, sky: 'bright' }, { h: 13.6, sky: 'bright' }, { h: 14.2, sky: 'bright', k: 0.4 }, { h: 14.65, sky: 'bright', k: 0.4 }, { h: 15.2, sky: 'bright' }], wind: 0.5, forest: 0.03, forestKind: ['acacia'], bushes: 6, rocks: 5,
     edits: [
       { t: 'level', at: [0, 0], r: 250, k: 0.85 }, { t: 'tilt', dir: 180, from: 10, to: 150, h: 9 }, { t: 'hill', at: [30, -190], r: 64, rz: 50, h: 20, flat: 0.1 }, { t: 'hill', at: [38, -193], r: 38, rz: 20, h: 25, flat: 0.5, crag: 1 }, { t: 'hill', at: [14, -191], r: 19, rz: 17, h: 22, flat: 0.4, crag: 1 }, { t: 'hill', at: [-52, -188], r: 26, h: 11 }, { t: 'ridge', pts: [[-250, 226], [-80, 210], [70, 206], [250, 190]], w: 64, h: 17 }, { t: 'hill', at: [212, -20], r: 62, h: 18 }, { t: 'hill', at: [-168, 122], r: 34, h: 24 },
       { t: 'cut', pts: [[-236, 6], [-170, 24], [-110, 40], [-58, 70], [-30, 120]], w: 5, d: 1.7, soft: 2, wild: 0.6 }, { t: 'cut', pts: [[84, 160], [70, 60], [96, -20]], w: 4, d: 1.1, soft: 2, wild: 0.6 },
@@ -153,11 +153,12 @@ export const isandlwana: Battle = {
 export const rorkesdrift: Battle = {
   id: 'rorkesdrift', name: 'Rorke\'s Drift', date: '22 January 1879', day: [1, 22], year: 1879, place: 'Buffalo River, Natal', era: 'Anglo-Zulu War', men: 1,
   field: {
-    size: 340, geo: [-28.358, 30.535, 330, 1.6], relief: 0.3, biome: 'africa', sky: 'evening', sun: 70, wind: 0.3, forest: 0.08, forestKind: ['acacia'], bushes: 6, rocks: 3,
+    size: 340, geo: [-28.358, 30.535, 330, 1.6], relief: 0.3, biome: 'africa', sky: 'evening', hours: [16.6, 29.3], skies: [{ h: 16.6, sky: 'evening' }, { h: 18, sky: 'evening' }, { h: 18.7, sky: 'dusk', k: 0.6 }, { h: 19.6, sky: 'nightfall' }, { h: 20.6, sky: 'night' }, { h: 27.4, sky: 'night' }, { h: 29.3, sky: 'dawn', k: 0.6 }], wind: 0.3, forest: 0.08, forestKind: ['acacia'], bushes: 6, rocks: 3,
     edits: [{ t: 'level', at: [0, 0], r: 170, k: 0.85 }, { t: 'hill', at: [10, -170], r: 90, h: 34, flat: 0.1 }, { t: 'tilt', dir: 180, from: -30, to: -18, h: 1.2 }],
     paint: [
       { t: 'house', at: [32, -2], w: 7, l: 18, h: 3, rot: 90, style: 'mission' }, { t: 'house', at: [-30, -6], w: 7, l: 20, h: 3.4, rot: 90, style: 'mission' }, { t: 'breastwork', pts: [[-20, 16], [44, 15]], style: 'mealie' }, { t: 'breastwork', pts: [[-20, -10], [24, -8]].reverse() as [number, number][], style: 'mealie' }, { t: 'breastwork', pts: [[-6, -9], [-7, 15]].reverse() as [number, number][], style: 'bags' }, { t: 'breastwork', pts: [[44, 15], [43, 2]], style: 'mealie' },
       { t: 'wall', pts: [[-56, 18], [-22, 17], [-21, 2]] }, { t: 'wall', pts: [[-56, 18], [-57, 3], [-42, 2]].reverse() as [number, number][] }, { t: 'road', pts: [[170, 50], [60, 40], [-40, 36], [-170, 44]], w: 5 }, { t: 'trees', at: [[30, 46], [44, 50], [58, 46], [22, 54], [70, 56]], kind: 'acacia' }, { t: 'rough', poly: [[-110, 60], [120, 56], [130, 110], [-116, 116]] }, ...props('wagon', [4, -11, 90], [14, -10, 90]), ...props('tent', [-60, -30], [-72, -34], [-60, -42]), ...props('sacks', [-14, 4], [-12, -2], [2, 2]), ...props('ammo', [-10, 8]),
+      ...([[39, 17.8], [35.5, 18.2], [31.5, 18.7], [27, 19.4]] as const).map(([x, from]): Paint => ({ t: 'prop', at: [x, -2], kind: 'blaze', rot: 0, up: 5.5, s: 1.35, from })),
     ],
   },
   sides: [
@@ -199,7 +200,7 @@ export const rorkesdrift: Battle = {
 export const adwa: Battle = {
   id: 'adwa', name: 'Adwa', date: '1 March 1896', day: [3, 1], year: 1896, place: 'Adwa, Tigray', era: 'First Italo-Ethiopian War', men: 25,
   field: {
-    size: 500, geo: [14.175, 38.93, 80, 10], relief: 0.35, biome: 'africa', sky: 'sunrise', sun: 30, wind: 0.4, forest: 0.12, forestKind: ['acacia', 'cypress'], bushes: 5, rocks: 4,
+    size: 500, geo: [14.175, 38.93, 80, 10], relief: 0.35, biome: 'africa', sky: 'sunrise', hours: [6.2, 9], skies: [{ h: 6.2, sky: 'sunrise' }, { h: 7.4, sky: 'sunrise' }, { h: 8.6, sky: 'clear' }], wind: 0.4, forest: 0.12, forestKind: ['acacia', 'cypress'], bushes: 5, rocks: 4,
     edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.7 }, { t: 'hill', at: [-70, 40], r: 40, h: 14, flat: 0.15 }, { t: 'hill', at: [60, 110], r: 52, h: 17, flat: 0.2 }, { t: 'hill', at: [170, 30], r: 60, h: 24, flat: 0.1 }, { t: 'hill', at: [-180, -30], r: 60, h: 26, flat: 0.1 }],
     paint: [
       { t: 'road', pts: [[-10, -250], [-20, -100], [10, 20], [-10, 130], [0, 250]], w: 5 }, { t: 'river', pts: [[-250, -130], [-90, -140], [40, -126], [250, -140]], w: 5, shallow: true, d: 0.7 }, { t: 'crop', poly: [[20, -90], [130, -96], [134, -20], [24, -16]], crop: 'stubble' }, { t: 'crop', poly: [[-150, -100], [-50, -104], [-46, -40], [-154, -36]], crop: 'bare' }, { t: 'rough', poly: [[-40, 60], [30, 56], [34, 120], [-36, 126]] },
@@ -245,7 +246,7 @@ export const adwa: Battle = {
 export const beersheba: Battle = {
   id: 'beersheba', name: 'Beersheba', date: '31 October 1917', day: [10, 31], year: 1917, place: 'Beersheba, Palestine', era: 'First World War', men: 3,
   field: {
-    size: 520, geo: [31.225, 34.83, 290, 5], relief: 0.3, biome: 'desert', sky: 'gold', sun: 30, wind: 0.5, weather: 'dust', forest: 0.02, forestKind: ['palm'], bushes: 4, rocks: 2.5,
+    size: 520, geo: [31.225, 34.83, 290, 5], relief: 0.3, biome: 'desert', sky: 'gold', hours: [16.2, 17.25], skies: [{ h: 16.2, sky: 'gold' }, { h: 16.7, sky: 'gold' }, { h: 17.2, sky: 'sunset', k: 0.9 }], wind: 0.5, weather: 'dust', forest: 0.02, forestKind: ['palm'], bushes: 4, rocks: 2.5,
     edits: [{ t: 'level', at: [0, 40], r: 260, k: 0.85 }],
     paint: [
       { t: 'trench', pts: [[-130, 62], [-84, 56], [-40, 62], [0, 56], [44, 62], [90, 56], [134, 62]], w: 1.8 }, { t: 'trench', pts: [[-90, 98], [-40, 92], [10, 98], [60, 92], [100, 98]], w: 1.8 }, { t: 'river', pts: [[-260, 190], [-110, 182], [20, 196], [260, 184]], w: 9, d: 0.5, shallow: true }, { t: 'road', pts: [[14, -260], [6, -60], [-6, 80], [0, 260]], w: 5 },
@@ -291,7 +292,7 @@ export const beersheba: Battle = {
 export const cambrai: Battle = {
   id: 'cambrai', name: 'Cambrai', date: '20 November 1917', day: [11, 20], year: 1917, place: 'Flesquières Ridge, France', era: 'First World War', men: 4,
   field: {
-    size: 520, geo: [50.085, 3.105, 20, 5], relief: 0.4, biome: 'autumn', sky: 'mist', sun: 60, wind: 0.2, forest: 0.12, forestKind: ['bare', 'bare', 'autumn'], bushes: 3, rocks: 0,
+    size: 520, geo: [50.085, 3.105, 20, 5], relief: 0.4, biome: 'autumn', sky: 'mist', hours: [8, 16.2], skies: [{ h: 8, sky: 'mist', k: 1.35 }, { h: 10, sky: 'mist' }, { h: 13, sky: 'mist' }, { h: 16.1, sky: 'dusk', k: 0.75 }], wind: 0.2, forest: 0.12, forestKind: ['bare', 'bare', 'autumn'], bushes: 3, rocks: 0,
     edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.8 }, { t: 'ridge', pts: [[-240, 110], [-60, 116], [70, 112], [240, 104]], w: 90, h: 9 }],
     paint: [
       { t: 'wire', pts: [[-190, 0], [-60, 4], [60, 0], [190, 4]] }, { t: 'wire', pts: [[-190, 8], [-60, 12], [60, 8], [190, 12]] }, { t: 'trench', pts: [[-190, 30], [-150, 24], [-110, 30], [-70, 24], [-30, 30], [10, 24], [50, 30], [90, 24], [130, 30], [180, 24]], w: 2.4 }, { t: 'trench', pts: [[-150, 86], [-110, 80], [-70, 86], [-30, 80], [10, 86], [50, 80], [90, 86], [140, 80]], w: 2.4 }, { t: 'wire', pts: [[-150, 68], [0, 64], [140, 68]], gaps: [[-40, 66, 8]] },
@@ -342,7 +343,7 @@ function town(): Paint[] {
 export const edsonsridge: Battle = {
   id: 'edsonsridge', name: 'Edson\'s Ridge', date: '13 September 1942', day: [9, 13], year: 1942, place: 'Guadalcanal, Solomon Islands', era: 'Second World War', men: 4,
   field: {
-    size: 420, geo: [-9.4469, 160.0475, 190, 2.4], relief: 0.15, biome: 'jungle', sky: 'darkness', sun: 40, haze: 2, wind: 0.2, flares: [[-52, 62], [58, 34], [-44, 14], [40, 78]], forest: 0.9, forestKind: ['mango', 'palm'], bushes: 10, rocks: 0.5,
+    size: 420, geo: [-9.4469, 160.0475, 190, 2.4], relief: 0.15, biome: 'jungle', sky: 'darkness', hours: [21, 23], haze: 2, wind: 0.2, flares: [[-52, 62], [58, 34], [-44, 14], [40, 78]], forest: 0.9, forestKind: ['mango', 'palm'], bushes: 10, rocks: 0.5,
     edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.9 }, { t: 'ridge', pts: [[10, -230], [2, -130], [-6, -50], [4, 30], [0, 96]], w: 46, h: 12 }, { t: 'hill', at: [-4, -56], r: 44, h: 9, flat: 0.25 }, { t: 'hill', at: [2, 54], r: 36, h: 6, flat: 0.25 }],
     paint: [
       { t: 'wood', poly: [[-208, -230], [-58, -230], [-52, -90], [-58, 0], [-50, 70], [-26, 112], [28, 112], [48, 70], [52, 0], [48, -90], [58, -230], [208, -230], [208, 210], [-208, 210]], n: 78, kind: 'mango' }, { t: 'wood', poly: [[-208, -230], [-54, -230], [-48, -90], [-54, 0], [-46, 70], [-24, 108], [26, 108], [44, 70], [48, 0], [44, -90], [54, -230], [208, -230], [208, 210], [-208, 210]], n: 46, kind: 'palm' }, { t: 'crop', poly: [[-208, -230], [-60, -230], [-54, -90], [-60, 0], [-52, 72], [-28, 114], [30, 114], [50, 72], [54, 0], [50, -90], [60, -230], [208, -230], [208, 210], [-208, 210]], crop: 'scrub' },
@@ -378,7 +379,7 @@ export const edsonsridge: Battle = {
         task: 'Take the hill and open the way to the airfield.',
         brief: 'You were told there were two thousand Americans on this island. There are twelve thousand. Your men have cut their way through the jungle for a week with bayonets, and the food for the march was left behind at a village the Americans have since burned. The rice runs out tomorrow. But the ridge is narrow, the wire is one strand, and your soldiers are very good at night.',
         tip: 'The guns on that hill can kill one battalion at a time. Give them three.',
-        zone: [[-150, 100, 150, 196], [-150, -20, -60, 100], [60, -20, 150, 100]],
+        zone: [[-150, 100, 150, 196], [-150, -36, -60, 100], [60, -20, 150, 100]],
         start: { k1: plan(charge()), k2: plan(charge(at(40))), t1: plan(charge(at(80))), t2: plan(charge(at(110))), w1: plan(hold()), t3: plan(hold()), k3: plan(hold()) },
         best: { k1: plan(charge(at(14), [-50, -20]), -110, 20, 26, 120), k2: plan(charge(at(10), [-40, 10]), -84, 70, 26, 140), t1: plan(charge(at(4)), 0, 116, 30), t2: plan(charge(at(8)), -30, 126, 28), w1: plan(charge(at(14), [50, -20]), 104, 10, 22, 250), t3: plan(charge(at(8)), 34, 126, 28), k3: plan(charge(at(18), [-50, -50]), -110, -14, 20, 110) },
       },
@@ -391,7 +392,7 @@ export const edsonsridge: Battle = {
 export const stalingrad: Battle = {
   id: 'stalingrad', name: 'Stalingrad', date: '15 September 1942', day: [9, 15], year: 1942, place: 'Stalingrad, on the Volga', era: 'Second World War', men: 5,
   field: {
-    size: 420, geo: [48.708, 44.52, 290, 3], relief: 0.4, biome: 'city', sky: 'ember', haze: 1.9, sun: 60, wind: 0.5, weather: 'ash', forest: 0.02, forestKind: ['bare'], bushes: 0.4, rocks: 0.6,
+    size: 420, geo: [48.708, 44.52, 290, 3], relief: 0.4, biome: 'city', sky: 'ember', haze: 1.9, hours: [16.5, 19.3], skies: [{ h: 16.5, sky: 'ember' }, { h: 17.7, sky: 'ember' }, { h: 18.6, sky: 'nightfall' }, { h: 19.3, sky: 'night', k: 1.2 }], wind: 0.5, weather: 'ash', forest: 0.02, forestKind: ['bare'], bushes: 0.4, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 20], r: 220, k: 0.85 }, { t: 'tilt', dir: 0, from: -150, to: -96, h: 9 }],
     paint: [
       { t: 'sea', edge: 's', at: 172, wob: 5, wide: 430 }, { t: 'road', pts: [[0, -150], [6, -60], [0, 40], [4, 300]], w: 9, paved: true }, { t: 'road', pts: [[-300, -20], [-60, -16], [60, -22], [300, -16]], w: 9, paved: true }, { t: 'road', pts: [[-300, 92], [0, 96], [300, 90]], w: 8, paved: true },
@@ -445,7 +446,7 @@ export const stalingrad: Battle = {
 export const snipe: Battle = {
   id: 'snipe', name: 'Outpost Snipe', date: '27 October 1942', day: [10, 27], year: 1942, place: 'El Alamein, Egypt', era: 'Second World War', men: 2,
   field: {
-    size: 520, geo: [30.79, 28.87, 280, 5], relief: 0.3, biome: 'sand', sky: 'clear', sun: 110, wind: 0.6, weather: 'dust', forest: 0, forestKind: ['bush'], bushes: 5, rocks: 1.2,
+    size: 520, geo: [30.79, 28.87, 280, 5], relief: 0.3, biome: 'sand', sky: 'clear', hours: [9, 17.4], skies: [{ h: 9, sky: 'clear' }, { h: 15.2, sky: 'clear' }, { h: 16.5, sky: 'gold' }, { h: 17.4, sky: 'sunset', k: 0.8 }], wind: 0.6, weather: 'dust', forest: 0, forestKind: ['bush'], bushes: 5, rocks: 1.2,
     edits: [{ t: 'level', at: [0, 0], r: 280, k: 0.85 }, { t: 'ridge', pts: [[-220, 150], [-60, 160], [80, 154], [220, 146]], w: 70, h: 6 }, { t: 'ridge', pts: [[-60, -34], [0, -28], [60, -34]], w: 30, h: 2 }, { t: 'ridge', pts: [[190, -60], [180, 40]], w: 50, h: 5 }],
     paint: [
       { t: 'breastwork', pts: [[-66, -46], [-40, -34], [-14, -30]], style: 'bags' }, { t: 'breastwork', pts: [[14, -30], [40, -34], [66, -46]], style: 'bags' }, { t: 'trench', pts: [[-30, -40], [-10, -36], [10, -40], [30, -36]] }, { t: 'rough', poly: [[-120, 20], [-20, 14], [-16, 70], [-124, 76]] }, { t: 'rough', poly: [[60, 40], [160, 34], [166, 90], [66, 96]] }, ...props('ammo', [-20, -60], [16, -62], [30, -58]), ...props('barrels', [-34, -66], [44, -66]), ...props('fire', [110, 120], [-90, 130]), shells(9, 18, [-180, -80, 180, 140]), ...props('wreck_pz4', [-134, 34, 25], [146, 62, 130], [-176, 98, 70]), ...props('wreck_sherman', [128, -96, 200]), ...props('barrels', [-122, 30]),
@@ -490,7 +491,7 @@ export const snipe: Battle = {
 export const omaha: Battle = {
   id: 'omaha', name: 'Omaha Beach', date: '6 June 1944', day: [6, 6], year: 1944, place: 'Colleville-sur-Mer, Normandy', era: 'Second World War', men: 3,
   field: {
-    size: 480, geo: [49.3635, -0.8735, 205, 2], relief: 0.15, biome: 'coast', sky: 'overcast', sun: 100, haze: 2.6, wind: 0.8, forest: 0.12, forestKind: ['oak', 'bush'], bushes: 7, rocks: 0,
+    size: 480, geo: [49.3635, -0.8735, 205, 2], relief: 0.15, biome: 'coast', sky: 'overcast', hours: [6.8, 9], haze: 2.6, wind: 0.8, forest: 0.12, forestKind: ['oak', 'bush'], bushes: 7, rocks: 0,
     edits: [{ t: 'level', at: [0, 0], r: 270, k: 0.95 }, { t: 'tilt', dir: 0, from: 36, to: 116, h: 26 }, { t: 'cut', pts: [[116, 30], [110, 80], [92, 130], [70, 200], [66, 240]], w: 20, d: 0, soft: 26, grade: [1, 25] }, { t: 'cut', pts: [[-196, 30], [-190, 90], [-206, 150], [-200, 240]], w: 18, d: 0, soft: 26, grade: [1, 25] }, { t: 'ridge', pts: [[-240, 5], [-80, 7], [90, 4], [240, 7]], w: 5, h: 1.3 }, { t: 'cut', pts: [[-70, 34], [-58, 52], [-60, 70], [-46, 88], [-40, 112]], w: 2, d: 2.2, soft: 9, wild: 0.7 }],
     paint: [
       { t: 'sea', edge: 's', at: 112, wob: 4, beach: 112 }, { t: 'road', pts: [[104, 24], [106, 80], [90, 130], [70, 200], [64, 240]], w: 4 }, { t: 'road', pts: [[-240, 178], [-80, 172], [70, 180], [240, 170]], w: 5 }, { t: 'marsh', poly: [[-140, 16], [-30, 18], [-34, 38], [-136, 36]] }, { t: 'crop', poly: [[-120, 130], [20, 128], [24, 168], [-116, 166]], crop: 'wheat' }, { t: 'crop', poly: [[-150, 46], [40, 48], [36, 104], [-146, 102]], crop: 'scrub' },
@@ -528,7 +529,7 @@ export const omaha: Battle = {
         task: 'Keep them off the bluff.',
         brief: 'You are few, and you have had four months to dig. Every gun here points along the sand and not out to sea, so that nobody can see the flash and nobody can walk between two of them. The sea is full of ships from one side of the world to the other. The first boats have let their ramps down.',
         tip: 'The valleys look after themselves. They will find the gap between the strongpoints in the end, because that is the only place where they are not being shot. Have somebody waiting there.',
-        zone: [[-180, 60, 190, 170]],
+        zone: [[-180, 50, 190, 170]],
         start: { r62: plan(hold(), 100, 100), m62: plan(hold(), 90, 90), p62: plan(hold()), r61: plan(hold()), m61: plan(hold()), r64: plan(hold()), m64: plan(hold()), gap: plan(hold(), 60, 100), mgp: plan(hold(), 40, 100) },
         best: { r62: plan(hold(), 30, 96, 16), m62: plan(hold(), 56, 86, 3), p62: plan(hold()), r61: plan(hold(start, [90, 100]), 150, 66, 12), m61: plan(hold(), 156, 56, 2), r64: plan(hold(start, [-70, 118]), -130, 100, 12), m64: plan(hold(), -96, 108, 2), gap: plan(hold(), -36, 119, 12), mgp: plan(hold(), -20, 118, 1) },
       },
@@ -541,7 +542,7 @@ export const omaha: Battle = {
 export const bastogne: Battle = {
   id: 'bastogne', name: 'Bastogne', date: '25 December 1944', day: [12, 25], year: 1944, place: 'Hemroulle, near Bastogne, Belgium', era: 'Second World War', men: 5,
   field: {
-    size: 480, geo: [50.018, 5.685, 300, 4], relief: 0.45, biome: 'snow', sky: 'rose', sun: 188, wind: 0.3, forest: 0.45, forestKind: ['snowpine', 'bare'], bushes: 1.5, rocks: 0.2,
+    size: 480, geo: [50.018, 5.685, 300, 4], relief: 0.45, biome: 'snow', sky: 'rose', hours: [7.6, 9.5], skies: [{ h: 7.6, sky: 'rose', k: 0.55 }, { h: 8.6, sky: 'rose' }], wind: 0.3, forest: 0.45, forestKind: ['snowpine', 'bare'], bushes: 1.5, rocks: 0.2,
     edits: [{ t: 'level', at: [0, 0], r: 230, k: 0.75 }, { t: 'ridge', pts: [[-200, -40], [0, -34], [200, -44]], w: 50, h: 4 }],
     paint: [
       { t: 'road', pts: [[-6, -240], [4, -100], [-10, 30], [10, 240]], w: 5 }, { t: 'road', pts: [[-240, -110], [-60, -104], [80, -108], [240, -100]], w: 5 }, ...houses('stone', [24, -124, 6, 7, 11, 4.6], [44, -132, -12, 7, 10, 4.6], [-20, -128, 80, 7, 11, 4.6], [-44, -122, 4, 7, 10, 4.6], [14, -146, 30, 7, 10, 4.6]), { t: 'house', at: [-30, -152], w: 7, l: 14, h: 5.2, rot: 8, style: 'church' },
@@ -587,7 +588,7 @@ export const bastogne: Battle = {
 export const foxhill: Battle = {
   id: 'foxhill', name: 'Fox Hill', date: '28 November 1950', day: [11, 28], year: 1950, place: 'Toktong Pass, North Korea', era: 'Korean War', men: 1,
   field: {
-    size: 360, geo: [40.394, 127.161, 330, 1.5], relief: 0.3, biome: 'snow', sky: 'moon', sun: 215, haze: 1.6, wind: 0.5, forest: 0.12, forestKind: ['snowpine', 'bare'], bushes: 1.5, rocks: 2,
+    size: 360, geo: [40.394, 127.161, 330, 1.5], relief: 0.3, biome: 'snow', sky: 'moon', hours: [2.5, 7], skies: [{ h: 2.5, sky: 'moon', moon: [185, 38] }, { h: 5.3, sky: 'moon', moon: [240, 30] }, { h: 6.2, sky: 'moon', k: 2, low: 0.1, moon: [248, 26] }, { h: 7, sky: 'dawn', k: 0.6 }], haze: 1.6, wind: 0.5, forest: 0.12, forestKind: ['snowpine', 'bare'], bushes: 1.5, rocks: 2,
     edits: [{ t: 'level', at: [0, 0], r: 220, k: 0.8 }, { t: 'hill', at: [0, 2], r: 104, rz: 88, h: 24, flat: 0.34 }, { t: 'ridge', pts: [[0, 60], [8, 110], [4, 180]], w: 30, h: 13 }, { t: 'hill', at: [10, 178], r: 62, h: 22, flat: 0.1, crag: 0.5 }, { t: 'hill', at: [150, 120], r: 60, h: 18 }],
     paint: [
       { t: 'road', pts: [[-180, -112], [-60, -118], [40, -112], [180, -122]], w: 5 }, { t: 'trench', pts: [[-62, -26], [-60, 12], [-36, 40], [0, 50], [36, 40], [60, 12], [62, -26]], w: 1.1 }, ...houses('hut', [26, -130, 10, 5, 7, 2.4], [-10, -132, 80, 5, 7, 2.4]), { t: 'wood', poly: [[66, -96], [130, -90], [126, 10], [84, 20]], n: 40, kind: 'snowpine' }, { t: 'wood', poly: [[-150, -20], [-104, -30], [-96, 60], [-146, 70]], n: 26, kind: 'snowpine' },

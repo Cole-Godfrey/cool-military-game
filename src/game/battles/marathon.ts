@@ -4,7 +4,7 @@ import { houses, props } from './kit.ts';
 export const marathon: Battle = {
   id: 'marathon', name: 'Marathon', date: 'September 490 BC', day: [9, 12], year: -490, place: 'Plain of Marathon, Greece', era: 'Greek and Persian Wars', men: 11,
   field: {
-    size: 420, geo: [38.118, 23.972, 62, 3.6], relief: 0.3, biome: 'greece', sky: 'clear', sun: 215, wind: 0.5, forest: 0.32, forestKind: ['olive', 'pine', 'cypress'], bushes: 5, rocks: 2.5,
+    size: 420, geo: [38.118, 23.972, 62, 3.6], relief: 0.3, biome: 'greece', sky: 'clear', hours: [7, 9.5], wind: 0.5, forest: 0.32, forestKind: ['olive', 'pine', 'cypress'], bushes: 5, rocks: 2.5,
     edits: [{ t: 'level', at: [0, 10], r: 260, k: 0.8 }, { t: 'tilt', dir: 180, from: 70, to: 190, h: 9 }],
     paint: [
       { t: 'sea', edge: 'n', at: 168, wob: 12 }, { t: 'marsh', poly: [[-210, 95], [-140, 80], [-118, 130], [-132, 210], [-210, 210]] }, { t: 'marsh', poly: [[210, 60], [168, 74], [150, 130], [170, 210], [210, 210]] },

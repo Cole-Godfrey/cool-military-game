@@ -4,7 +4,7 @@ import { advance, at, charge, hold, houses, mine, near, once, plan, props, shape
 export const tours: Battle = {
   id: 'tours', name: 'Tours', date: 'October 732', day: [10, 10], year: 732, place: 'Between Tours and Poitiers, France', era: 'Early Middle Ages', men: 15,
   field: {
-    size: 420, geo: [46.72, 0.5, 190, 5], relief: 0.35, biome: 'autumn', sky: 'frost', sun: 70, wind: 0.4, forest: 0.6, forestKind: ['autumn', 'oak'], bushes: 3, rocks: 0.6,
+    size: 420, geo: [46.72, 0.5, 190, 5], relief: 0.35, biome: 'autumn', sky: 'frost', hours: [13, 17.5], skies: [{ h: 13, sky: 'frost' }, { h: 15.6, sky: 'frost' }, { h: 16.7, sky: 'sunset', k: 0.85 }, { h: 17.5, sky: 'nightfall', k: 1.4 }], wind: 0.4, forest: 0.6, forestKind: ['autumn', 'oak'], bushes: 3, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 40], r: 230, k: 0.75 }, { t: 'hill', at: [0, -80], r: 120, rz: 80, h: 9, flat: 0.35 }],
     paint: [
       { t: 'wood', poly: [[70, -210], [66, -120], [84, -50], [130, -30], [210, -40], [210, -210]], n: 34, kind: 'autumn' }, { t: 'wood', poly: [[-70, -210], [-66, -120], [-84, -50], [-130, -30], [-210, -40], [-210, -210]], n: 34, kind: 'autumn' }, { t: 'road', pts: [[10, -210], [4, -90], [-8, 40], [6, 210]], w: 5 },
@@ -53,7 +53,7 @@ export const tours: Battle = {
 export const hastings: Battle = {
   id: 'hastings', name: 'Hastings', date: '14 October 1066', day: [10, 14], year: 1066, place: 'Senlac Hill, Sussex', era: 'Norman Conquest', men: 8,
   field: {
-    size: 420, geo: [50.9118, 0.4875, 335, 2.6], relief: 0.4, biome: 'green', sky: 'afternoon', sun: 160, wind: 0.5, forest: 0.62, forestKind: ['autumn', 'oak'], bushes: 4, rocks: 0.3,
+    size: 420, geo: [50.9118, 0.4875, 335, 2.6], relief: 0.4, biome: 'green', sky: 'afternoon', hours: [10, 17.3], skies: [{ h: 10, sky: 'afternoon' }, { h: 14.8, sky: 'afternoon' }, { h: 16.2, sky: 'gold' }, { h: 16.8, sky: 'dusk', k: 0.65 }, { h: 17.4, sky: 'nightfall', k: 1.4 }], wind: 0.5, forest: 0.62, forestKind: ['autumn', 'oak'], bushes: 4, rocks: 0.3,
     edits: [{ t: 'level', at: [0, 0], r: 220, k: 0.75 }, { t: 'ridge', pts: [[-150, 74], [-50, 68], [40, 68], [140, 80]], w: 52, h: 12, back: 70 }, { t: 'cut', pts: [[-200, -14], [-60, -8], [60, -12], [200, -4]], w: 5, d: 0.7, soft: 9 }],
     paint: [
       { t: 'marsh', poly: [[120, -30], [200, -36], [206, 10], [130, 14]] }, { t: 'marsh', poly: [[-196, -34], [-110, -28], [-116, 6], [-200, 8]] }, { t: 'road', pts: [[-10, -210], [-4, -80], [6, 40], [0, 210]], w: 4 },
@@ -101,7 +101,7 @@ export const hastings: Battle = {
 export const hattin: Battle = {
   id: 'hattin', name: 'Hattin', date: '4 July 1187', day: [7, 4], year: 1187, place: 'Horns of Hattin, Galilee', era: 'The Crusades', men: 18,
   field: {
-    size: 460, geo: [32.799, 35.46, 75, 5], relief: 0.3, biome: 'levant', sky: 'hot', sun: 40, wind: 0.7, weather: 'ash', forest: 0.05, forestKind: ['olive'], bushes: 4, rocks: 5,
+    size: 460, geo: [32.799, 35.46, 75, 5], relief: 0.3, biome: 'levant', sky: 'hot', hours: [14.5, 17], wind: 0.7, weather: 'ash', forest: 0.05, forestKind: ['olive'], bushes: 4, rocks: 5,
     edits: [{ t: 'level', at: [0, 20], r: 250, k: 0.8 }, { t: 'hill', at: [70, -30], r: 40, h: 13, flat: 0.2 }, { t: 'hill', at: [118, -50], r: 38, h: 15, flat: 0.2 }, { t: 'tilt', dir: 0, from: 110, to: 230, h: -14 }],
     paint: [
       { t: 'road', pts: [[-20, -230], [-10, -90], [-24, 30], [-10, 230]], w: 5 }, { t: 'rough', poly: [[40, -60], [150, -90], [160, -10], [50, 4]] }, { t: 'crop', poly: [[-170, -80], [-60, -90], [-56, 10], [-180, 20]], crop: 'bare' }, { t: 'crop', poly: [[-150, 60], [-50, 56], [-44, 130], [-160, 136]], crop: 'stubble' }, { t: 'trees', at: [[-190, -150], [-176, 60], [150, 120], [180, 40]], kind: 'olive' },
@@ -150,7 +150,7 @@ export const hattin: Battle = {
 export const peipus: Battle = {
   id: 'peipus', name: 'Battle on the Ice', date: '5 April 1242', day: [4, 5], year: 1242, place: 'Lake Peipus, Estonia and Russia', era: 'Northern Crusades', men: 5,
   field: {
-    size: 420, geo: [58.24, 27.48, 280, 4], relief: 0.3, biome: 'snow', sky: 'winter', sun: 110, wind: 0.6, forest: 0.55, forestKind: ['snowpine', 'snowpine', 'bare'], bushes: 1, rocks: 1,
+    size: 420, geo: [58.24, 27.48, 280, 4], relief: 0.3, biome: 'snow', sky: 'winter', hours: [7, 9.5], wind: 0.6, forest: 0.55, forestKind: ['snowpine', 'snowpine', 'bare'], bushes: 1, rocks: 1,
     edits: [{ t: 'level', at: [0, 60], r: 330, k: 0.98 }], bumps: 0.35,
     paint: [
       { t: 'river', pts: [[-330, 100], [-120, 96], [0, 100], [120, 94], [330, 100]], w: 270, frozen: true }, { t: 'rough', poly: [[-210, -58], [-60, -52], [80, -56], [210, -50], [210, -40], [-210, -44]] }, { t: 'wood', poly: [[-210, -210], [210, -210], [210, -120], [60, -108], [-70, -112], [-210, -124]], n: 30, kind: 'snowpine' },
@@ -197,7 +197,7 @@ export const peipus: Battle = {
 export const ainjalut: Battle = {
   id: 'ainjalut', name: 'Ain Jalut', date: '3 September 1260', day: [9, 3], year: 1260, place: 'Jezreel Valley, Galilee', era: 'Mongol Invasions', men: 18,
   field: {
-    size: 460, geo: [32.55, 35.357, 100, 5], relief: 0.35, biome: 'levant', sky: 'gold', sun: 60, wind: 0.5, forest: 0.12, forestKind: ['olive', 'cypress'], bushes: 4, rocks: 2.4,
+    size: 460, geo: [32.55, 35.357, 100, 5], relief: 0.35, biome: 'levant', sky: 'gold', hours: [6.8, 8.3], wind: 0.5, forest: 0.12, forestKind: ['olive', 'cypress'], bushes: 4, rocks: 2.4,
     edits: [{ t: 'level', at: [0, 20], r: 240, k: 0.8 }, { t: 'ridge', pts: [[118, -210], [106, -110], [118, -10]], w: 56, h: 15 }, { t: 'ridge', pts: [[-118, -210], [-106, -110], [-118, -10]], w: 56, h: 15 }],
     paint: [
       { t: 'river', pts: [[80, -230], [66, -140], [68, -40], [86, 60], [80, 230]], w: 3.4, d: 0.5, shallow: true }, { t: 'road', pts: [[20, -230], [24, -100], [-14, 20], [-20, 230]], w: 5 }, { t: 'wood', poly: [[70, -150], [96, -156], [98, -60], [74, -56]], n: 40, kind: 'olive' }, { t: 'wood', poly: [[-70, -150], [-96, -156], [-98, -60], [-74, -56]], n: 40, kind: 'olive' }, { t: 'crop', poly: [[-90, 30], [-26, 26], [-24, 110], [-100, 116]], crop: 'stubble' },
@@ -244,7 +244,7 @@ export const ainjalut: Battle = {
 export const hakata: Battle = {
   id: 'hakata', name: 'Hakata Bay', date: '19 November 1274', day: [11, 19], year: 1274, place: 'Hakata, Kyushu, Japan', era: 'Mongol invasions of Japan', men: 10,
   field: {
-    size: 480, geo: [33.583, 130.36, 340, 5], relief: 0.3, biome: 'japanfall', sky: 'grey', sun: 235, haze: 2.2, wind: 0.7, forest: 0.4, forestKind: ['pine', 'maple'], bushes: 5, rocks: 1,
+    size: 480, geo: [33.583, 130.36, 340, 5], relief: 0.3, biome: 'japanfall', sky: 'grey', hours: [13.5, 17.2], skies: [{ h: 13.5, sky: 'grey' }, { h: 15.5, sky: 'grey', k: 0.85 }, { h: 17.1, sky: 'dusk', k: 0.62, low: 0.4 }], haze: 2.2, wind: 0.7, forest: 0.4, forestKind: ['pine', 'maple'], bushes: 5, rocks: 1,
     edits: [{ t: 'level', at: [0, 20], r: 260, k: 0.88 }, { t: 'hill', at: [112, -36], r: 54, h: 14, flat: 0.2 }, { t: 'hill', at: [-20, -96], r: 70, rz: 40, h: 11, flat: 0.25 }, { t: 'ridge', pts: [[-220, 84], [-60, 78], [80, 82], [220, 76]], w: 14, h: 2.6 }],
     paint: [
       { t: 'sea', edge: 'n', at: 138, wob: 8, beach: 48 }, { t: 'road', pts: [[-6, 60], [-14, 0], [-60, -70], [-70, -140], [-50, -240]], w: 4.5 }, { t: 'mud', poly: [[14, 18], [96, 14], [100, 58], [10, 60]] }, { t: 'river', pts: [[-116, 150], [-112, 70], [-124, -20], [-150, -120], [-140, -240]], w: 7, d: 0.9, shallow: true }, { t: 'crop', poly: [[-96, -56], [-24, -60], [-20, 4], [-92, 8]], crop: 'stubble' }, { t: 'crop', poly: [[40, -160], [130, -156], [126, -90], [44, -94]], crop: 'stubble' }, { t: 'crop', poly: [[20, -40], [70, -44], [72, 6], [24, 8]], crop: 'plough' },
@@ -295,7 +295,7 @@ export const hakata: Battle = {
 export const mohi: Battle = {
   id: 'mohi', name: 'Mohi', date: '11 April 1241', day: [4, 11], year: 1241, place: 'Sajó River, Hungary', era: 'Mongol Invasions', men: 25,
   field: {
-    size: 460, geo: [47.985, 20.93, 270, 5], relief: 0.2, biome: 'meadow', sky: 'sunrise', sun: 170, wind: 0.4, forest: 0.18, forestKind: ['poplar', 'willow', 'oak'], bushes: 3, rocks: 0.2,
+    size: 460, geo: [47.985, 20.93, 270, 5], relief: 0.2, biome: 'meadow', sky: 'sunrise', hours: [5.5, 8], skies: [{ h: 5.5, sky: 'dawn', k: 0.55 }, { h: 6.4, sky: 'sunrise' }], wind: 0.4, forest: 0.18, forestKind: ['poplar', 'willow', 'oak'], bushes: 3, rocks: 0.2,
     edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.9 }],
     paint: [
       { t: 'river', pts: [[-240, -10], [-150, -22], [-60, -6], [0, -14], [70, -4], [150, -20], [240, -8]], w: 17, d: 2.4, fords: [[140, -18, 13]] }, { t: 'road', pts: [[4, -230], [0, -60], [0, 20], [-6, 110], [4, 230]], w: 6 }, { t: 'bridge', from: [0, -28], to: [0, 0], w: 8, style: 'wood' },
@@ -343,7 +343,7 @@ export const mohi: Battle = {
 export const stirling: Battle = {
   id: 'stirling', name: 'Stirling Bridge', date: '11 September 1297', day: [9, 11], year: 1297, place: 'River Forth, Scotland', era: 'Scottish Wars of Independence', men: 8,
   field: {
-    size: 420, geo: [56.13, -3.935, 215, 3.4], relief: 0.3, biome: 'green', sky: 'overcast', sun: 50, wind: 0.5, forest: 0.35, forestKind: ['birch', 'oak', 'pine'], bushes: 3, rocks: 0.8,
+    size: 420, geo: [56.13, -3.935, 215, 3.4], relief: 0.3, biome: 'green', sky: 'overcast', hours: [10.5, 12.5], wind: 0.5, forest: 0.35, forestKind: ['birch', 'oak', 'pine'], bushes: 3, rocks: 0.8,
     edits: [{ t: 'level', at: [0, 30], r: 250, k: 0.92 }, { t: 'hill', at: [30, -178], r: 110, h: 20, flat: 0.2 }], bumps: 0.6,
     paint: [
       { t: 'river', pts: [[-240, 0], [-170, 40], [-90, 60], [-40, 40], [0, 34], [50, 44], [110, 66], [170, 36], [240, -10]], w: 21, d: 2.8 }, { t: 'bridge', from: [0, 18], to: [0, 51], w: 5.5, style: 'wood', rise: 0.5 }, { t: 'road', pts: [[60, -210], [16, -150], [-4, -70], [0, -10], [0, 16]], w: 4.5 }, { t: 'road', pts: [[0, 52], [6, 110], [-10, 210]], w: 6 },
@@ -391,7 +391,7 @@ export const stirling: Battle = {
 export const bannockburn: Battle = {
   id: 'bannockburn', name: 'Bannockburn', date: '24 June 1314', day: [6, 24], year: 1314, place: 'Near Stirling, Scotland', era: 'Scottish Wars of Independence', men: 9,
   field: {
-    size: 440, geo: [56.092, -3.915, 70, 4], relief: 0.3, biome: 'green', sky: 'dawn', sun: 20, wind: 0.4, forest: 0.4, forestKind: ['birch', 'oak'], bushes: 3, rocks: 0.4,
+    size: 440, geo: [56.092, -3.915, 70, 4], relief: 0.3, biome: 'green', sky: 'dawn', hours: [5.2, 7.5], wind: 0.4, forest: 0.4, forestKind: ['birch', 'oak'], bushes: 3, rocks: 0.4,
     edits: [{ t: 'level', at: [0, 40], r: 260, k: 0.88 }, { t: 'tilt', dir: 180, from: 30, to: 170, h: 13 }], bumps: 0.7,
     paint: [
       { t: 'river', pts: [[240, -60], [150, -52], [96, -26], [84, 20], [96, 80], [84, 150], [100, 240]], w: 8, d: 1.6 }, { t: 'river', pts: [[-240, -44], [-150, -40], [-98, -16], [-90, 30], [-86, 90], [-104, 160], [-90, 240]], w: 9, d: 1.7 }, { t: 'marsh', poly: [[-80, 168], [80, 164], [90, 230], [-86, 230]] }, { t: 'mud', poly: [[-80, 116], [78, 112], [80, 164], [-80, 168]] },
@@ -439,7 +439,7 @@ export const bannockburn: Battle = {
 export const agincourt: Battle = {
   id: 'agincourt', name: 'Agincourt', date: '25 October 1415', day: [10, 25], year: 1415, place: 'Azincourt, France', era: 'Hundred Years\' War', men: 9,
   field: {
-    size: 420, geo: [50.463, 2.141, 330, 3], relief: 0.3, biome: 'autumn', sky: 'grey', sun: 110, wind: 0.4, forest: 0.6, forestKind: ['autumn', 'oak'], bushes: 1.5, rocks: 0.1,
+    size: 420, geo: [50.463, 2.141, 330, 3], relief: 0.3, biome: 'autumn', sky: 'grey', hours: [11, 13.5], wind: 0.4, forest: 0.6, forestKind: ['autumn', 'oak'], bushes: 1.5, rocks: 0.1,
     edits: [{ t: 'level', at: [0, 0], r: 230, k: 0.85 }],
     paint: [
       { t: 'crop', poly: [[-96, -90], [96, -90], [106, 120], [-106, 120]], crop: 'plough' }, { t: 'mud', poly: [[-90, -34], [-20, -40], [40, -34], [92, -38], [96, 60], [30, 68], [-40, 62], [-94, 66]] }, { t: 'road', pts: [[-40, -210], [-30, -100], [-120, -60], [-210, -50]], w: 4 },
@@ -488,7 +488,7 @@ export const agincourt: Battle = {
 export const nagashino: Battle = {
   id: 'nagashino', name: 'Nagashino', date: '28 June 1575', day: [6, 28], year: 1575, place: 'Shitaragahara, Japan', era: 'Sengoku Period', men: 18,
   field: {
-    size: 440, geo: [34.915, 137.545, 95, 3], relief: 0.35, biome: 'japan', sky: 'overcast', sun: 40, wind: 0.4, forest: 0.7, forestKind: ['pine', 'oak'], bushes: 4, rocks: 0.6,
+    size: 440, geo: [34.915, 137.545, 95, 3], relief: 0.35, biome: 'japan', sky: 'overcast', hours: [6, 9], wind: 0.4, forest: 0.7, forestKind: ['pine', 'oak'], bushes: 4, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 20], r: 230, k: 0.8 }, { t: 'tilt', dir: 180, from: 50, to: 150, h: 10 }, { t: 'tilt', dir: 0, from: 90, to: 190, h: 10 }],
     paint: [
       { t: 'river', pts: [[-230, 14], [-110, 4], [-20, 12], [80, 4], [230, 16]], w: 7, shallow: true }, { t: 'stakes', pts: [[-130, -30], [-40, -27], [50, -29], [130, -32]], style: 'palisade', gaps: [[-84, -29, 6], [0, -28, 6], [88, -30, 6]] }, { t: 'crop', poly: [[-140, 20], [-20, 20], [-18, 64], [-146, 66]], crop: 'reeds' }, { t: 'crop', poly: [[10, 18], [140, 22], [144, 62], [12, 64]], crop: 'reeds' },
@@ -537,7 +537,7 @@ export const nagashino: Battle = {
 export const sekigahara: Battle = {
   id: 'sekigahara', name: 'Sekigahara', date: '21 October 1600', day: [10, 21], year: 1600, place: 'Sekigahara, Japan', era: 'Sengoku Period', men: 75,
   field: {
-    size: 480, geo: [35.369, 136.463, 280, 6], relief: 0.4, biome: 'japanfall', sky: 'mist', sun: 160, wind: 0.3, forest: 0.7, forestKind: ['pine', 'maple', 'autumn'], bushes: 3, rocks: 0.6,
+    size: 480, geo: [35.369, 136.463, 280, 6], relief: 0.4, biome: 'japanfall', sky: 'mist', hours: [8, 10.5], skies: [{ h: 8, sky: 'mist', haze: 7 }, { h: 9.4, sky: 'mist', haze: 2.6 }, { h: 10.4, sky: 'mist', haze: 1.4 }], wind: 0.3, forest: 0.7, forestKind: ['pine', 'maple', 'autumn'], bushes: 3, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.8 }, { t: 'hill', at: [150, 70], r: 74, h: 17, flat: 0.35 }, { t: 'hill', at: [-120, 130], r: 80, h: 15, flat: 0.3 }, { t: 'hill', at: [0, -206], r: 80, h: 10, flat: 0.4 }],
     paint: [
       { t: 'road', pts: [[10, -240], [0, -90], [14, 30], [-6, 240]], w: 6 }, { t: 'road', pts: [[-240, 0], [-100, 10], [10, 20]], w: 5 }, { t: 'river', pts: [[90, -240], [82, -110], [96, 0], [74, 110], [86, 240]], w: 5, shallow: true }, { t: 'crop', poly: [[-90, -60], [-14, -64], [-10, 6], [-94, 10]], crop: 'stubble' }, { t: 'crop', poly: [[14, -60], [70, -58], [76, 10], [20, 14]], crop: 'reeds' },
@@ -588,7 +588,7 @@ export const sekigahara: Battle = {
 export const panipat: Battle = {
   id: 'panipat', name: 'Panipat', date: '21 April 1526', day: [4, 21], year: 1526, place: 'Panipat, north of Delhi', era: 'Founding of the Mughal Empire', men: 18,
   field: {
-    size: 460, geo: [29.39, 76.97, 170, 7], relief: 0.2, biome: 'india', sky: 'hot', sun: 60, wind: 0.6, weather: 'dust', forest: 0.12, forestKind: ['acacia', 'mango'], bushes: 4, rocks: 0.4,
+    size: 460, geo: [29.39, 76.97, 170, 7], relief: 0.2, biome: 'india', sky: 'hot', hours: [9, 11], wind: 0.6, weather: 'dust', forest: 0.12, forestKind: ['acacia', 'mango'], bushes: 4, rocks: 0.4,
     edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.9 }],
     paint: [
       { t: 'wagons', pts: [[-96, -34], [-30, -32], [40, -34], [100, -36]], style: 'carts', gaps: [[-60, -33, 8], [0, -33, 8], [64, -35, 8]] }, { t: 'road', pts: [[6, -230], [0, -60], [-6, 60], [8, 230]], w: 5 }, { t: 'house', at: [-136, -60], w: 7, l: 6, h: 3.2, rot: 4, style: 'mud' }, { t: 'house', at: [-150, -44], w: 7, l: 7, h: 3, rot: 20, style: 'mud' }, { t: 'house', at: [-140, -80], w: 6, l: 8, h: 3, rot: -8, style: 'mud' }, { t: 'house', at: [-156, -96], w: 8, l: 7, h: 3.4, rot: 70, style: 'mud' }, { t: 'house', at: [-172, -66], w: 7, l: 7, h: 3, rot: 12, style: 'tomb' },
@@ -637,7 +637,7 @@ export const panipat: Battle = {
 export const otumba: Battle = {
   id: 'otumba', name: 'Otumba', date: '7 July 1520', day: [7, 7], year: 1520, place: 'Otumba, Mexico', era: 'Conquest of Mexico', men: 8,
   field: {
-    size: 420, geo: [19.68, -98.76, 80, 4], relief: 0.3, biome: 'mexico', sky: 'summer', sun: 80, wind: 0.5, forest: 0.1, forestKind: ['acacia', 'pine'], bushes: 7, rocks: 2,
+    size: 420, geo: [19.68, -98.76, 80, 4], relief: 0.3, biome: 'mexico', sky: 'summer', hours: [8.5, 10.5], wind: 0.5, forest: 0.1, forestKind: ['acacia', 'pine'], bushes: 7, rocks: 2,
     edits: [{ t: 'level', at: [0, 0], r: 230, k: 0.8 }, { t: 'hill', at: [0, 136], r: 64, h: 7, flat: 0.4 }],
     paint: [
       { t: 'crop', poly: [[-120, -60], [-30, -64], [-26, 30], [-126, 34]], crop: 'reeds' }, { t: 'crop', poly: [[-10, 10], [110, 6], [120, 70], [-6, 76]], crop: 'bare' }, { t: 'road', pts: [[-16, -210], [-10, -80], [0, 40], [6, 210]], w: 4 }, { t: 'house', at: [130, -30], w: 6, l: 7, h: 2.6, rot: 10, style: 'mud' }, { t: 'house', at: [144, -14], w: 5, l: 6, h: 2.4, rot: -20, style: 'mud' }, { t: 'house', at: [150, 150], w: 16, l: 16, h: 9, rot: 6, style: 'teocalli' }, { t: 'rough', poly: [[60, -90], [130, -96], [128, -44], [64, -40]] },
