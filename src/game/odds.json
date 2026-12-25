@@ -2,11 +2,11 @@
  "alesia:0": 0.83,
  "alesia:1": 1.17,
  "cannae:0": 1.04,
- "cannae:1": 0.81,
+ "cannae:1": 0.74,
  "gaugamela:0": 0.54,
  "gaugamela:1": 2.54,
- "hydaspes:0": 0.71,
- "hydaspes:1": 0.91,
+ "hydaspes:0": 0.61,
+ "hydaspes:1": 0.72,
  "jingxing:0": 1.1,
  "jingxing:1": 1.06,
  "leuctra:0": 0.93,
@@ -21,6 +21,6 @@
  "tours:1": 1.95,
  "watling:0": 0.55,
  "watling:1": 1.59,
- "zama:0": 1.4,
+ "zama:0": 1.28,
  "zama:1": 0.68
 }
