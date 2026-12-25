@@ -1,5 +1,5 @@
 import type { Battle } from '../battle.ts';
-import { advance, at, charge, hold, mine, near, once, plan, shaped, skirmish, start, theirs } from './kit.ts';
+import { advance, at, charge, hold, mine, near, once, plan, props, shaped, skirmish, start, theirs } from './kit.ts';
 
 export const thermopylae: Battle = {
   id: 'thermopylae', name: 'Thermopylae', date: 'August 480 BC', day: [8, 20], year: -480, place: 'The Hot Gates, Greece', era: 'Greek and Persian Wars', men: 8,
@@ -492,4 +492,116 @@ export const watling: Battle = {
   ],
   numbers: 'About 10,000 Romans. Tacitus says 80,000 Britons died for 400 Romans, which nobody believes. The exact place has never been found.',
   after: 'The Britons charged up a narrowing slope into two volleys of heavy javelins, and then the legion came down on them in wedges. Their own wagons blocked the way out. Boudica died soon after, perhaps by poison. Rome was shocked enough to send a milder governor.',
+};
+
+export const trasimene: Battle = {
+  id: 'trasimene', name: 'Lake Trasimene', date: '21 June 217 BC', day: [6, 21], year: -217, place: 'Umbria, Italy', era: 'Second Punic War', men: 40,
+  field: {
+    size: 460, geo: [43.205, 12.065, 190, 5], relief: 0.12, biome: 'italy', sky: 'mist', sun: 262, wind: 0.12, forest: 0.32, forestKind: ['oak', 'olive', 'poplar'], bushes: 5, rocks: 2,
+    edits: [{ t: 'level', at: [0, 20], r: 270, k: 0.88 }, { t: 'tilt', dir: 180, from: -10, to: 130, h: 30 }, { t: 'hill', at: [214, 6], r: 66, h: 22 }, { t: 'hill', at: [-222, -26], r: 70, h: 22 }],
+    paint: [
+      { t: 'sea', edge: 'n', at: 98, wob: 9 }, { t: 'road', pts: [[-232, 68], [-150, 58], [-50, 64], [40, 60], [130, 66], [232, 62]], w: 5 },
+      { t: 'crop', poly: [[-126, 2], [-52, -4], [-46, 42], [-120, 46]], crop: 'wheat' }, { t: 'crop', poly: [[-36, -6], [40, -10], [48, 40], [-30, 44]], crop: 'stubble' }, { t: 'crop', poly: [[62, -4], [128, 0], [122, 44], [66, 42]], crop: 'wheat' },
+      { t: 'crop', poly: [[-196, 86], [-70, 90], [-66, 112], [-200, 110]], crop: 'reeds' }, { t: 'crop', poly: [[30, 90], [120, 88], [126, 110], [24, 112]], crop: 'reeds' },
+      { t: 'wood', poly: [[-90, -100], [20, -112], [60, -88], [40, -66], [-80, -72]], n: 22, kind: 'oak' }, { t: 'wood', poly: [[-210, -120], [-120, -130], [-110, -96], [-200, -84]], n: 20, kind: 'oak' }, { t: 'trees', at: [[-150, 30], [-138, 22], [-22, 52], [54, 50], [140, 34], [150, 44], [60, -40], [-60, -36]], kind: 'olive' }, { t: 'trees', at: [[-98, 78], [-20, 80], [66, 78], [160, 80]], kind: 'poplar' },
+      ...props('campfire', [188, -58], [204, -66], [172, -70], [214, -48]), ...props('tent', [182, -72, 10], [196, -80, -20], [210, -74, 40], [166, -82, 70], [220, -60, 15]), ...props('boat', [10, 101, 200], [18, 104, 160]), ...props('cart', [-196, 60, 86], [-210, 66, 94], [-182, 66, 80]),
+      { t: 'house', at: [92, -30], w: 6, l: 9, h: 2.8, rot: 20, style: 'roman' }, { t: 'house', at: [104, -40], w: 5, l: 6, h: 2.5, rot: -30, style: 'roman' },
+    ],
+  },
+  sides: [
+    {
+      name: 'Carthage', short: 'Carthage', color: '#6d3f8c', flag: 'carthage', music: 'persia',
+      units: [
+        mine('afr', 'African veterans', 'libyan', 140, 196, 56, 28, { face: 270, note: 'They wear the armour of the last two Roman armies.' }),
+        mine('ib', 'Iberians', 'iberian', 140, 136, -34, 28, { leader: { name: 'Hannibal', look: 'hannibal' }, note: 'Hannibal lost the sight of one eye crossing the marshes this spring. He rode the last elephant.' }),
+        mine('g1', 'Gauls of the Boii', 'gaul', 150, 52, -36, 30), mine('g2', 'Gauls of the Insubres', 'gaul', 150, -6, -36, 30), mine('g3', 'Gauls from the Po', 'gaul', 140, -64, -36, 28, { note: 'They joined for the plunder. So far they have mostly had marsh fever.' }),
+        mine('sling', 'Balearic slingers', 'slinger', 80, 28, 6, 40),
+        mine('hh', 'Spanish and Gallic horse', 'heavycav', 90, -122, -36, 23), mine('num', 'Numidians', 'numidian', 100, -174, -30, 25),
+      ],
+      play: {
+        who: 'Hannibal', goal: { kind: 'rout', share: 0.8 }, rules: [{ kind: 'bar', edge: 'w', share: 0.35 }], time: 230,
+        task: 'Destroy the column. No more than a third of it may get out along the shore to your left.',
+        brief: 'Flaminius has followed you for days past burning farms, and he wants a fight badly. Last night you lit camp fires on the far hills so he would think you were half a day ahead. You are not. Your army is lying on the slope above the lake road, in the mist, and his is walking past below in a long thin line.',
+        tip: 'An ambush needs a door and a bolt. The Africans shut the road at the far end, the horse shuts it behind the last cart, and everyone in between comes down the hill at the same moment.',
+        zone: [[-215, -130, 160, 12], [184, -40, 218, 84]],
+        start: { afr: plan(charge(at(10)), 34, -96, 28, 0), ib: plan(charge(at(10)), 70, -96, 28), g1: plan(charge(at(10)), -2, -96, 30), g2: plan(charge(at(10)), -38, -96, 30), g3: plan(charge(at(10)), -74, -96, 28), sling: plan(skirmish(), 0, -60, 40), hh: plan(charge(at(10)), -120, -96, 23), num: plan(charge(at(10)), -160, -96, 25) },
+        best: { afr: plan(hold(), 198, 58, 28, 270), ib: plan(charge(once('afr', 'fights')), 138, 4, 28), g1: plan(charge(once('afr', 'fights')), 92, 2, 30), g2: plan(charge(once('afr', 'fights')), 44, 2, 30), g3: plan(charge(once('afr', 'fights')), -4, 0, 28), sling: plan(skirmish(once('afr', 'fights')), 100, -30, 40), hh: plan(charge(once('afr', 'fights')), -60, -6, 23), num: plan(charge(once('afr', 'fights'), [-130, 56]), -124, -10, 25) },
+      },
+    },
+    {
+      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'rome', music: 'rome',
+      units: [
+        theirs('van', 'The vanguard', 'princeps', 150, 158, 62, 9, { face: 90, note: 'First through the gap, and marching fast.' }, advance(start, [228, 62]), charge(near(18))),
+        theirs('l1', 'First legion', 'hastatus', 130, 116, 61, 6, { face: 90, leader: { name: 'Gaius Flaminius', look: 'centurion' } }, advance(start, [228, 62]), hold(near(24))),
+        theirs('l2', 'Second legion', 'princeps', 130, 74, 62, 6, { face: 90 }, advance(start, [228, 62]), hold(near(24))),
+        theirs('a1', 'Latin allies', 'hastatus', 130, 32, 62, 6, { face: 90 }, advance(start, [228, 62]), hold(near(24))),
+        theirs('cav', 'Roman horse', 'eques', 60, -18, 62, 5, { face: 90 }, advance(start, [228, 62]), charge(near(40))),
+        theirs('a2', 'Allied rear guard', 'hastatus', 110, -72, 60, 6, { face: 90 }, advance(start, [228, 62]), hold(near(24))),
+      ],
+      play: {
+        who: 'Consul Gaius Flaminius', goal: { kind: 'exit', edge: 'w', share: 0.35 }, time: 180,
+        task: 'Get a third of the army out along the shore, to your right.',
+        brief: 'You broke camp before sunrise to catch Hannibal, and there is thick mist off the lake. You can see the men in front of you and the camp fires on the far hills. Nothing has been scouted. A moment ago somebody up on the left shouted something, and it was not in Latin.',
+        tip: 'You cannot win a battle here, but you can leave one. Put your best men at the head of the column and drive them straight along the road. The rest buy them time.',
+        zone: [[-215, 38, 178, 86]],
+        start: { van: plan(hold(near(60))), l1: plan(hold(near(60))), l2: plan(hold(near(60))), a1: plan(hold(near(60))), cav: plan(hold(near(60))), a2: plan(hold(near(60))) },
+        best: { van: plan(charge(start, [228, 58]), 164, 54, 22, 90), l1: plan(charge(start, [228, 72]), 162, 76, 16, 90), l2: plan(charge(start, [228, 66]), 140, 60, 24, 90), a1: plan(advance(start, [228, 68]), 116, 62, 24, 90), cav: plan(charge(at(10), [120, 82], [228, 80]), 90, 80, 6, 90), a2: plan(hold(), 60, 54, 30, 180) },
+      },
+    },
+  ],
+  numbers: 'About 25,000 Romans marched into the gap, and Hannibal had around 50,000 men. Polybius says 15,000 Romans were killed there and as many captured on the road. Hannibal lost about 1,500, most of them Gauls.',
+  after: 'The fighting lasted three hours. There was never a Roman line, so the men fought wherever they stood when the shouting began. Many were pushed into the lake and died with the water up to their necks. Six thousand at the head of the column broke through, climbed a hill, and saw what had happened when the mist lifted. They were caught the next day. In Rome a magistrate came out to the crowd and said, "We have been beaten in a great battle."',
+};
+
+export const carrhae: Battle = {
+  id: 'carrhae', name: 'Carrhae', date: '9 June 53 BC', day: [6, 9], year: -53, place: 'Near Harran, Turkey', era: 'Roman and Parthian wars', men: 30,
+  field: {
+    size: 480, geo: [36.72, 39.0, 300, 8], relief: 0.2, biome: 'desert', sky: 'hot', sun: 60, wind: 0.7, weather: 'dust', forest: 0, bushes: 1.5, rocks: 0.5,
+    edits: [{ t: 'level', at: [0, 0], r: 280, k: 0.9 }, { t: 'hill', at: [158, 76], r: 34, h: 5.5 }, { t: 'hill', at: [-196, -150], r: 50, h: 4 }],
+    paint: [
+      { t: 'road', pts: [[-238, 96], [-120, 84], [0, 78], [120, 96], [238, 88]], w: 4 }, { t: 'rough', poly: [[90, -40], [190, -60], [200, 30], [110, 20]] }, { t: 'rough', poly: [[-210, -90], [-110, -110], [-90, -40], [-190, -20]] }, { t: 'crop', poly: [[-236, 40], [-160, 30], [-150, 130], [-236, 140]], crop: 'stubble' },
+      ...props('sackcart', [-10, 74, 84], [6, 80, 92], [-26, 82, 70]), ...props('cart', [20, 72, 100], [-40, 76, 80]), ...props('sacks', [2, 70], [-18, 86], [28, 84]), { t: 'trees', at: [[-226, 60], [-222, 112], [-230, 86]], kind: 'palm' },
+      { t: 'house', at: [-226, 124], w: 6, l: 8, h: 2.8, rot: 10, style: 'mud' }, { t: 'house', at: [-214, 134], w: 5, l: 6, h: 2.6, rot: -20, style: 'beehive' }, { t: 'house', at: [-230, 142], w: 5, l: 5, h: 2.6, rot: 0, style: 'beehive' },
+    ],
+  },
+  sides: [
+    {
+      name: 'Parthia', short: 'Parthia', color: '#8a2a5a', flag: 'parthia', music: 'saracen',
+      units: [
+        mine('a1', 'Horse archers of the far left', 'parthbow', 50, 150, -30, 10, { note: 'A thousand camels follow with nothing but arrows.' }), mine('a2', 'Horse archers of the left', 'parthbow', 50, 92, -40, 13), mine('a3', 'Horse archers of the centre left', 'parthbow', 50, 36, -44, 13),
+        mine('cat', 'Cataphracts', 'cataphract', 40, 0, -84, 14, { leader: { name: 'Surena', look: 'cataphract' }, note: 'Man and horse in armour, with a lance twice the length of a man. They kept it under cloaks until the last moment.' }),
+        mine('a4', 'Horse archers of the centre right', 'parthbow', 50, -36, -44, 13), mine('a5', 'Horse archers of the right', 'parthbow', 50, -92, -40, 13), mine('a6', 'Horse archers of the far right', 'parthbow', 50, -150, -30, 10),
+      ],
+      play: {
+        who: 'Surena, general of the Parthians', goal: { kind: 'rout', share: 0.55 }, time: 280,
+        task: 'Break more than half of the Roman army.',
+        brief: 'The richest man in Rome has marched seven legions into an open plain because he also wants to be a famous general. You have nine thousand horsemen with bows and a thousand in steel, and he has four times as many men on foot. They have locked their shields and are waiting for you to run out of arrows. You brought a camel train so that you would not.',
+        tip: 'A Roman who can reach you will kill you, so stay out of reach and shoot from every side at once. Keep the lances back until a piece of the square comes loose.',
+        zone: [[-200, -200, 200, -16], [120, -16, 220, 180], [-220, -16, -120, 180]],
+        start: { a1: plan(charge(), 120, -60, 13), a2: plan(charge(), 72, -60, 13), a3: plan(charge(), 24, -60, 13), a4: plan(charge(), -24, -60, 13), a5: plan(charge(), -72, -60, 13), a6: plan(charge(), -120, -60, 13), cat: plan(charge(), 0, -34, 20) },
+        best: { a1: plan(skirmish(), 150, 100, 10, 270), a2: plan(skirmish(), 128, 20, 12, 300), a3: plan(skirmish(), 40, -30, 13), a4: plan(skirmish(), -40, -30, 13), a5: plan(skirmish(), -128, 20, 12, 60), a6: plan(skirmish(), -150, 100, 10, 90), cat: plan(charge(at(170)), 0, -80, 14) },
+      },
+    },
+    {
+      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'rome', music: 'rome',
+      units: [
+        theirs('f1', 'Front of the square, left', 'legionmail', 150, 34, 38, 34, hold()), theirs('f2', 'Front of the square, right', 'legionmail', 150, -34, 38, 34, { leader: { name: 'Marcus Licinius Crassus', look: 'centurion' }, note: 'He is sixty-two and has wanted a triumph for twenty years.' }, hold()),
+        theirs('s1', 'Left side of the square', 'legionmail', 150, 76, 80, 34, { face: 90 }, hold()), theirs('s2', 'Right side of the square', 'legionmail', 150, -76, 80, 34, { face: 270 }, hold()),
+        theirs('b1', 'Rear of the square, left', 'legionmail', 150, 34, 122, 34, { face: 0 }, hold()), theirs('b2', 'Rear of the square, right', 'legionmail', 150, -34, 122, 34, { face: 0 }, hold()),
+        theirs('light', 'Light infantry', 'veles', 120, 0, 60, 40, { note: 'They ran out to throw their javelins once, and ran straight back.' }, hold()),
+        theirs('pub', 'Gallic horse', 'gaulcav', 45, 0, 96, 15, { leader: { name: 'Publius Crassus', look: 'eques' }, note: 'A thousand riders lent by Caesar. Publius is the consul\'s son.' }, charge(at(60))), theirs('coh', 'Cohorts of Publius', 'legionmail', 100, 0, 78, 25, advance(at(64))),
+      ],
+      play: {
+        who: 'Marcus Licinius Crassus', goal: { kind: 'exit', edge: 'e', share: 0.45 }, time: 230,
+        task: 'Bring almost half of the army to the walls of Carrhae, off to your left.',
+        brief: 'There is no hill here, no tree and no water. The enemy will not come close and he will not go away. You have locked shields and waited for him to run out of arrows, and now somebody has seen the camels. The town of Carrhae is over to the left. Your son is asking for permission to charge.',
+        tip: 'A square that stands still is a target. Walk, with the shields on the outside, and use the horse only to drive the archers off your road. Whoever chases them does not come back.',
+        zone: [[-110, 16, 110, 150]],
+        start: { f1: plan(hold()), f2: plan(hold()), s1: plan(hold()), s2: plan(hold()), b1: plan(hold()), b2: plan(hold()), light: plan(hold()), pub: plan(charge(at(60))), coh: plan(advance(at(64))) },
+        best: { s2: plan(advance(start, [-236, 80]), -96, 80, 34, 270), f2: plan(advance(start, [-236, 50]), -70, 44, 20, 270), b2: plan(advance(start, [-236, 112]), -70, 116, 20, 270), f1: plan(advance(start, [-236, 58]), -30, 44, 20, 270), b1: plan(advance(start, [-236, 104]), -30, 116, 20, 270), s1: plan(advance(start, [-236, 80]), 4, 80, 30, 270), light: plan(advance(start, [-236, 80]), -60, 80, 20, 270), coh: plan(advance(start, [-236, 80]), -40, 80, 20, 270), pub: plan(charge(at(6), [-150, 80]), -100, 128, 15, 270) },
+      },
+    },
+  ],
+  numbers: 'About 36,000 Romans met some 10,000 Parthian horsemen. Plutarch counts 20,000 Roman dead and 10,000 prisoners. Nobody wrote down the Parthian losses, which were small.',
+  after: 'The arrows did not run out. Publius charged with the Gauls, was surrounded on a low hill, and his head came back to his father on the point of a spear. After dark the survivors left 4,000 wounded on the field and walked to Carrhae. Crassus was killed a few days later at a meeting about terms. Rome got its captured eagles back thirty-three years later, by asking.',
 };

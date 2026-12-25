@@ -576,3 +576,63 @@ export const waterloo: Battle = {
   numbers: '68,000 under Wellington, 73,000 French, and 50,000 Prussians by evening. Some 45,000 men were killed or wounded in an area of three square miles.',
   after: 'The French went at the farm all day, at the ridge with infantry at two, and with ten thousand horsemen at four. The squares held. At seven the Guard walked up the slope and, for the first time ever, walked back down. By then the Prussians were behind the French right. "The nearest run thing you ever saw in your life," said Wellington. Napoleon died on an island six years later.',
 };
+
+export const alamo: Battle = {
+  id: 'alamo', name: 'The Alamo', date: '6 March 1836', day: [3, 6], year: 1836, place: 'San Antonio de Béxar, Texas', era: 'Texas Revolution', men: 1,
+  field: {
+    size: 340, geo: [29.4258, -98.4861, 0, 1], relief: 0.1, biome: 'prairie', sky: 'dawn', sun: 285, wind: 0.25, forest: 0.12, forestKind: ['poplar', 'oak'], bushes: 4, rocks: 0.5,
+    edits: [{ t: 'level', at: [0, 0], r: 200, k: 0.95 }],
+    paint: [
+      // north, west and south walls, the log palisade, then the yard behind the long barracks
+      { t: 'wall', pts: [[-26, 46], [26, 46]], style: 'mud' }, { t: 'wall', pts: [[26, 46], [27, -4], [26, -75]], style: 'mud' }, { t: 'wall', pts: [[26, -75], [21, -75]], style: 'mud' }, { t: 'wall', pts: [[-26, 17], [-26, 46]], style: 'mud' }, { t: 'breastwork', pts: [[-15, -74], [-34, -67]] },
+      { t: 'wall', pts: [[-54, 14], [-32, 14]], style: 'mud' }, { t: 'wall', pts: [[-54, -46], [-54, 14]], style: 'mud' }, { t: 'wall', pts: [[-26, -48], [-26, -34]], style: 'mud' },
+      ...houses('adobe', [-29, -10, 90, 44, 6.5, 4.2], [2, -75, 0, 32, 6, 3.4], [23, 22, 90, 16, 5, 3], [23, -32, 90, 14, 5, 3]), ...houses('alamo', [-46, -58, 90, 19, 24, 7.2]),
+      { t: 'river', pts: [[-66, -170], [-68, -60], [-64, 30], [-72, 170]], w: 2.6, d: 0.8, shallow: true }, { t: 'river', pts: [[122, -170], [132, -70], [118, 20], [130, 170]], w: 9, d: 1.1, shallow: true }, { t: 'road', pts: [[8, -170], [16, -120], [20, -80], [10, -60], [2, 0]], w: 4.5 }, { t: 'road', pts: [[170, -40], [126, -44], [60, -70], [26, -84]], w: 4 }, { t: 'rough', poly: [[-20, -66], [20, -66], [18, 40], [-20, 40]] }, { t: 'rough', poly: [[-60, 56], [60, 58], [50, 96], [-50, 92]] },
+      ...houses('adobe', [150, -40, 86, 14, 6, 3.4], [152, -16, 92, 10, 6, 3.2], [146, 10, 80, 12, 6, 3.4], [154, -66, 95, 12, 6, 3.6], [148, 36, 100, 9, 5, 3]), { t: 'breastwork', pts: [[26, 140], [-22, 142]], style: 'earth' }, ...props('campfire', [-120, 96], [-110, -90], [60, 158], [90, -140], [140, 76]), ...props('tent', [-132, 104, 20], [-126, 90, 60], [-120, -96, 10], [-128, -84, 80], [70, 162, 0], [52, 164, 30]),
+      { t: 'trees', at: [[-76, -120], [-74, 60], [-80, 112], [116, 60], [140, 110], [110, -120], [136, -100]], kind: 'poplar' }, ...props('well', [-4, 14]), ...props('cart', [12, -20, 30], [-14, 30, 80]), ...props('barrels', [18, -60], [-20, -44]), ...props('haycart', [-44, -14, 60]), ...props('crates', [-18, 38]), ...props('grave', [-58, -76, 0], [-60, -80, 8], [-56, -82, -6]),
+    ],
+  },
+  sides: [
+    {
+      name: 'The garrison', short: 'Texans', color: '#4a7fb0', flag: 'texas', music: 'yankee',
+      units: [
+        mine('tra', 'Travis at the north wall', 'texian', 36, 0, 43, 30, { leader: { name: 'William Barret Travis', look: 'jackson' }, note: 'A lawyer, twenty-six years old. He signed his last letter "Victory or death" and underlined it.' }),
+        mine('wes', 'West wall', 'texian', 30, 23, -6, 24, { face: 90 }), mine('low', 'Low barracks and gate', 'texian', 24, 6, -69, 20, { face: 180, note: 'Jim Bowie is in one of these rooms, too ill to stand up.' }),
+        mine('cro', 'Crockett and the Tennesseans', 'texian', 22, -24, -67, 16, { face: 180, leader: { name: 'David Crockett', look: 'tennessee' }, note: 'He lost his seat in Congress in August and came here looking for land.' }),
+        mine('lon', 'Men of the long barracks', 'texian', 34, -22, -10, 26, { face: 90 }), mine('gon', 'The men from Gonzales', 'texian', 32, -2, -30, 16, { note: 'Thirty-two of them rode in through the Mexican lines on the eighth night, when it was already plain how this would end.' }),
+        mine('g1', 'Guns of the north wall', 'texgun', 10, 10, 41, 2), mine('g2', 'The 18-pounder', 'texgun', 5, 21, -70, 1, { face: 90, note: 'The biggest gun between New Orleans and Mexico City. There is not much powder for it.' }), mine('g3', 'Gun at the palisade', 'texgun', 5, -28, -65, 1, { face: 180 }),
+      ],
+      play: {
+        who: 'William Barret Travis', goal: { kind: 'hold', zone: [0, -14, 30], t: 190 }, time: 192,
+        task: 'Hold the plaza until sunrise.',
+        brief: 'You have an old mission with a quarter of a mile of wall round it and fewer than two hundred men to put on the wall. The Mexican army has been shelling you for twelve days. A red flag flies from the church in town, which means no prisoners. The guns stopped last night so that everyone would sleep, and it worked. It is half past five and there is something moving in the dark on the north side.',
+        tip: 'There are not enough of you to man every wall. The north side is the weakest and they know it. Keep men in the middle of the plaza, because somewhere they will get over.',
+        zone: [[-22, -66, 24, 44], [-52, -44, -34, 12], [-33, -66, -14, -46]],
+        start: { tra: plan(hold(), -8, -14, 18), wes: plan(hold(), 10, -14, 18, 90), low: plan(hold(), 0, -26, 16, 180), cro: plan(hold(), -8, -50, 14, 180), lon: plan(hold(), -8, 4, 18), gon: plan(hold(), 6, 14, 18), g1: plan(hold(), 0, 28, 2), g2: plan(hold(), 14, -46, 1, 180), g3: plan(hold(), -16, -56, 1, 180) },
+        best: { tra: plan(hold(), 0, 44, 36), wes: plan(hold(), 24, 0, 22, 90), low: plan(hold(), 8, -68, 20, 180), cro: plan(hold(), -24, -66, 16, 180), lon: plan(hold(once('tra', 'breaks'), [0, 0]), -18, 32, 14, 300), gon: plan(hold(once('tra', 'fights'), [0, 36]), 0, 8, 26), g1: plan(hold(), 12, 42, 2), g2: plan(hold(), 21, 36, 1, 0), g3: plan(hold(), -28, -64, 1, 180) },
+      },
+    },
+    {
+      name: 'The army of Mexico', short: 'Mexicans', color: '#2f7a4a', flag: 'mexico', music: 'deguello',
+      units: [
+        theirs('duq', 'Column of Colonel Duque', 'soldado', 300, -6, 124, 20, { note: 'The Toluca battalion, straight at the north wall.' }, charge(at(4), [-4, 58])),
+        theirs('cos', 'Column of General Cos', 'soldado', 280, 78, 104, 18, { face: 215, leader: { name: 'Martín Perfecto de Cos', look: 'sanmartin' }, note: 'He lost this same fort in December and promised never to come back with a gun.' }, charge(at(4), [36, 54])),
+        theirs('rom', 'Column of Colonel Romero', 'soldado', 260, -124, 34, 18, { face: 100 }, charge(at(6), [-62, 26], [-34, 34])),
+        theirs('mor', 'Light infantry of Colonel Morales', 'soldado', 110, -28, -140, 16, { face: 0 }, charge(at(6), [-24, -84])),
+        theirs('zap', 'Grenadiers and sappers', 'zapador', 270, 20, 154, 20, { note: 'The reserve. The bands are with them, and they will play the call that means no quarter.' }, charge(at(52), [6, 58])),
+        theirs('dra', 'Dolores lancers', 'lancer', 50, -140, -60, 17, { face: 60, note: 'Riding round the outside to catch anyone who runs.' }, hold(), charge(once('mor', 'breaks'))),
+      ],
+      play: {
+        who: 'General Antonio López de Santa Anna', goal: { kind: 'take', zone: [0, -14, 30], t: 190 }, time: 192,
+        task: 'Take the plaza before sunrise.',
+        brief: 'You could wait two days for the heavy guns and knock the walls flat. Your officers would like to wait. You have marched this army six hundred miles through snow to make an example, and you would like it to be a loud one. Four columns go in from four sides before it is light. They have orders not to shout. Somebody will shout.',
+        tip: 'Men bunch up under a wall and get shot there. Hit several sides at the same moment so that there are not enough rifles for all of them, then send the reserve in where the first men get over.',
+        zone: [[-120, 74, 110, 164], [-160, -60, -84, 74], [50, -164, 110, 74], [-90, -164, 50, -110]],
+        start: { duq: plan(charge(), -6, 124, 60), cos: plan(charge(at(30)), 60, 124, 60, 180), rom: plan(charge(at(60)), -72, 124, 60, 180), mor: plan(charge(at(80)), 0, 150, 40, 180), zap: plan(hold()), dra: plan(hold()) },
+        best: { duq: plan(charge(start, [-8, 58]), -8, 90, 20), cos: plan(charge(start, [22, 58]), 34, 90, 20, 200), rom: plan(charge(at(2), [-40, 34]), -90, 40, 18, 100), mor: plan(charge(at(2), [-24, -84]), -24, -118, 16, 0), zap: plan(charge(at(10), [6, 58]), 8, 120, 24), dra: plan(charge(at(60), [-40, -100])) },
+      },
+    },
+  ],
+  numbers: 'Around 200 defenders, on a wall that needed several times as many, and about 1,600 Mexican soldiers in the assault. All the fighting men inside were killed. The Mexican army lost between 400 and 600.',
+  after: 'The first two rushes were beaten back. The third went over the north wall, where Travis had been one of the first to die. The defenders ran for the barracks and were killed there room by room, and it was over by half past six. A few women and children and Travis\'s slave Joe were let go. Six weeks later Santa Anna\'s army was caught during its afternoon rest at San Jacinto and beaten in eighteen minutes by men shouting the name of this place.',
+};

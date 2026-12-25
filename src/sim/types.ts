@@ -39,6 +39,7 @@ export interface Troop {
   nerve: number;        // 0..100, starting morale
   walk: number;
   run: number;
+  jog?: number;                    // pace of a charge along a drawn path, for people who ran to battle
   mass: number;
   file: number;         // spacing side to side
   rank: number;         // spacing front to back
@@ -105,4 +106,6 @@ export type Goal =
   | { kind: 'kill'; unit: string; flight?: boolean }                  // flight: running away counts too
   | { kind: 'exit'; edge: 'n' | 's' | 'e' | 'w'; share: number }     // get this share of the army off an edge
   | { kind: 'last'; t: number };                                     // still be fighting when the time is up
-export interface Rule { kind: 'keep'; unit: string } // lose at once if this unit is destroyed
+export type Rule =
+  | { kind: 'keep'; unit: string }                                    // lose at once if this unit is destroyed
+  | { kind: 'bar'; edge: 'n' | 's' | 'e' | 'w'; share: number };     // or if this share of the enemy walks off this edge

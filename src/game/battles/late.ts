@@ -94,6 +94,62 @@ export const littlebighorn: Battle = {
   after: 'The companies were cut off one after another along the ridge. Warriors who were there said it lasted about as long as it takes a hungry man to eat his dinner. Reno and Benteen, dug in on a hill four miles away, never came. The news reached the cities in the east two days after the country\'s hundredth birthday. Within a year Crazy Horse had surrendered, and four months later he was killed under guard.',
 };
 
+export const isandlwana: Battle = {
+  id: 'isandlwana', name: 'Isandlwana', date: '22 January 1879', day: [1, 22], year: 1879, place: 'Zululand, South Africa', era: 'Anglo-Zulu War', men: 8,
+  field: {
+    size: 480, geo: [-28.3565, 30.655, 45, 4], relief: 0.2, biome: 'africa', sky: 'bright', sun: 318, wind: 0.5, forest: 0.03, forestKind: ['acacia'], bushes: 6, rocks: 5,
+    edits: [
+      { t: 'level', at: [0, 0], r: 250, k: 0.85 }, { t: 'tilt', dir: 180, from: 10, to: 150, h: 9 }, { t: 'hill', at: [30, -190], r: 64, rz: 50, h: 20, flat: 0.1 }, { t: 'hill', at: [38, -193], r: 38, rz: 20, h: 25, flat: 0.5, crag: 1 }, { t: 'hill', at: [14, -191], r: 19, rz: 17, h: 22, flat: 0.4, crag: 1 }, { t: 'hill', at: [-52, -188], r: 26, h: 11 }, { t: 'ridge', pts: [[-250, 226], [-80, 210], [70, 206], [250, 190]], w: 64, h: 17 }, { t: 'hill', at: [212, -20], r: 62, h: 18 }, { t: 'hill', at: [-168, 122], r: 34, h: 24 },
+      { t: 'cut', pts: [[-236, 6], [-170, 24], [-110, 40], [-58, 70], [-30, 120]], w: 5, d: 1.7, soft: 2, wild: 0.6 }, { t: 'cut', pts: [[84, 160], [70, 60], [96, -20]], w: 4, d: 1.1, soft: 2, wild: 0.6 },
+    ],
+    paint: [
+      { t: 'road', pts: [[-236, -96], [-140, -104], [-40, -146], [-8, -176], [-14, -238]], w: 5 }, { t: 'rough', poly: [[-90, -40], [60, -44], [66, 6], [-96, 10]] }, { t: 'rough', poly: [[90, 100], [170, 90], [180, 160], [100, 164]] },
+      ...props('bell', ...Array.from({ length: 24 }, (_, i): [number, number] => [84 - (i % 12) * 14 + (i > 11 ? 5 : 0), i > 11 ? -124 : -112])), ...props('wagon', [-70, -146, 70], [-58, -154, 20], [-84, -140, 110], [-44, -160, 60], [-96, -132, 15]), ...props('wagonopen', [-76, -160, 40], [-62, -168, 80]), ...props('ammo', [-20, -134], [4, -136]), ...props('crates', [-34, -138], [20, -134]), ...props('campfire', [-6, -102], [36, -102], [-50, -102]),
+      { t: 'trees', at: [[-120, -160], [112, -90], [150, 60], [-210, -40]], kind: 'acacia' },
+    ],
+  },
+  sides: [
+    {
+      name: 'The camp', short: 'British', color: '#b0342b', flag: 'britain1801', music: 'harlech',
+      units: [
+        mine('mos', 'Companies of Mostyn and Cavaye', 'brit79', 22, 76, 6, 22, { face: 40 }), mine('you', 'Companies of Younghusband and Porteous', 'brit79', 22, 34, 10, 22, { face: 15, leader: { name: 'Henry Pulleine', look: 'chard' }, note: 'He is a very good administrator. He has never been in a battle.' }), mine('war', 'Companies of Wardell and Pope', 'brit79', 22, -46, 12, 22, { face: 350 }),
+        mine('nn1', 'Natal Native Contingent, left', 'nnc', 26, 56, -20, 13), mine('nn2', 'Natal Native Contingent, right', 'nnc', 26, -10, 8, 13, { note: 'One man in ten was given a rifle, and four bullets for it.' }),
+        mine('dur', 'Durnford\'s horsemen', 'natalhorse', 30, -140, 28, 24, { leader: { name: 'Anthony Durnford', look: 'chard' }, note: 'Sotho, Hlubi and Christian converts from Edendale, all of them good shots. They sing a hymn before a fight.' }), mine('pol', 'Mounted police and volunteers', 'uscav', 14, -98, -4, 14),
+        mine('gun', 'Guns of N Battery', 'rml', 10, 6, 2, 2), mine('cam', 'Cooks, clerks and wagon drivers', 'brit79', 24, -4, -132, 12, { note: 'Most of the ammunition is in boxes held shut with one big screw.' }),
+      ],
+      play: {
+        who: 'Lieutenant Colonel Henry Pulleine', goal: { kind: 'hold', zone: [-6, -90, 36], t: 230 }, time: 232,
+        task: 'Hold the camp until the rest of the column gets back.',
+        brief: 'Lord Chelmsford has taken half the army away to look for the Zulus. The Zulus are five miles behind him, twenty thousand of them, sitting in a valley without a sound, and one of your patrols has just ridden up to the edge and looked in. The wagons were never drawn into a ring, because the ground is hard and it would have taken a week.',
+        tip: 'These rifles stop anything that comes from the front. They cannot be everywhere, so do not spread out to meet the enemy. Pull the line in round the tents until every man has another on each side, and keep the mountain at your back.',
+        zone: [[-170, -160, 130, 40]],
+        start: { mos: plan(hold()), you: plan(hold()), war: plan(hold()), nn1: plan(hold()), nn2: plan(hold()), dur: plan(hold()), pol: plan(hold()), gun: plan(hold()), cam: plan(hold()) },
+        best: { mos: plan(hold(), 34, -74, 22, 40), you: plan(hold(), 4, -62, 22, 0), war: plan(hold(), -32, -68, 22, 335), nn1: plan(hold(), 50, -96, 13, 90), nn2: plan(hold(), -56, -98, 13, 270), dur: plan(hold(), -52, -82, 18, 300), pol: plan(hold(), 40, -118, 14, 150), gun: plan(hold(), -10, -64, 2), cam: plan(hold(), -16, -128, 20, 180) },
+      },
+    },
+    {
+      name: 'The Zulu kingdom', short: 'Zulus', color: '#3a4148', flag: 'zulu', music: 'zulu',
+      units: [
+        theirs('udu', 'uDududu and iSangqu, right horn', 'zulu', 230, 176, 150, 34, { face: 200, note: 'They will run behind the mountain and come out on the wagon road.' }, charge(at(2), [176, 40], [130, -110], [86, -210], [0, -226], [-24, -190])),
+        theirs('nok', 'uNokhenke', 'zulu', 200, 118, 176, 34, charge(at(8), [110, 40]), hold(at(44)), charge(at(92))), theirs('kha', 'uKhandempemvu', 'zulu', 250, 58, 190, 40, { leader: { name: 'Ntshingwayo kaMahole', look: 'zuluinduna' }, note: 'Seventy years old. He walked here from the royal kraal with everybody else.' }, charge(at(4), [50, 66]), hold(at(40)), charge(at(88))),
+        theirs('mxa', 'uMxapho', 'zulu', 190, 2, 196, 34, charge(at(10), [0, 74]), hold(at(44)), charge(at(92))), theirs('mbo', 'uMbonambi', 'zulu', 210, -52, 196, 36, charge(at(10), [-56, 84]), hold(at(44)), charge(at(84), [-90, 0])),
+        theirs('ngo', 'iNgobamakhosi', 'zuluyoung', 280, -118, 186, 44, { note: 'The king\'s young regiment, twenty-four years old and very keen to be first.' }, charge(at(6), [-130, 76]), hold(at(44)), charge(at(76), [-150, -40])), theirs('uve', 'uVe, left horn', 'zuluyoung', 190, -196, 170, 34, charge(at(2), [-226, 40], [-190, -80], [-90, -120])),
+      ],
+      play: {
+        who: 'Ntshingwayo kaMahole', goal: { kind: 'take', zone: [-6, -90, 36], t: 220 }, time: 222,
+        task: 'Take the camp.',
+        brief: 'The army has sat in a valley since yesterday without a fire, waiting for a better day to fight. Now some horsemen have looked over the edge and fired into the uKhandempemvu, and there is no holding anybody back. The plan is the old one. The chest goes straight at them, the two horns run round the sides, and the point where the horns meet is their wagon road.',
+        tip: 'The chest is there to be shot at, so do not hurry it. Let it lie down in the grass while the horns run, and get up only when the red line starts looking over its shoulder.',
+        zone: [[-236, 96, 236, 232]],
+        start: { udu: plan(charge()), nok: plan(charge(at(20))), kha: plan(charge()), mxa: plan(charge(at(40))), mbo: plan(charge(at(20))), ngo: plan(charge(at(40))), uve: plan(charge(at(60))) },
+        best: { udu: plan(charge(start, [176, 40], [130, -110], [86, -210], [0, -226], [-24, -190]), 180, 120, 30, 200), nok: plan(charge(at(44), [90, 0]), 118, 120, 36), kha: plan(charge(at(50)), 46, 120, 44), mxa: plan(charge(at(50)), -10, 120, 40), mbo: plan(charge(at(46)), -64, 120, 40), ngo: plan(charge(at(30), [-140, 0], [-90, -80]), -130, 116, 40), uve: plan(charge(start, [-226, 20], [-180, -90], [-90, -140]), -204, 116, 30) },
+      },
+    },
+  ],
+  numbers: 'About 1,750 men in the camp, half of them African troops on the British side, against 20,000 Zulus. More than 1,300 of the defenders were killed and at least 1,000 Zulus.',
+  after: 'The line stood half a mile out from the tents and held the centre down for about an hour. Then it was called back, and the regiments got up out of the grass. The horns met behind the camp. At half past two the sun went dark in an eclipse, and by the time it was light again there was nobody left to shoot. Chelmsford\'s column came back after nightfall and slept among the bodies. Britain sent out far more troops, and the kingdom was gone within the year.',
+};
+
 export const rorkesdrift: Battle = {
   id: 'rorkesdrift', name: 'Rorke\'s Drift', date: '22 January 1879', day: [1, 22], year: 1879, place: 'Buffalo River, Natal', era: 'Anglo-Zulu War', men: 1,
   field: {

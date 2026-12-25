@@ -40,7 +40,7 @@ export class World {
       else if (t === E.shot) { if (g < 2) x.musket(a, b, c, d, e, g === 0); const X = a + Math.sin(d) * f, Z = c + Math.cos(d) * f; if (x.r() < 0.35) { const Y = this.height(X, Z); if (b + e * f < Y + 0.5) x.kick(X, Y, Z, 0.25); } }
       else if (t === E.blood) x.blood(a, this.height(a, b) + c, b, d, e, f);
       else if (t === E.crash) x.walkDust(a, this.height(a, b), b, 0, 0, true);
-      else if (t === E.gun) { this.guns.fire(a, this.time, b === 2 ? c : 0); if (b < 2) { const [X, Y, Z, q] = this.guns.muzzle(a), T = GUNS[this.guns.list[a].type]; if (!T.bolt) { x.cannon(X, Y, Z, q, b === 1, T.ball > 400 ? 0.7 : 1); this.stain(X + Math.sin(q), Z + Math.cos(q), 1.6, 2, 40); } } }
+      else if (t === E.gun) { this.guns.fire(a, this.time, b === 2 ? c : 0); if (b < 2) { const [X, Y, Z, q] = this.guns.muzzle(a), T = GUNS[this.guns.list[a].type]; if (!T.bolt && !T.quiet) { x.cannon(X, Y, Z, q, b === 1, T.lob ? 0.25 : T.ball > 400 ? 0.7 : 1); if (!T.lob) this.stain(X + Math.sin(q), Z + Math.cos(q), 1.6, 2, 40); } } }
       else if (t === E.tank) { this.tanks.fire(a, this.time); const [X, Y, Z] = this.tanks.muzzle(a); x.cannon(X, Y, Z, b, false, 0.6); }
       else if (t === E.flat) this.props.flatten(a, b, c);
       else if (t === E.boom) { x.boom(a, b, c, d); this.stain(a, c, d * 0.45, 2, 200); } } }

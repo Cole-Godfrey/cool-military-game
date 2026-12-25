@@ -1,5 +1,5 @@
 import type { GunType } from '../sim/sim.ts';
-// ball = damage of a round shot or shell, can = canister bullets per blast, rapid = shots a second for machine guns
+// ball = damage of a round shot or shell, can = canister bullets per blast, rapid = shots a second for machine guns, lob = fires high, quiet = no powder
 export const GUNS: Record<string, GunType> = {
   scorpion: { name: 'Scorpion', ball: 130, can: 0, reload: 9, range: 190, canister: 0, crew: 3, bolt: true, spread: 0.012 },
   falcon: { name: 'Falconet', ball: 150, can: 14, reload: 24, range: 260, canister: 55, crew: 4, spread: 0.018 },
@@ -20,6 +20,8 @@ export const GUNS: Record<string, GunType> = {
   pak40: { name: 'Anti-tank gun', ball: 620, can: 0, reload: 7, range: 520, canister: 0, crew: 5, spread: 0.0055 },
   zis3: { name: 'ZiS-3', ball: 560, can: 0, reload: 6, range: 520, canister: 0, crew: 5, spread: 0.006 },
   howitzer: { name: 'Pack howitzer', ball: 260, can: 0, reload: 9, range: 600, canister: 0, shell: true, crew: 5, spread: 0.011 },
+  mortar: { name: '60 mm mortar', ball: 170, can: 0, reload: 4.4, range: 250, canister: 0, shell: true, crew: 3, spread: 0.02, speed: 52, lob: true, min: 45 },
+  bombs: { name: 'Bomb thrower', ball: 130, can: 0, reload: 13, range: 86, canister: 0, shell: true, crew: 4, spread: 0.045, speed: 30.5, min: 24, quiet: true },
   tank57: { name: '6-pounder', ball: 180, can: 0, reload: 6, range: 260, canister: 0, shell: true, crew: 1, spread: 0.014 },
   tank75: { name: '75 mm', ball: 480, can: 0, reload: 8, range: 480, canister: 0, crew: 1, spread: 0.0085 },
   tank88: { name: '88 mm', ball: 800, can: 0, reload: 8, range: 560, canister: 0, crew: 1, spread: 0.006 },
