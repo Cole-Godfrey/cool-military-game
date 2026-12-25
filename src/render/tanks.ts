@@ -78,6 +78,8 @@ export class Tanks {
   reset() { this.dead.fill(-1); this.shot.fill(-99); this.last.fill(NaN); }
   fire(i: number, t: number) { this.shot[i] = t; }
   kill(i: number, t: number) { if (this.dead[i] < 0) this.dead[i] = t; }
+  // the fires of tanks that were hit in the last few minutes, brightest first: place, strength, always lit
+  burning(t: number): number[][] { const o: number[][] = []; if (this.n) for (const k of this.kits) for (const i of k.who) if (this.dead[i] >= 0 && t - this.dead[i] < 240) o.push([this.army.x[i], this.tilt[i * 3 + 2] + 2.6, this.army.z[i], 46 * Math.exp(-(t - this.dead[i]) / 70) + 12, -100]); return o.sort((a, b) => b[3] - a[3]).slice(0, 4); }
   // where the shell leaves the barrel
   muzzle(i: number): V3 { for (const k of this.kits) if (k.who.includes(i)) { const m = k.m, y = this.army, a = y.yaw[i] + y.aim[i], w = y.yaw[i], g = m.sides ? m.sides[y.aim[i] < 0 ? 1 : 0].at : m.ring, X = y.x[i] + g[0] * Math.cos(w) + g[2] * Math.sin(w), Z = y.z[i] - g[0] * Math.sin(w) + g[2] * Math.cos(w), l = m.gun[2] + m.muzzle; return [X + Math.sin(a) * l, this.height(y.x[i], y.z[i]) + g[1] + m.gun[1], Z + Math.cos(a) * l]; } return [0, 0, 0]; }
   private put(p: Part, slot: number, m: THREE.Matrix4, tint: number, ph = 0) { const e = m.elements, A = p.rows.array as Float32Array, q = slot * 16; A[q] = e[0]; A[q + 1] = e[4]; A[q + 2] = e[8]; A[q + 3] = e[12]; A[q + 4] = e[1]; A[q + 5] = e[5]; A[q + 6] = e[9]; A[q + 7] = e[13]; A[q + 8] = e[2]; A[q + 9] = e[6]; A[q + 10] = e[10]; A[q + 11] = e[14]; A[q + 12] = A[q + 13] = A[q + 14] = tint; A[q + 15] = ph; }
