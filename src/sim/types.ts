@@ -48,6 +48,7 @@ export interface Troop {
   side?: Weapon;        // second weapon once the first is thrown, broken or useless
   shot?: Missile;
   gun?: string;         // artillery piece served by the crew
+  main?: string;        // a tank's main gun
   fear?: number;        // shakes nearby enemies, horses most
 }
 

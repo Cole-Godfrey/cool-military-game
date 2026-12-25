@@ -10,10 +10,10 @@ const W = {
 };
 const m = (kind: Missile['kind'], range: number, speed: number, spread: number, dmg: number, pen: number, reload: number, ammo: number, o: Partial<Missile> = {}): Missile => ({ kind, range, speed, spread, dmg, pen, reload, ammo, ...o });
 const M = {
-  bow: m('arrow', 95, 46, 0.03, 34, 0.25, 4.6, 24), longbow: m('arrow', 125, 53, 0.026, 42, 0.42, 4.6, 26), composite: m('arrow', 115, 52, 0.025, 38, 0.36, 4.4, 26), horsebow: m('arrow', 70, 48, 0.032, 36, 0.32, 4.2, 30, { moving: true }), yumi: m('arrow', 105, 48, 0.028, 40, 0.36, 5, 22),
+  bow: m('arrow', 95, 46, 0.03, 34, 0.25, 4.6, 24), longbow: m('arrow', 125, 53, 0.026, 40, 0.38, 4.6, 26), composite: m('arrow', 115, 52, 0.025, 38, 0.36, 4.4, 26), horsebow: m('arrow', 70, 48, 0.032, 36, 0.32, 4.2, 30, { moving: true }), yumi: m('arrow', 105, 48, 0.028, 40, 0.36, 5, 22),
   xbow: m('bolt', 110, 62, 0.02, 58, 0.62, 11, 14), handxbow: m('bolt', 95, 58, 0.022, 52, 0.5, 8, 18), sling: m('stone', 85, 44, 0.034, 32, 0.5, 4.4, 24),
-  pilum: m('javelin', 28, 21, 0.05, 70, 0.62, 3, 2, { close: 20, moving: true }), javelin: m('javelin', 34, 22, 0.05, 48, 0.32, 3.2, 5, { close: 26, moving: true }), franc: m('javelin', 22, 18, 0.06, 56, 0.45, 3, 1, { close: 15, moving: true }), atlatl: m('javelin', 42, 27, 0.05, 44, 0.3, 3.6, 5, { close: 34, moving: true }),
-  arquebus: m('ball', 80, 0, 0.035, 88, 0.72, 17, 14), musket17: m('ball', 85, 0, 0.034, 90, 0.75, 16, 14), musket: m('ball', 95, 0, 0.031, 90, 0.8, 11, 20), brown: m('ball', 95, 0, 0.03, 92, 0.8, 9.5, 20), rifle: m('ball', 170, 0, 0.012, 90, 0.8, 16, 20), minie: m('ball', 175, 0, 0.0155, 92, 0.85, 11, 24),
+  pilum: m('javelin', 28, 21, 0.055, 60, 0.6, 3, 2, { close: 20, moving: true }), javelin: m('javelin', 34, 22, 0.05, 48, 0.32, 3.2, 5, { close: 26, moving: true }), franc: m('javelin', 22, 18, 0.06, 56, 0.45, 3, 1, { close: 15, moving: true }), atlatl: m('javelin', 42, 27, 0.05, 44, 0.3, 3.6, 5, { close: 34, moving: true }),
+  arquebus: m('ball', 80, 0, 0.035, 88, 0.72, 17, 14), musket17: m('ball', 85, 0, 0.034, 90, 0.75, 16, 14), musket: m('ball', 95, 0, 0.0265, 90, 0.8, 11, 20), brown: m('ball', 95, 0, 0.025, 92, 0.8, 9.5, 20), rifle: m('ball', 170, 0, 0.012, 90, 0.8, 16, 20), minie: m('ball', 175, 0, 0.0145, 92, 0.85, 9.5, 24),
   breech: m('bullet', 210, 0, 0.015, 90, 0.85, 5, 40), lever: m('bullet', 130, 0, 0.02, 72, 0.7, 2.4, 40), carbine: m('bullet', 170, 0, 0.018, 84, 0.8, 5, 30), bolt: m('bullet', 260, 0, 0.0145, 92, 0.9, 3.4, 50), smg: m('auto', 85, 0, 0.032, 50, 0.6, 2.4, 40), semi: m('bullet', 240, 0, 0.0155, 88, 0.9, 1.9, 60), mg: m('auto', 280, 0, 0.014, 80, 0.9, 1.0, 200), lmg: m('auto', 250, 0, 0.018, 80, 0.9, 1.5, 120),
   pistol: m('ball', 20, 0, 0.06, 74, 0.6, 30, 2, { close: 14, moving: true }), revolver: m('bullet', 30, 0, 0.05, 60, 0.5, 2, 12, { close: 24, moving: true }),
 };
@@ -48,7 +48,7 @@ export const TROOPS: Record<string, Troop> = {
   perslight: horse('Mounted javelins', 'perscav', 'h_pad', { melee: W.sabre, shot: { ...M.javelin, range: 30 }, armour: 0.2, skill: 0.5, nerve: 52 }),
   kinsmen: horse('Royal Kinsmen', 'perscav', 'h_pad', { melee: W.xyston, side: W.sabre, armour: 0.45, skill: 0.68, nerve: 78, hp: 112 }),
   bactrian: horse('Bactrian armoured horse', 'perscav', 'h_lamel', { melee: W.lance, side: W.sabre, armour: 0.5, skill: 0.62, nerve: 68, hp: 112, run: 8.4 }),
-  levy: foot('Levy infantry', 'sparabara persarcher', { melee: w('ss', 1.8, 32, 0.2, 1.8, true), shield: 0.32, cover: 0.45, skill: 0.28, nerve: 36, ranks: 8, tint: EARTH }),
+  levy: foot('Levy infantry', 'sparabara persarcher', { melee: w('ss', 1.8, 32, 0.2, 1.8, true), shield: 0.32, cover: 0.45, skill: 0.3, nerve: 42, ranks: 8, tint: EARTH }),
   scythed: foot('Greek mercenaries', 'hopliteB hoplite', { melee: W.spear, side: W.sword, armour: 0.46, shield: 0.54, cover: 0.7, skill: 0.6, nerve: 68, file: 0.86, rank: 1.0, ranks: 8 }),
   indbow: foot('Indian longbowmen', 'indbow', { melee: W.bare, shot: { ...M.longbow, range: 115, ammo: 20 }, skill: 0.5, nerve: 48, ranks: 4, tint: EARTH }),
   indspear: foot('Indian infantry', 'indspear', { melee: W.spear, side: W.bare, shield: 0.48, cover: 0.68, armour: 0.08, skill: 0.5, nerve: 54, ranks: 6, tint: EARTH }),
@@ -243,7 +243,7 @@ export const TROOPS: Record<string, Troop> = {
   fk96: crew('Field guns', 'german17', 'fk96'), ottfield: crew('Field guns', 'ottoman17', 'fk96'), pak: crew('Anti-tank guns', 'wehr', 'pak40', { nerve: 72 }), pakdesert: crew('Anti-tank guns', 'afrika', 'pak40', { nerve: 74 }), zis: crew('Anti-tank guns', 'sovrifle', 'zis3', { nerve: 80 }), sixpdr: crew('6-pounder guns', 'aussie42', 'pak40', { nerve: 80 }), usat: crew('Anti-tank guns', 'airbornewin', 'pak40', { nerve: 84 }), howitzer: crew('Pack howitzers', 'airbornewin', 'howitzer', { nerve: 84 }),
 };
 // armoured vehicles: the look is the hull model, the main gun fires shells
-const tank = (name: string, hull: string, o: Partial<Troop>): Troop => ({ name, looks: [], horse: hull, kind: 'tank', hp: 1000, armour: 0.9, shield: 0, skill: 0.6, nerve: 88, walk: 2.6, run: 5, mass: 30000, file: 12, rank: 12, ranks: 1, loose: 0, gun: undefined, fear: 14, melee: w('tk', 2.4, 200, 1, 1.5), ...o });
+const tank = (name: string, hull: string, o: Partial<Troop>): Troop => ({ name, looks: [], horse: hull, kind: 'tank', hp: 1000, armour: 0.9, shield: 0, skill: 0.6, nerve: 88, walk: 2.6, run: 5, mass: 30000, file: 12, rank: 12, ranks: 1, loose: 0, main: 'tank75', fear: 14, melee: w('tk', 2.4, 200, 1, 1.5), ...o });
 Object.assign(TROOPS, {
-  mark4: tank('Mark IV tanks', 'v_mark4', { hp: 1100, walk: 1.5, run: 1.9 }), t34: tank('T-34 tanks', 'v_t34', { hp: 1000, walk: 4, run: 7.5 }), panzer4: tank('Panzer IV tanks', 'v_pz4', { hp: 950, walk: 3.6, run: 6 }), tiger: tank('Tiger tanks', 'v_tiger', { hp: 1700, armour: 0.95, walk: 3, run: 5, skill: 0.8 }), sherman: tank('Sherman tanks', 'v_sherman', { hp: 950, walk: 3.8, run: 6.5 }),
+  mark4: tank('Mark IV tanks', 'v_mark4', { main: 'tank57', hp: 1100, walk: 1.5, run: 1.9 }), t34: tank('T-34 tanks', 'v_t34', { hp: 1000, walk: 4, run: 7.5 }), panzer4: tank('Panzer IV tanks', 'v_pz4', { hp: 950, walk: 3.6, run: 6 }), tiger: tank('Tiger tanks', 'v_tiger', { main: 'tank88', hp: 1700, armour: 0.95, walk: 3, run: 5, skill: 0.8 }), sherman: tank('Sherman tanks', 'v_sherman', { hp: 950, walk: 3.8, run: 6.5 }),
 });

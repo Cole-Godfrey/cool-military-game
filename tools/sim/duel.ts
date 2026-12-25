@@ -1,0 +1,19 @@
+// two units on flat ground: how long they fight, who breaks and what it costs.
+// usage: tsx tools/sim/duel.ts [name ...]
+import { GUNS } from '../../src/game/guns.ts';
+import { TROOPS } from '../../src/game/troops.ts';
+import { Ground } from '../../src/sim/ground.ts';
+import { HZ, Sim } from '../../src/sim/sim.ts';
+import type { UnitSpec } from '../../src/sim/types.ts';
+
+const flat = new Ground({ size: 420, n: 3, h: new Float32Array(9), kn: 4, kind: new Uint8Array(16) });
+type Q = [string, number, Partial<UnitSpec>?];
+const CASES: Record<string, [Q, Q, number]> = {
+  hoplites: [['hoplite', 160], ['hoplite', 160], 40], 'hoplite v levy': [['hoplite', 160], ['levy', 200], 40], 'legion v gaul': [['legion', 160], ['gaul', 200], 40], 'pike v legion': [['phalanx', 200], ['legion', 160], 40], 'pike v pike': [['pikeman', 160], ['pikeman', 160], 40], 'wall v norman': [['huscarl', 100, { orders: { shape: 'wall' } }], ['norman', 160], 40],
+  'knights v wall': [['normancav', 60, { orders: { do: 'charge' } }], ['fyrd', 200, { orders: { shape: 'wall', do: 'hold' } }], 90], 'knights v levy': [['normancav', 60, { orders: { do: 'charge' } }], ['levy', 200, { orders: { do: 'hold' } }], 90], 'knights v bow': [['frenchknight', 60, { orders: { do: 'charge' } }], ['longbow', 120, { orders: { do: 'hold' } }], 110], 'cav v cav': [['companion', 60, { orders: { do: 'charge' } }], ['perscav', 80, { orders: { do: 'charge' } }], 110], 'cav v square': [['cuirassier', 70, { orders: { do: 'charge' } }], ['british', 160, { orders: { shape: 'square', do: 'hold' } }], 110], 'cav v line': [['cuirassier', 70, { orders: { do: 'charge' } }], ['british', 160, { orders: { do: 'hold' } }], 110],
+  'line v line': [['british', 160, { orders: { do: 'hold' } }], ['ligne', 160], 100], 'column v line': [['british', 160, { orders: { do: 'hold' } }], ['ligne', 240, { files: 24, orders: { do: 'charge' } }], 100], 'minie v minie': [['union', 160, { orders: { do: 'hold' } }], ['confed', 200], 150], 'zulu v rifles': [['brit79', 80, { orders: { do: 'hold' } }], ['zulu', 300, { orders: { do: 'charge' } }], 170], 'highland charge': [['redcoat', 160, { orders: { do: 'hold' } }], ['highlander', 200, { orders: { do: 'charge' } }], 90], 'bow v bow': [['longbow', 120], ['genoese', 120], 90], 'bow v maa': [['longbow', 160, { orders: { do: 'hold' } }], ['frenchmaa', 200], 110],
+};
+const pick = process.argv.slice(2); const from = pick.indexOf("-from") >= 0 ? pick.splice(pick.indexOf("-from"), 2).slice(1).map(Number)[0] : -1; let ix = -1; for (const k in CASES) { ix++; if (from >= 0 && ix % 5 !== from) continue; if (pick.length && !pick.some(p => k.includes(p))) continue; const [a, b, gap] = CASES[k]; let line = ''; let T = 0, A = 0, B = 0, W = 0; const N = 5; for (let s = 0; s < N; s++) {
+  const mk = (q: Q, z: number, face: number): UnitSpec => ({ id: q[0], name: q[0], troop: q[0], men: q[1], x: 0, z, face, ...q[2], orders: { do: 'advance', ...q[2]?.orders } });
+  const sim = new Sim({ seed: 11 + s * 13, ground: flat, troops: TROOPS, guns: GUNS, sides: [{ name: 'a', short: 'a', color: '', units: [mk(a, -gap / 2, 0)] }, { name: 'b', short: 'b', color: '', units: [mk(b, gap / 2, 180)] }], goal: { kind: 'rout', share: 0.95 }, time: 400 }); let met = 0, end = 0; while (sim.tick < HZ * 300) { sim.step(); sim.ev.length = 0; if (!met && sim.units.some(u => u.foughtAt > 0)) met = sim.tick; if (sim.units.some(u => u.broken || u.alive <= 0)) { end = sim.tick; break; } }
+  const [u, v] = sim.units; T += (end || sim.tick) - (met || 0); A += u.lost / u.n0; B += v.lost / v.n0; W += u.broken ? 0 : v.broken ? 1 : 0.5; if (s < 3) line += ` ${met ? ((end || sim.tick) - met) / HZ | 0 : '-'}s`; } console.log(k.padEnd(18), `first wins ${W}/${N}  fight ${(T / N / HZ).toFixed(0)}s (${line.trim()})  lost ${(100 * A / N).toFixed(0)}% / ${(100 * B / N).toFixed(0)}% when one breaks`); }
