@@ -26,12 +26,15 @@ export type Paint =
   | { t: 'house'; at: P2; w: number; l: number; h?: number; rot?: number; style?: string }
   | { t: 'prop'; at: P2; kind: string; rot?: number; r?: number; s?: number }
   | { t: 'bridge'; from: P2; to: P2; w: number; style?: string; rise?: number };
+// a later state of the sky. t: second of the fight, k: how bright it is against the photo, low: how much of the sun's own light is left, el: how high the sun stands
+export interface Turn { t: number; sky: string; sun?: number; el?: number; k?: number; low?: number; stars?: number }
 export interface FieldSpec {
   size: number; geo: [number, number, number, number]; // lat, lon, compass bearing the player faces, how many real metres one game metre stands for
   relief?: number;      // how much of the real relief to keep on the field itself
   lift?: number;        // vertical exaggeration of the far landscape
   edits?: Edit[]; paint?: Paint[]; bumps?: number;
-  biome: string; sky: string; sun?: number; haze?: number; weather?: 'rain' | 'snow' | 'dust' | 'ash'; wind?: number; flares?: [number, number][]; // places where parachute flares are lit one after the other
+  biome: string; sky: string; sun?: number; first?: Omit<Turn, 't' | 'sky' | 'sun'>; turn?: Turn[]; // first: the same settings for the sky it starts with
+   haze?: number; weather?: 'rain' | 'snow' | 'dust' | 'ash'; wind?: number; flares?: [number, number][]; // places where parachute flares are lit one after the other
   forest?: number; forestKind?: string[]; bushes?: number; rocks?: number; clear?: number; // trees outside the field, and loose cover on it
 }
 export interface Land { near: Int16Array; far: Int16Array; nn: number; fn: number; ns: number; fs: number; unit: number }

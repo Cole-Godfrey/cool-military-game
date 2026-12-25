@@ -130,7 +130,7 @@ export class Session {
 
   // ---------- every frame
   private frame = (now: number) => {
-    if (this.dead) return; this.raf = requestAnimationFrame(this.frame); const real = Math.min(0.1, (now - this.last) / 1000); this.last = now; if (document.hidden) return; const ph = ui.phase.value, live = ph === 'fight' || ph === 'over', dt = live && !ui.paused.value ? real * ui.speed.value : live ? 0 : real; const w = this.world; if (w.flares) w.flares.fight = live;
+    if (this.dead) return; this.raf = requestAnimationFrame(this.frame); const real = Math.min(0.1, (now - this.last) / 1000); this.last = now; if (document.hidden) return; const ph = ui.phase.value, live = ph === 'fight' || ph === 'over', dt = live && !ui.paused.value ? real * ui.speed.value : live ? 0 : real; const w = this.world; w.fight = live;
     if (live && dt) this.advance(dt); if (ph === 'brief') this.director.brief(real); else if (live && ui.cam.value !== 'free') this.director.update(real); else if (ph === 'over' && this.hands < this.overAt - 2500) this.director.end(real, ui.out.value?.won ?? false);
     if (this.overAt && ph === 'fight' && now - this.overAt > 2600) { ui.phase.value = 'over'; ui.shown.value = true; }
     this.onFrame?.(real); this.centre(ph === 'brief' && this.director.snap ? 1 : real); this.rig.update(real); this.k = Math.max(0.75, Math.min(3.2, this.rig.now.dist / 62)); if (this.redraw || Math.abs(this.k - this.kDrawn) > 0.06) this.draw(); w.update(live ? Math.min(1, this.acc) : 1, dt); w.draw(real); this.onTags?.(this); this.pace(real);

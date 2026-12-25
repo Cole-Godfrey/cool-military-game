@@ -24,13 +24,14 @@ void main(){ vec3 B = uBox.xyx, v = vec3(uWind.x * uWind.z * uFall.y, -uFall.x, 
 const FALL_FS = `${HEAD} in vec2 vQ; in vec4 vC; flat in float vT; layout(location = 0) out vec4 o; void main(){ float a = vC.a * (vT < .5 ? (1. - abs(vQ.x)) * (1. - vQ.y * vQ.y) * .55 : smoothstep(1., .25, length(vQ)) * .9); o = vec4(vC.rgb * a, a); }`;
 
 export class Air {
-  private u = { uClock: { value: 0 } };
-  constructor(frame: Frame, fx: Fx, field: Field, height: (x: number, z: number) => number, o: { weather?: string; sky: string; snow: boolean; quality: number }) {
+  private u = { uClock: { value: 0 } }; private lights: number[][] = [];
+  constructor(private frame: Frame, fx: Fx, field: Field, height: (x: number, z: number) => number, o: { weather?: string; sky: string; snow: boolean; quality: number }) {
     let s = 91; const R = () => { s = (Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9) | 0; return ((s ^ (s >>> 13)) >>> 0) / 4294967296; }, quad = (): THREE.InstancedBufferGeometry => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 1, -1, -1, 1, 1, 1], 2)); g.setIndex([0, 1, 2, 2, 1, 3]); g.boundingSphere = big; return g; }, U = { ...frame.shared, ...fx.U, ...this.u }, put = (g: THREE.InstancedBufferGeometry, m: THREE.RawShaderMaterial, to: THREE.Scene, n: number) => { g.instanceCount = n; const e = new THREE.Mesh(g, m); e.frustumCulled = false; e.renderOrder = 9; to.add(e); };
     // fires
-    const E: number[] = [], F: number[] = [], burn = (x: number, z: number, y: number, S: number, kind: 'fire' | 'camp' | 'smoulder') => { const add = (n: number, k: number, life: number, S2 = S, dy = 0) => { for (let i = 0; i < n; i++) { E.push(x, y + dy, z, S2); F.push(k, R() * 100, life * (0.8 + R() * 0.4), R()); } }; if (kind === 'fire') { const far = S > 4; add(26, 0, 0.75); add(far ? 90 : 38, 1, far ? 34 : 17); } else if (kind === 'camp') { add(9, 0, 0.6, S, 0.12); add(12, 2, 9); } else add(14, 3, 14); };
+    const E: number[] = [], F: number[] = [], burn = (x: number, z: number, y: number, S: number, kind: 'fire' | 'camp' | 'smoulder') => { const add = (n: number, k: number, life: number, S2 = S, dy = 0) => { for (let i = 0; i < n; i++) { E.push(x, y + dy, z, S2); F.push(k, R() * 100, life * (0.8 + R() * 0.4), R()); } }; if (kind === 'fire') { const far = S > 4; if (!far) this.lights.push([x, y + S * 0.9, z, 34 * S]); add(26, 0, 0.75); add(far ? 90 : 38, 1, far ? 34 : 17); } else if (kind === 'camp') { this.lights.push([x, y + 0.6, z, 11]); add(9, 0, 0.6, S, 0.12); add(12, 2, 9); } else add(14, 3, 14); };
     for (const p of field.props) if (p.kind === 'campfire') burn(p.x, p.z, height(p.x, p.z), 0.42, 'camp'); else if (p.kind === 'fire') burn(p.x, p.z, height(p.x, p.z) + 1.2, 1.7 * p.s, 'fire');
     if (o.weather === 'ash') for (const h of field.houses) if (h.style === 'ruin' && R() < 0.45) burn(h.at[0], h.at[1], height(...h.at) + 1, 1.3, 'smoulder');
+    this.lights = this.lights.sort((a, b) => b[3] - a[3] || Math.hypot(a[0], a[2]) - Math.hypot(b[0], b[2])).slice(0, 6);
     if (E.length) { const g = quad(); g.setAttribute('aE', new THREE.InstancedBufferAttribute(new Float32Array(E), 4)); g.setAttribute('aF', new THREE.InstancedBufferAttribute(new Float32Array(F), 4)); put(g, raw({ vertexShader: FIRE_VS, fragmentShader: PART_FS, uniforms: U, depthTest: false, ...over }), frame.fx, E.length / 4); }
     const seeds = (n: number) => { const g = quad(), a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = R(); g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 4)); return g; };
     // dust sheets and mist: speed, size, height, strength
@@ -39,5 +40,6 @@ export class Air {
     const fall = (n: number, box: [number, number], f: [number, number, number, number]) => { n = Math.round(n * o.quality); put(seeds(n), raw({ vertexShader: FALL_VS, fragmentShader: FALL_FS, uniforms: { ...U, uBox: { value: new THREE.Vector4(box[0], box[1], 0, 0) }, uFall: { value: new THREE.Vector4(...f) } }, ...over }), frame.clear, n); };
     if (o.weather === 'rain') { fall(7500, [44, 26], [12.5, 6, 0.36, 0]); fall(9000, [120, 50], [12.5, 6, 0.75, 0]); } else if (o.weather === 'snow') { fall(11000, [40, 24], [1.6, 6.5, 0.016, 1]); fall(20000, [150, 60], [1.8, 7, 0.028, 1]); } else if (o.weather === 'ash') fall(900, [70, 36], [0.5, 1.6, 0.018, 2]);
   }
-  update(clock: number) { this.u.uClock.value = clock; }
+  // fires only light their surroundings when it is dark enough to see it
+  update(clock: number) { this.u.uClock.value = clock; const sh = this.frame.shared, S = sh.uSh.value as THREE.Vector3[], sun = sh.uSunCol.value as THREE.Vector3, day = S[0].y + S[1].y + sun.y * Math.max(0, sh.uSunDir.value.y), k = Math.max(0, Math.min(1, (0.95 - day) / 0.7)); this.lights.forEach(([x, y, z, w], i) => { const t = clock * 7 + i * 31, f = 1 + 0.12 * Math.sin(t * 1.7) * Math.sin(t * 0.73) + 0.1 * Math.sin(t * 2.9 + 1) + 0.07 * Math.sin(t * 0.31); (sh.uFire.value[i] as THREE.Vector4).set(x + Math.sin(t) * 0.15, y + Math.sin(t * 1.3) * 0.12, z + Math.cos(t * 0.9) * 0.15, w * f * k); }); }
 }
