@@ -118,11 +118,13 @@ export function retarget(src: Source, joints: Vector3[]): Clip {
   }
   for (const s of ['L', 'R']) align[(B as any)['hand' + s]].copy(align[(B as any)['farm' + s]]);
   const legM = joints[B.thighL].y - joints[B.footL].y, legS = src.rp[si[B.thighL]].distanceTo(src.rp[si[B.shinL]]) + src.rp[si[B.shinL]].distanceTo(src.rp[si[B.footL]]);
-  const scale = legM / legS; const footS = src.rp[si[B.footL]].y; const q: Quaternion[][] = [], p: Vector3[] = [];
+  const scale = legM / legS; const q: Quaternion[][] = [], p: Vector3[] = [];
   const hipS = src.rp[si[B.thighL]].clone().add(src.rp[si[B.thighR]]).multiplyScalar(0.5).sub(src.rp[si[B.pelvis]]);
   const hipM = joints[B.thighL].clone().add(joints[B.thighR]).multiplyScalar(0.5).sub(joints[B.pelvis]);
   // height of the source hips above its own floor in the reference pose
-  const floor = src.rp[si[B.thighL]].y - (joints[B.thighL].y / scale); void footS;
+  // (cmu files keep the root at the origin there and floor height varies by subject, so use the lowest ankle in the clip)
+  const low = Math.min(...src.p.map(f => Math.min(f[si[B.footL]].y, f[si[B.footR]].y)));
+  const floor = map === CMU ? low - joints[B.footL].y / scale : src.rp[si[B.thighL]].y - joints[B.thighL].y / scale;
   for (let f = 0; f < src.frames; f++) {
     const Q = BONES.map((_, i) => (si[i] < 0 ? null : src.q[f][si[i]].clone().multiply(src.rq[si[i]].clone().invert()).multiply(align[i])));
     for (let i = 0; i < NBONES; i++) if (!Q[i]) Q[i] = (Q[PARENT[i]] ?? new Quaternion()).clone();
