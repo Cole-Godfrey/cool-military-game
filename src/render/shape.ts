@@ -5,11 +5,11 @@ import MEAN from './mats.json';
 export type V3 = [number, number, number];
 export class Rand { constructor(public s: number) {} n() { let t = (this.s = (this.s + 0x6d2b79f5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; } r(a: number, b: number) { return a + (b - a) * this.n(); } pick<T>(a: T[]): T { return a[Math.floor(this.n() * a.length)]; } }
 // scanned materials: metres covered by one repeat, default colour
-export const LAYERS = ['planks', 'timber', 'log', 'drystone', 'rubble', 'block', 'brick', 'plaster', 'adobe', 'tile', 'shingle', 'thatch', 'canvas', 'sack', 'iron', 'paint', 'rock', 'wicker'] as const;
+export const LAYERS = ['planks', 'timber', 'log', 'drystone', 'rubble', 'block', 'brick', 'plaster', 'adobe', 'tile', 'shingle', 'thatch', 'canvas', 'sack', 'iron', 'paint', 'rock', 'wicker', 'patched', 'debris'] as const;
 export type Layer = (typeof LAYERS)[number];
 const L: Record<Layer, [number, string]> = {
   planks: [1.7, '#7d6a55'], timber: [0.7, '#7a6650'], log: [0.9, '#5b4a3b'], drystone: [2, '#8d877c'], rubble: [2.6, '#a2957f'], block: [2.8, '#b0a68f'], brick: [2, '#8c4b38'], plaster: [2.6, '#d9d0bd'], adobe: [2.4, '#a98c66'],
-  tile: [2, '#a5603f'], shingle: [1.7, '#6e6457'], thatch: [1.8, '#a38b5b'], canvas: [0.8, '#cfc5ab'], sack: [0.5, '#a08f6b'], iron: [0.8, '#4a4643'], paint: [1.6, '#5c6147'], rock: [2.2, '#8f8a80'], wicker: [0.9, '#8a7048'],
+  tile: [2, '#a5603f'], shingle: [1.7, '#6e6457'], thatch: [1.8, '#a38b5b'], canvas: [0.8, '#cfc5ab'], sack: [0.5, '#a08f6b'], iron: [0.8, '#4a4643'], paint: [1.6, '#5c6147'], rock: [2.2, '#8f8a80'], wicker: [0.9, '#8a7048'], patched: [2.4, '#9a8f82'], debris: [2.2, '#8d8276'],
 };
 const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 export const rgb = (h: string): V3 => [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16) / 255)) as V3;

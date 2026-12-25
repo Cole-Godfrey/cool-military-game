@@ -33,7 +33,7 @@ export const rgba8 = (d: Uint8Array, w: number, h = w, fmt: THREE.PixelFormat = 
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
 
 export const COVER_TYPES = ['grass', 'wheat', 'plough', 'stubble', 'reeds', 'scrub', 'heather', 'flowers', 'bare', 'snow'];
-const COVER_COL: [string, string][] = [['', ''], ['#c8a652', '#e0c478'], ['#6a5238', '#7a6042'], ['#c4ab6a', '#d8c48a'], ['#7c8246', '#a8a05c'], ['#6c7038', '#8a8648'], ['#7a5260', '#94687c'], ['#6a8238', '#a89c50'], ['#8a7452', '#9a8462'], ['#e8eef6', '#f4f8ff']];
+const COVER_COL: [string, string][] = [['', ''], ['#c8a652', '#e0c478'], ['#6a5238', '#7a6042'], ['#c4ab6a', '#d8c48a'], ['#7c8246', '#a8a05c'], ['#6c7038', '#8a8648'], ['#7a5260', '#94687c'], ['#6a8238', '#a89c50'], ['#8a7452', '#9a8462'], ['#e8eef6', '#f4f8ff'], ['#6f675d', '#7b7268']];
 
 // shade thrown by hills, marched once over the whole landscape
 export function hillShade(f: Field, sun: THREE.Vector3): Shared {
@@ -52,7 +52,7 @@ export function groundUniforms(f: Field, b: Biome): Shared {
   return { uH: { value: f32(f.h, f.n) }, uHF: { value: f32(f.far, f.farN) }, uHS: { value: new THREE.Vector4(f.span, f.n, f.farSpan, f.farN) }, uNear: { value: rgba8(N, n) }, uFar: { value: rgba8(FN, fn) }, uSplat: { value: rgba8(f.splat, f.sn) }, uCover: { value: covT }, uCoverCol: { value: cc }, uCoverK: { value: new THREE.Vector4(g.h, g.density, g.w, b.snow ?? 0) }, uField: { value: new THREE.Vector4(f.size, f.span, 0, 0) } };
 }
 export const GROUND_LOOK = `
-uniform sampler2D uNear, uFar, uSplat, uCover, uState; uniform vec3 uCoverCol[20]; uniform vec4 uCoverK, uField;
+uniform sampler2D uNear, uFar, uSplat, uCover, uState; uniform vec3 uCoverCol[22]; uniform vec4 uCoverK, uField;
 vec3 coverCol(int t, vec2 p){ float a = vnoise(p * .31), b = vnoise(p * .057 + 9.); vec3 c = mix(uCoverCol[t * 2], uCoverCol[t * 2 + 1], clamp(a * .55 + b * .75 - .15, 0., 1.)); return c * (.86 + .28 * vnoise(p * .021 + 4.)); }
 vec2 wild(float a, vec2 p){ float q = (a - .502) * 2., n = (vnoise(p * .9 + 3.) - .5) * .7 + (vnoise(p * 2.7) - .5) * .5; return vec2(smoothstep(.25, .8, q + n * step(.05, q)), smoothstep(.25, .8, -q + n * step(.05, -q))); } // scrub, lush growth
 vec3 wildCol(vec3 c, vec2 w, vec2 p){ float a = vnoise(p * .5); return mix(mix(c, mix(uCoverCol[10], uCoverCol[11], a) * vec3(.86, .92, .8), w.x * .72), mix(uCoverCol[14], c, .35 + .3 * a), w.y * .6); }
@@ -84,7 +84,7 @@ void main(){
   for (int i = 1; i < 5; i++) { if (w[i] < .02) continue; float s = 1. / uScale[i]; vec2 q = p, qx = dpx, qy = dpy; if (i == 4) { vec3 an = abs(N); if (an.y < .72) { q = an.x > an.z ? vW.zy : vW.xy; qx = dFdx(q); qy = dFdy(q); } } L a = get(i, q * s, qx * s, qy * s); if (i == 4) a.c = mix(vec3(dot(a.c, vec3(.3, .6, .1))), a.c, .45) * (.62 + .5 * vnoise(p * .06 + vW.y * .05) + .22 * (vnoise(vec2(p.x + p.y, vW.y * 3.) * .16) - .5)); float hw = w[i] * 1.9 + a.h * .5 - .45, k = clamp((hw - top * .55) * 3.2, 0., 1.); acc.c = mix(acc.c, a.c, k); acc.n = mix(acc.n, a.n, k); acc.r = mix(acc.r, a.r, k); acc.ao = mix(acc.ao, a.ao, k); acc.h = mix(acc.h, a.h, k); if (i == 1 || i == 3 || i == 4) cv.r *= 1. - k * .9; }
   vec3 alb = acc.c * (.82 + .36 * big) * (.9 + .2 * mid); float rough = clamp(acc.r, .92, 1.), detail = 1. - smoothstep(60., 190., dist);
   // from further off the blades themselves are not drawn, so the ground takes on their colour
-  float cover = cv.r * (type == 9 ? 1. : type == 0 ? uCoverK.y : type == 2 || type == 8 ? 0. : type == 3 ? .78 : .95) * (1. - st.r * .5); float vy = (uCam.y - vW.y) / max(dist, .1), far = max(smoothstep(uForest.z * .5, uForest.z * .96, dist), max(smoothstep(.12, .3, vy) * smoothstep(10., 26., dist), smoothstep(.03, .1, vy) * smoothstep(28., 60., dist))); vec3 gc = coverCol(type, p); if (type == 0) gc = wildCol(gc, wild(cv.a, p), p); cover = clamp(cover, 0., 1.); gc = mix(gc, dot(gc, vec3(.4, .5, .1)) * vec3(1.12, .98, .72), st.r * .6);
+  float cover = cv.r * (type == 9 ? 1. : type == 0 ? uCoverK.y : type == 2 || type == 8 || type == 10 ? 0. : type == 3 ? .78 : .95) * (1. - st.r * .5); float vy = (uCam.y - vW.y) / max(dist, .1), far = max(smoothstep(uForest.z * .5, uForest.z * .96, dist), max(smoothstep(.12, .3, vy) * smoothstep(10., 26., dist), smoothstep(.03, .1, vy) * smoothstep(28., 60., dist))); vec3 gc = coverCol(type, p); if (type == 0) gc = wildCol(gc, wild(cv.a, p), p); cover = clamp(cover, 0., 1.); gc = mix(gc, dot(gc, vec3(.4, .5, .1)) * vec3(1.12, .98, .72), st.r * .6);
   float tuft = mix(b2.x, b1.x, .55 * (1. - smoothstep(70., 200., dist))); gc *= mix(.76, 1.16, smoothstep(.1, .9, tuft)); if (type == 0 || type == 7) gc = mix(gc, uTip, .24); gc = mix(gc * vec3(.84, 1., .74), gc, smoothstep(.1, .6, b3.x * .6 + tuft * .4)); gSpec = mix(1., .2, cover); // tufts seen from above, down to whatever size the screen can still show
   float tf = (texture(uTurf, p * .118).r - .5) * .95 + (texture(uTurf, vec2(p.x * .8 + p.y * .6, p.y * .8 - p.x * .6) * .041).r - .5) * .75; gc *= 1. + clamp(tf, -.5, .6) * (type == 1 ? .7 : 1.);
   alb = mix(alb, gc * (.76 + .3 * acc.h), cover * mix(.5, .93, far)); alb *= mix(1., .66, cover * (1. - far) * smoothstep(.1, .5, tuft)); // the soil between the blades is in their shade

@@ -1,5 +1,6 @@
+import type { Paint } from '../../world/field.ts';
 import type { Battle } from '../battle.ts';
-import { advance, at, charge, hold, houses, mine, near, once, plan, props, skirmish, start, theirs } from './kit.ts';
+import { advance, at, charge, hold, houses, mine, near, once, plan, props, shells, skirmish, start, strewn, theirs } from './kit.ts';
 
 export const balaclava: Battle = {
   id: 'balaclava', name: 'Balaclava', date: '25 October 1854', day: [10, 25], year: 1854, place: 'North Valley, Crimea', era: 'Crimean War', men: 2,
@@ -277,15 +278,27 @@ export const cambrai: Battle = {
   after: 'The Hindenburg Line was broken before breakfast. Flesquières was the one place that held, because the infantry stayed too far behind its tanks and the guns on the ridge shot them one by one. Church bells were rung in England for the first time in the war. Ten days later a German counterattack took nearly everything back, and showed how it would be done without tanks.',
 };
 
+// the rest of the town, out of reach of the fighting
+function town(): Paint[] {
+  let k = 11; const r = () => (k = (k * 16807) % 2147483647) / 2147483647, o: Paint[] = [];
+  for (let z = -60; z <= 640; z += 34) for (let x = -660; x <= 660; x += 33) { const a = r(), b = r(), c = r(), d = r(), out = Math.max(Math.abs(x), Math.abs(z)), far = out > 245; if ((Math.abs(x) < 206 && z < 206) || a < (far ? 0.3 : 0.16) || (Math.abs(x) < 9 && z < 320) || (out > 460 && b < 0.4)) continue; o.push({ t: 'house', at: [Math.round(x + b * 9), Math.round(z + c * 9)], w: 11 + Math.round(d * 6), l: 10 + Math.round(b * 4), h: c < 0.5 ? 8.7 : 5.8, rot: Math.round(d * 10 - 5), style: far ? 'husk' : a < 0.34 ? 'burnt' : 'ruin' }); }
+  return o; }
 export const stalingrad: Battle = {
   id: 'stalingrad', name: 'Stalingrad', date: '15 September 1942', day: [9, 15], year: 1942, place: 'Stalingrad, on the Volga', era: 'Second World War', men: 5,
   field: {
-    size: 420, geo: [48.708, 44.52, 290, 3], relief: 0.4, biome: 'steppe', sky: 'ember', sun: 60, wind: 0.5, weather: 'ash', forest: 0.02, forestKind: ['bare'], bushes: 1, rocks: 1.5,
+    size: 420, geo: [48.708, 44.52, 290, 3], relief: 0.4, biome: 'city', sky: 'ember', haze: 1.9, sun: 60, wind: 0.5, weather: 'ash', forest: 0.02, forestKind: ['bare'], bushes: 0.4, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 20], r: 220, k: 0.85 }, { t: 'tilt', dir: 0, from: -150, to: -96, h: 9 }],
     paint: [
-      { t: 'sea', edge: 's', at: 172, wob: 5 }, { t: 'road', pts: [[0, -150], [6, -60], [0, 40], [4, 210]], w: 9 }, { t: 'road', pts: [[-210, -20], [-60, -16], [60, -22], [210, -16]], w: 9 }, { t: 'road', pts: [[-210, 92], [0, 96], [210, 90]], w: 8 },
-      ...houses('ruin', [-34, 8, 0, 14, 12, 7], [-62, 6, 4, 12, 12, 7], [-94, 10, -4, 14, 11, 7], [-36, 60, 2, 12, 14, 7], [-74, 62, -6, 14, 12, 7], [30, -46, 0, 12, 12, 7], [62, -48, 6, 14, 12, 7], [-34, -52, 0, 13, 12, 7], [-70, -50, -4, 13, 12, 7], [96, -46, 2, 12, 12, 7], [-110, -46, 8, 12, 12, 7], [36, 126, 0, 14, 12, 7], [70, 128, 5, 12, 13, 7], [-40, 128, -4, 14, 12, 7], [-84, 126, 3, 13, 12, 7], [-116, 60, 10, 12, 12, 7], [112, 124, -8, 12, 12, 7]), { t: 'house', at: [52, 44], w: 16, l: 34, h: 7, rot: 88, style: 'ruin' }, { t: 'rough', poly: [[20, 16], [92, 14], [94, 74], [22, 76]] }, { t: 'rough', poly: [[-120, -34], [-20, -36], [-18, 0], [-122, 2]] },
-      { t: 'breastwork', pts: [[-20, -32], [18, -30]], style: 'bags' }, { t: 'trench', pts: [[-120, -74], [-80, -78], [-40, -74], [0, -78], [40, -74], [90, -78]] }, { t: 'wall', pts: [[96, 24], [98, 66]], style: 'brick' }, { t: 'wall', pts: [[20, 80], [90, 82]], style: 'brick' }, ...props('hedgehog', [-8, 20], [8, 24], [0, -10], [-14, 84], [12, 88], [40, -20], [-50, -18]), ...props('barrels', [30, -32], [-50, 24]), ...props('fire', [-62, 10], [70, -46], [-84, 128], [56, 60], [112, 120]),
+      { t: 'sea', edge: 's', at: 172, wob: 5, wide: 430 }, { t: 'road', pts: [[0, -150], [6, -60], [0, 40], [4, 300]], w: 9, paved: true }, { t: 'road', pts: [[-300, -20], [-60, -16], [60, -22], [300, -16]], w: 9, paved: true }, { t: 'road', pts: [[-300, 92], [0, 96], [300, 90]], w: 8, paved: true },
+      ...houses('ruin', [-34, 8, 0, 14, 12, 8.7], [-62, 6, 4, 12, 12, 5.8], [-94, 10, -4, 14, 11, 8.7], [-36, 60, 2, 12, 14, 5.8], [-74, 62, -6, 14, 12, 8.7], [30, -46, 0, 12, 12, 5.8], [62, -48, 6, 14, 12, 8.7], [-34, -52, 0, 13, 12, 8.7], [-70, -50, -4, 13, 12, 5.8], [96, -46, 2, 12, 12, 8.7], [-110, -46, 8, 12, 12, 5.8], [36, 126, 0, 14, 12, 8.7], [70, 128, 5, 12, 13, 5.8], [-40, 128, -4, 14, 12, 8.7], [-84, 126, 3, 13, 12, 5.8], [-116, 60, 10, 12, 12, 5.8], [112, 124, -8, 12, 12, 8.7], [150, 28, 4, 13, 12, 8.7], [184, 24, -3, 14, 12, 5.8], [-150, 14, 2, 13, 12, 8.7], [-184, 58, -5, 12, 12, 5.8], [156, 126, 3, 14, 12, 5.8]),
+      { t: 'house', at: [52, 44], w: 16, l: 34, h: 8.7, rot: 88, style: 'ruin' }, ...houses('burnt', [-150, -52, 6, 7, 8, 5.4], [-172, -72, -10, 7, 8, 6], [-190, -40, 20, 7, 9, 5], [148, -56, 0, 7, 8, 5.8], [174, -74, 12, 7, 8, 5], [194, -44, -16, 7, 9, 6.2], [-150, 176, 8, 7, 8, 5.4], [172, 176, -8, 7, 8, 5.8]), ...town(),
+      { t: 'rough', poly: [[20, 16], [92, 14], [94, 74], [22, 76]] }, { t: 'rough', poly: [[-120, -34], [-20, -36], [-18, 0], [-122, 2]] },
+      { t: 'breastwork', pts: [[-20, -32], [18, -30]], style: 'bags' }, { t: 'trench', pts: [[-120, -74], [-80, -78], [-40, -74], [0, -78], [40, -74], [90, -78]] }, { t: 'wall', pts: [[96, 24], [98, 58]], style: 'brick' }, { t: 'wall', pts: [[20, 80], [90, 82]], style: 'brick' },
+      ...props('hedgehog', [-8, 20], [8, 24], [0, -10], [-14, 84], [12, 88], [40, -20], [-50, -18]), ...props('barrels', [30, -32], [-50, 24]), ...props('fire', [-62, 10], [70, -46], [-84, 128], [56, 60], [112, 120]), ...props('fountain', [30, 8, 0]), ...props('heap', [-20, 20], [20, -58], [-52, -40], [84, -30], [-88, 34], [24, 104], [-60, 104], [78, 4]),
+      ...[...Array(15)].flatMap((_, i): Paint[] => [{ t: 'prop', at: [20 + i * 12.6, 64], kind: 'rails', rot: 0 }, { t: 'prop', at: [20 + i * 12.6, 69], kind: 'rails', rot: 0 }]), ...props('boxcar', [120, 64, 0], [127.8, 64, 0]), ...props('boxcarb', [146, 69, 0], [153.8, 69, 1]), ...props('pole', [20, 74, 90], [54, 74, 90], [88, 74, 90], [122, 74, 90], [156, 74, 90], [190, 74, 90], [-176, -26, 0], [-138, -25, 0], [-100, -24, 0], [-62, -23, 0], [68, -29, 0], [106, -26, 0], [144, -24, 0], [182, -23, 0]),
+      shells(5, 44, [-190, -92, 190, 190]), ...strewn('litter', 8, 120, [-170, -90, 170, 150]), ...props('tram', [-26, -22, 4], [92, 91, 2]), ...props('wreck_t34', [22, -4, 150]), ...props('wreck_pz4', [-16, 112, 200], [84, 98, 80]),
+      { t: 'bridge', from: [0, -156], to: [0, -186], w: 4, style: 'wood' }, ...props('boat', [-34, -176, 80], [46, -178, 100], [-90, -177, 95], [12, -190, 4]), ...props('crates', [6, -152], [-9, -150], [40, -152]), ...props('sacks', [10, -149]), ...props('barrels', [-14, -153], [44, -148]),
+      ...props('works', [-760, 330, 20], [-880, 60, -14]), ...props('elevator', [640, 120, 70]), ...([[-246, 250, 3], [236, 272, 3.4], [-270, 70, 2.6], [-640, 300, 8], [-800, 130, 9], [420, 420, 6], [-120, 560, 7]] as const).map(([x, z, s]): Paint => ({ t: 'prop', at: [x, z], kind: 'fire', s })),
     ],
   },
   sides: [

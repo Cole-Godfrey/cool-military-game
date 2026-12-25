@@ -7,6 +7,7 @@ import type { Frame } from './frame.ts';
 import { HEAD, LIGHT, LIGHT_UNIFORMS, NOISE } from './glsl.ts';
 import { bridge, edge, house, MODELS } from './models.ts';
 import { LAYERS, Rand, Shape } from './shape.ts';
+import { TANK_KEYS, tankShape } from './tanks.ts';
 
 const VS = (inst: boolean, depth: boolean, run = false) => `${HEAD}
 in vec3 position, aN, aC; in vec2 uv; in vec4 aM; ${inst ? 'in vec4 iA, iB, iC; in vec4 iD;' : ''} ${run ? 'in vec3 aP;' : ''} uniform mat4 uVP; ${depth ? '' : 'out vec3 vW, vN, vC; out vec2 vUv; flat out float vL; out vec4 vM;'}
@@ -33,13 +34,16 @@ export class Mats {
   geometry(s: Shape) { for (let i = 0; i < s.M.length; i += 4) s.M[i] = this.index.get(s.M[i])!; return s.geometry(); }
 }
 
+// a burnt-out tank, e.g. wreck_t34
+const wreck = (kind: string) => { const k = TANK_KEYS.find(k => k.endsWith(kind.slice(6))); return k && ((s: Shape) => { const t = tankShape(k); for (let i = 0; i < t.n; i++) { const e = 0.5 + 0.5 * Math.sin(t.P[i * 3] * 2.3 + t.P[i * 3 + 2] * 1.7) * Math.sin(t.P[i * 3 + 1] * 3.1 + 1); t.C[i * 3] *= 0.34 + e * 0.22; t.C[i * 3 + 1] *= 0.25 + e * 0.1; t.C[i * 3 + 2] *= 0.24 + e * 0.05; t.M[i * 4 + 2] = Math.min(2, t.M[i * 4 + 2] * 1.35); } s.at([0, -0.18, 0], [0.03, 0, 0.05], () => s.add(t)); }); };
+
 const CELL = 46;
 export class Props {
   private bits: { mesh: THREE.Mesh; shade: THREE.Mesh; s: THREE.Sphere; was?: Float32Array; soft: boolean }[] = []; private cells = new Map<string, Shape>(); private fr = new THREE.Frustum(); tris = 0; used = new Set<number>();
   constructor(private frame: Frame, field: Field, private height: (x: number, z: number) => number, biome: Biome, colors: string[]) {
-    const R = new Rand(77), cell = (x: number, z: number, soft = '') => { const k = `${soft}${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; let s = this.cells.get(k); if (!s) this.cells.set(k, (s = new Shape(this.cells.size + 5))); return s; }, c = { army: colors[0] ?? '#8a3a30', snow: !!biome.snow };
+    const R = new Rand(77), cell = (x: number, z: number, soft = '') => { const c = Math.max(Math.abs(x), Math.abs(z)) > 230 ? CELL * 4 : CELL, k = `${soft}${c}:${Math.floor(x / c)},${Math.floor(z / c)}`; let s = this.cells.get(k); if (!s) this.cells.set(k, (s = new Shape(this.cells.size + 5))); return s; }, c = { army: colors[0] ?? '#8a3a30', snow: !!biome.snow };
     const put = (x: number, z: number, rot: number, f: (s: Shape) => void, sink = 0, k = 1) => { const s = cell(x, z), y = height(x, z) - sink; s.base = y; s.at([x, y, z], rot, () => f(s), k); };
-    let id = 3; for (const p of field.props) { const seed = id++; if (p.kind === 'rock') { put(p.x, p.z, p.rot, s => { s.use('rock', biome.tint, { vary: 0.3 }); s.rock(p.s, 1 + (seed % 23), 0.62 + (seed % 5) * 0.08); }, p.s * 0.22); continue; } if (p.kind === 'fire') continue; const m = MODELS[p.kind]; if (!m) { console.warn('no such prop', p.kind); continue; } put(p.x, p.z, p.rot, s => m(s, R, c), 0, p.s); }
+    let id = 3; for (const p of field.props) { const seed = id++; if (p.kind === 'rock') { put(p.x, p.z, p.rot, s => { s.use('rock', biome.tint, { vary: 0.3 }); s.rock(p.s, 1 + (seed % 23), 0.62 + (seed % 5) * 0.08); }, p.s * 0.22); continue; } if (p.kind === 'fire') continue; const m = p.kind.startsWith('wreck') ? wreck(p.kind) : MODELS[p.kind]; if (!m) { console.warn('no such prop', p.kind); continue; } put(p.x, p.z, p.rot, s => m(s, R, c), 0, p.s); }
     for (const h of field.houses) { const e = [[-h.w / 2, -h.l / 2], [h.w / 2, -h.l / 2], [-h.w / 2, h.l / 2], [h.w / 2, h.l / 2]].map(([u, v]) => { const a = ((h.rot ?? 0) * Math.PI) / 180, q = Math.cos(a), w = Math.sin(a); return height(h.at[0] + u * q + v * w, h.at[1] - u * w + v * q); }), y = (Math.max(...e) + e.reduce((a, b) => a + b) / 4) / 2, s = cell(...h.at); s.base = y; s.at([h.at[0], y, h.at[1]], ((h.rot ?? 0) * Math.PI) / 180, () => house(s, { w: h.w, l: h.l, h: h.h ?? 3, style: h.style ?? 'stone' }, id++)); }
     for (const w of field.walls) { if (w.kind === 'hedge') continue; let run: P2[] = [], l = 0; const go = () => { if (run.length > 1) edge(cell(...run[run.length >> 1], w.kind === 'wire' || w.kind === 'stakes' ? 'soft' : ''), w.kind, w.style, run, height, id++, colors[w.side ?? 0] ?? c.army); }; for (let i = 0; i < w.pts.length; i++) { const p = w.pts[i]; if (run.length) l += Math.hypot(p[0] - run[run.length - 1][0], p[1] - run[run.length - 1][1]); run.push(p); if (l > 34) { go(); run = [p]; l = 0; } } go(); }
     for (const b of field.bridges) { const l = Math.hypot(b.to[0] - b.from[0], b.to[1] - b.from[1]), y = deckOf(b), a = Math.atan2(-(b.to[1] - b.from[1]), b.to[0] - b.from[0]), s = cell((b.from[0] + b.to[0]) / 2, (b.from[1] + b.to[1]) / 2), at = (t: number): P2 => [b.from[0] + (b.to[0] - b.from[0]) * t, b.from[1] + (b.to[1] - b.from[1]) * t]; s.at([b.from[0], 0, b.from[1]], a, () => bridge(s, l, b.w, y, t => height(...at(t)), b.style ?? 'wood')); }

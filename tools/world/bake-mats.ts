@@ -8,7 +8,7 @@ import { grab, pool } from './fetch.ts';
 const M: Record<string, [string, number, number]> = {
   planks: ['old_planks_02', 0.35, 122], timber: ['rough_wood', 0.3, 128], log: ['pine_bark', 0.5, 96], drystone: ['stacked_stone_wall', 0.8, 122], rubble: ['old_stone_wall', 0.45, 132], block: ['medieval_blocks_03', 0.7, 132], brick: ['medieval_red_brick', 0, 108],
   plaster: ['white_rough_plaster', 0.3, 190], adobe: ['clay_plaster', 0.2, 140], tile: ['roof_09', 0.1, 118], shingle: ['roof_slates_02', 0.6, 112], thatch: ['thatch_roof_angled', 0.3, 126], canvas: ['rough_linen', 1, 170], sack: ['hessian_230', 0.4, 140],
-  iron: ['rusty_metal_04', 0.7, 92], paint: ['green_metal_rust', 1, 128], rock: ['rock_surface', 0.85, 128], wicker: ['bamboo_wall', 0.4, 118],
+  iron: ['rusty_metal_04', 0.7, 92], paint: ['green_metal_rust', 1, 128], rock: ['rock_surface', 0.85, 128], wicker: ['bamboo_wall', 0.4, 118], patched: ['wall_bricks_plaster', 0.1, 128], debris: ['concrete_debris', 0.1, 128],
 };
 const S = 512; fs.mkdirSync('public/assets/mat', { recursive: true }); const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(M); let sum = 0; const means: Record<string, number[]> = {}, lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const raw = (b: Buffer, ch: 1 | 3) => { const s = sharp(b).resize(S, S).removeAlpha(); return (ch === 1 ? s.greyscale().toColourspace('b-w') : s.toColourspace('srgb')).raw().toBuffer(); };

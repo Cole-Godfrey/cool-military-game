@@ -21,3 +21,7 @@ export const shaped = <T extends Act>(a: T, shape: Script['shape']): T => ({ ...
 // scenery in bulk: [x, z, turn] and [x, z, turn, width, length, height]
 export const props = (kind: string, ...at: [number, number, number?][]): Paint[] => at.map(([x, z, rot], i) => ({ t: 'prop', at: [x, z], kind, rot: rot ?? ((i * 47) % 80) - 40 }));
 export const houses = (style: string, ...at: [number, number, number?, number?, number?, number?][]): Paint[] => at.map(([x, z, rot = 0, w = 6, l = 9, h = 2.7]) => ({ t: 'house', at: [x, z], w, l, h, rot, style }));
+const dice = (k: number) => () => (k = (k * 16807) % 2147483647) / 2147483647, round1 = (v: number) => Math.round(v * 10) / 10;
+// n things strewn over a box, always the same ones
+export const strewn = (kind: string, seed: number, n: number, [x0, z0, x1, z1]: [number, number, number, number]): Paint[] => { const r = dice(seed); return Array.from({ length: n }, () => ({ t: 'prop', at: [round1(x0 + r() * (x1 - x0)), round1(z0 + r() * (z1 - z0))], kind, rot: Math.round(r() * 360) })); };
+export const shells = (seed: number, n: number, [x0, z0, x1, z1]: [number, number, number, number], big = 3.4): Paint => { const r = dice(seed); return { t: 'craters', at: Array.from({ length: n }, () => [round1(x0 + r() * (x1 - x0)), round1(z0 + r() * (z1 - z0)), round1(big * (0.4 + r() * 0.6))]) }; };
