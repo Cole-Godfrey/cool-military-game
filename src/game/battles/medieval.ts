@@ -437,7 +437,7 @@ export const agincourt: Battle = {
 export const nagashino: Battle = {
   id: 'nagashino', name: 'Nagashino', date: '28 June 1575', day: [6, 28], year: 1575, place: 'Shitaragahara, Japan', era: 'Sengoku Period', men: 18,
   field: {
-    size: 440, geo: [34.915, 137.545, 95, 3], relief: 0.35, biome: 'japan', sky: 'overcast', sun: 40, wind: 0.4, forest: 0.7, forestKind: ['pine', 'maple'], bushes: 4, rocks: 0.6,
+    size: 440, geo: [34.915, 137.545, 95, 3], relief: 0.35, biome: 'japan', sky: 'overcast', sun: 40, wind: 0.4, forest: 0.7, forestKind: ['pine', 'oak'], bushes: 4, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 20], r: 230, k: 0.8 }, { t: 'tilt', dir: 180, from: 50, to: 150, h: 10 }, { t: 'tilt', dir: 0, from: 90, to: 190, h: 10 }],
     paint: [
       { t: 'river', pts: [[-230, 14], [-110, 4], [-20, 12], [80, 4], [230, 16]], w: 7, shallow: true }, { t: 'stakes', pts: [[-130, -30], [-40, -27], [50, -29], [130, -32]], style: 'palisade', gaps: [[-84, -29, 6], [0, -28, 6], [88, -30, 6]] }, { t: 'crop', poly: [[-140, 20], [-20, 20], [-18, 64], [-146, 66]], crop: 'reeds' }, { t: 'crop', poly: [[10, 18], [140, 22], [144, 62], [12, 64]], crop: 'reeds' },

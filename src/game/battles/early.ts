@@ -344,7 +344,7 @@ export const trenton: Battle = {
 export const cowpens: Battle = {
   id: 'cowpens', name: 'Cowpens', date: '17 January 1781', day: [1, 17], year: 1781, place: 'Cowpens, South Carolina', era: 'American Revolution', men: 2,
   field: {
-    size: 380, geo: [35.1365, -81.818, 150, 1.6], relief: 0.4, biome: 'prairie', sky: 'sunrise', sun: 40, wind: 0.2, forest: 0.4, forestKind: ['bare', 'oak', 'pine'], bushes: 2, rocks: 0.1,
+    size: 380, geo: [35.1365, -81.818, 150, 1.6], relief: 0.4, biome: 'prairie', sky: 'sunrise', sun: 40, wind: 0.2, forest: 0.4, forestKind: ['bare', 'pine'], bushes: 2, rocks: 0.1,
     edits: [{ t: 'level', at: [0, 0], r: 200, k: 0.8 }, { t: 'ridge', pts: [[-140, -66], [0, -62], [140, -68]], w: 44, h: 4.5 }, { t: 'ridge', pts: [[-140, -140], [0, -136], [140, -142]], w: 44, h: 5 }],
     paint: [
       { t: 'road', pts: [[6, -190], [0, -60], [-6, 60], [4, 190]], w: 4 }, { t: 'trees', at: [[-60, -30], [40, -20], [80, -44], [-100, 20], [110, 30], [-30, 46], [60, 60], [-80, -90], [90, -100], [-140, -10], [140, -30], [24, 100], [-50, 110], [-20, -100]], kind: 'bare' }, { t: 'trees', at: [[-120, 60], [130, 80], [-150, -60], [150, 0]], kind: 'pine' }, { t: 'wood', poly: [[-190, 120], [190, 126], [190, 190], [-190, 190]], n: 40, kind: 'bare' }, { t: 'marsh', poly: [[120, -120], [180, -124], [186, -40], [130, -44]] },
@@ -392,7 +392,7 @@ export const pyramids: Battle = {
     size: 480, geo: [30.09, 31.19, 190, 6], relief: 0.1, biome: 'desert', sky: 'hot', sun: 170, wind: 0.6, weather: 'dust', forest: 0.06, forestKind: ['palm'], bushes: 1.5, rocks: 0.4,
     edits: [{ t: 'level', at: [0, 0], r: 260, k: 0.95 }],
     paint: [
-      { t: 'sea', edge: 'w', at: 200, wob: 6 }, { t: 'crop', poly: [[110, -200], [186, -200], [188, -30], [120, -36]], crop: 'reeds' }, { t: 'crop', poly: [[60, -180], [104, -184], [108, -60], [66, -56]], crop: 'scrub' }, { t: 'breastwork', pts: [[186, 60], [130, 54], [96, 66]].reverse() as [number, number][], style: 'earth', side: -1 }, ...houses('mud', [136, 90, 4, 7, 7, 3.2], [152, 96, -8, 7, 6, 3], [168, 88, 12, 7, 7, 3.6], [140, 108, 30, 7, 7, 3], [158, 114, 0, 8, 7, 3.4], [174, 108, 8, 7, 7, 3], [126, 122, -14, 7, 6, 3], [148, 130, 6, 7, 7, 3.2]), { t: 'house', at: [162, 134], w: 3.4, l: 3.4, h: 11, rot: 0, style: 'tower' }, { t: 'trees', at: [[120, -40], [128, 20], [116, 80], [180, 40], [176, 128], [130, 140], [100, 100], [188, -60], [112, -100], [150, 146], [96, 130]], kind: 'palm' }, { t: 'road', pts: [[90, -240], [86, -80], [94, 60], [110, 240]], w: 5 }, ...props('tentround', [20, 200], [44, 206], [-10, 210], [70, 196]), ...props('pyramid', [-820, 1180, 0], [-1010, 1230, 0], [-1150, 1200, 0]),
+      { t: 'sea', edge: 'w', at: 200, wob: 6, wide: 170 }, { t: 'crop', poly: [[110, -200], [186, -200], [188, -30], [120, -36]], crop: 'reeds' }, { t: 'crop', poly: [[60, -180], [104, -184], [108, -60], [66, -56]], crop: 'scrub' }, { t: 'breastwork', pts: [[186, 60], [130, 54], [96, 66]].reverse() as [number, number][], style: 'earth', side: -1 }, ...houses('mud', [136, 90, 4, 7, 7, 3.2], [152, 96, -8, 7, 6, 3], [168, 88, 12, 7, 7, 3.6], [140, 108, 30, 7, 7, 3], [158, 114, 0, 8, 7, 3.4], [174, 108, 8, 7, 7, 3], [126, 122, -14, 7, 6, 3], [148, 130, 6, 7, 7, 3.2]), { t: 'house', at: [162, 134], w: 3.4, l: 3.4, h: 11, rot: 0, style: 'tower' }, { t: 'trees', at: [[120, -40], [128, 20], [116, 80], [180, 40], [176, 128], [130, 140], [100, 100], [188, -60], [112, -100], [150, 146], [96, 130]], kind: 'palm' }, { t: 'road', pts: [[90, -240], [86, -80], [94, 60], [110, 240]], w: 5 }, ...props('tentround', [20, 200], [44, 206], [-10, 210], [70, 196]), ...props('pyramid', [-820, 1180, 0], [-1010, 1230, 0], [-1150, 1200, 0]),
     ],
   },
   sides: [
@@ -435,7 +435,7 @@ export const pyramids: Battle = {
 export const austerlitz: Battle = {
   id: 'austerlitz', name: 'Austerlitz', date: '2 December 1805', day: [12, 2], year: 1805, place: 'Pratzen Heights, Moravia', era: 'Napoleonic Wars', men: 40,
   field: {
-    size: 480, geo: [49.128, 16.765, 120, 7], relief: 0.4, biome: 'autumn', sky: 'sunrise', sun: 20, wind: 0.2, haze: 1.7, forest: 0.15, forestKind: ['bare', 'poplar'], bushes: 1.5, rocks: 0.1,
+    size: 480, geo: [49.128, 16.765, 120, 7], relief: 0.4, biome: 'autumn', sky: 'sunrise', sun: 20, wind: 0.2, haze: 1.7, forest: 0.15, forestKind: ['bare'], bushes: 1.5, rocks: 0.1,
     edits: [{ t: 'level', at: [0, -40], r: 230, k: 0.7 }, { t: 'hill', at: [10, 80], r: 150, rz: 110, h: 20, flat: 0.35 }],
     paint: [
       { t: 'river', pts: [[-240, -120], [-110, -128], [0, -122], [120, -130], [240, -120]], w: 6, d: 0.9, shallow: true }, { t: 'crop', poly: [[-190, -90], [-40, -94], [-36, -20], [-196, -16]], crop: 'plough' }, { t: 'crop', poly: [[20, -94], [170, -90], [174, -14], [26, -20]], crop: 'stubble' }, { t: 'crop', poly: [[-90, 50], [80, 46], [90, 120], [-96, 126]], crop: 'bare' }, { t: 'road', pts: [[-20, -240], [-14, -120], [4, 20], [20, 240]], w: 5 },
@@ -483,11 +483,11 @@ export const austerlitz: Battle = {
 export const neworleans: Battle = {
   id: 'neworleans', name: 'New Orleans', date: '8 January 1815', day: [1, 8], year: 1815, place: 'Chalmette, Louisiana', era: 'War of 1812', men: 6,
   field: {
-    size: 420, geo: [29.9425, -89.9905, 120, 3], relief: 0.05, biome: 'meadow', sky: 'fog', sun: 30, wind: 0.2, forest: 0.5, forestKind: ['cypress', 'oak'], bushes: 2, rocks: 0,
+    size: 420, geo: [29.9425, -89.9905, 120, 3], relief: 0.05, biome: 'meadow', sky: 'fog', sun: 30, wind: 0.2, forest: 0.5, forestKind: ['bare', 'oak'], bushes: 2, rocks: 0,
     edits: [{ t: 'level', at: [0, 0], r: 260, k: 1 }],
     paint: [
-      { t: 'sea', edge: 'e', at: 172, wob: 4 }, { t: 'river', pts: [[-172, -42], [-40, -44], [124, -42]], w: 4.4, d: 1.3, shallow: true }, { t: 'breastwork', pts: [[-166, -51], [-40, -53], [124, -51]], style: 'cotton' }, { t: 'crop', poly: [[-140, 20], [100, 16], [104, 110], [-144, 116]], crop: 'stubble' }, { t: 'mud', poly: [[-150, -36], [110, -38], [112, -6], [-152, -2]] },
-      { t: 'marsh', poly: [[122, -210], [210, -210], [210, 210], [126, 210], [118, 60], [124, -60]] }, { t: 'wood', poly: [[128, -210], [210, -210], [210, 210], [132, 210], [126, 60], [130, -60]], n: 44, kind: 'cypress' }, { t: 'road', pts: [[-150, -210], [-146, -60], [-150, 80], [-146, 210]], w: 5 }, ...houses('mission', [-110, -140, 6, 12, 14, 5]), ...houses('cabin', [-60, -160, 0, 5, 7, 2.4], [-44, -160, 0, 5, 7, 2.4], [-28, -160, 0, 5, 7, 2.4]), { t: 'trees', at: [[-120, -120], [-90, -124], [-130, -156], [-80, -170], [-100, 170]], kind: 'oak' }, ...props('tent', [20, -130], [40, -134], [60, -130], [80, -136], [0, -134]), ...props('barrels', [-30, -64], [70, -64]),
+      { t: 'sea', edge: 'e', at: 172, wob: 4, wide: 260 }, { t: 'river', pts: [[-172, -42], [-40, -44], [124, -42]], w: 4.4, d: 1.3, shallow: true }, { t: 'breastwork', pts: [[-166, -51], [-40, -53], [124, -51]], style: 'cotton' }, { t: 'crop', poly: [[-140, 20], [100, 16], [104, 110], [-144, 116]], crop: 'stubble' }, { t: 'mud', poly: [[-150, -36], [110, -38], [112, -6], [-152, -2]] },
+      { t: 'marsh', poly: [[122, -210], [210, -210], [210, 210], [126, 210], [118, 60], [124, -60]] }, { t: 'wood', poly: [[128, -210], [210, -210], [210, 210], [132, 210], [126, 60], [130, -60]], n: 44, kind: 'bare' }, { t: 'road', pts: [[-150, -210], [-146, -60], [-150, 80], [-146, 210]], w: 5 }, ...houses('mission', [-110, -140, 6, 12, 14, 5]), ...houses('cabin', [-60, -160, 0, 5, 7, 2.4], [-44, -160, 0, 5, 7, 2.4], [-28, -160, 0, 5, 7, 2.4]), { t: 'trees', at: [[-120, -120], [-90, -124], [-130, -156], [-80, -170], [-100, 170]], kind: 'oak' }, ...props('tent', [20, -130], [40, -134], [60, -130], [80, -136], [0, -134]), ...props('barrels', [-30, -64], [70, -64]),
     ],
   },
   sides: [

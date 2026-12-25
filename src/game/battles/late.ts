@@ -235,7 +235,7 @@ export const beersheba: Battle = {
 export const cambrai: Battle = {
   id: 'cambrai', name: 'Cambrai', date: '20 November 1917', day: [11, 20], year: 1917, place: 'Flesquières Ridge, France', era: 'First World War', men: 4,
   field: {
-    size: 520, geo: [50.085, 3.105, 20, 5], relief: 0.4, biome: 'autumn', sky: 'mist', sun: 60, wind: 0.2, forest: 0.12, forestKind: ['bare', 'beech'], bushes: 3, rocks: 0,
+    size: 520, geo: [50.085, 3.105, 20, 5], relief: 0.4, biome: 'autumn', sky: 'mist', sun: 60, wind: 0.2, forest: 0.12, forestKind: ['bare', 'bare', 'autumn'], bushes: 3, rocks: 0,
     edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.8 }, { t: 'ridge', pts: [[-240, 110], [-60, 116], [70, 112], [240, 104]], w: 90, h: 9 }],
     paint: [
       { t: 'wire', pts: [[-190, 0], [-60, 4], [60, 0], [190, 4]] }, { t: 'wire', pts: [[-190, 8], [-60, 12], [60, 8], [190, 12]] }, { t: 'trench', pts: [[-190, 30], [-150, 24], [-110, 30], [-70, 24], [-30, 30], [10, 24], [50, 30], [90, 24], [130, 30], [180, 24]], w: 2.4 }, { t: 'trench', pts: [[-150, 86], [-110, 80], [-70, 86], [-30, 80], [10, 86], [50, 80], [90, 86], [140, 80]], w: 2.4 }, { t: 'wire', pts: [[-150, 68], [0, 64], [140, 68]], gaps: [[-40, 66, 8]] },
