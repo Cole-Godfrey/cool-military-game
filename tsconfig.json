@@ -8,11 +8,12 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact",
     "strict": true,
+    "noUnusedLocals": true,
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "tools", "test", "dev"]
+  "include": ["src", "tools", "tests", "dev"]
 }

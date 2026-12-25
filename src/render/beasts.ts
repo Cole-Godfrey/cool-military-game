@@ -12,9 +12,9 @@ const SEATS: { bone: number; at: V3 }[] = [{ bone: 2, at: [0, 2.66, 1.0] }, { bo
 export const CREW = SEATS.length;
 interface Kind { name: string; lods: Batch[]; cast: Batch[]; count: number }
 export class Beasts {
-  bank!: AnimBank; C!: Clips; sheet!: PoseSheet; kinds: Kind[] = []; private kind: Uint8Array; private clip: Int16Array; private f: Float32Array; private pc: Int16Array; private pf: Float32Array; private k: Float32Array; private ph: Float32Array; private pit: Float32Array; private rol: Float32Array; private end: Float32Array; private gait: Uint8Array; private start: Float32Array; private size: Float32Array; private fr = new THREE.Frustum(); private sp = new THREE.Sphere(); private seat = new Float32Array(CREW * 3);
+  bank!: AnimBank; C!: Clips; sheet!: PoseSheet; kinds: Kind[] = []; private kind: Uint8Array; private clip: Int16Array; private f: Float32Array; private pc: Int16Array; private pf: Float32Array; private k: Float32Array; private ph: Float32Array; private pit: Float32Array; private end: Float32Array; private gait: Uint8Array; private size: Float32Array; private fr = new THREE.Frustum(); private sp = new THREE.Sphere();
   constructor(private frame: Frame, private height: (x: number, z: number) => number, private army: Army, public who: number[], private rnd: (i: number, k: number) => number) {
-    const n = who.length, F = () => new Float32Array(n); this.kind = new Uint8Array(n); this.clip = new Int16Array(n).fill(-1); this.f = F(); this.pc = new Int16Array(n).fill(-1); this.pf = F(); this.k = F().fill(1); this.ph = F(); this.pit = F(); this.rol = F(); this.end = F().fill(-1); this.gait = new Uint8Array(n); this.start = F(); this.size = F();
+    const n = who.length, F = () => new Float32Array(n); this.kind = new Uint8Array(n); this.clip = new Int16Array(n).fill(-1); this.f = F(); this.pc = new Int16Array(n).fill(-1); this.pf = F(); this.k = F().fill(1); this.ph = F(); this.pit = F(); this.end = F().fill(-1); this.gait = new Uint8Array(n); this.size = F();
     who.forEach((i, e) => { const name = army.units[army.unit[i]].T.horse!; let k = this.kinds.findIndex(q => q.name === name); if (k < 0) { k = this.kinds.length; this.kinds.push({ name, lods: [], cast: [], count: 0 }); } this.kinds[k].count++; this.kind[e] = k; this.ph[e] = rnd(i, 3); this.size[e] = 0.94 + rnd(i, 4) * 0.12; });
   }
   async load() {

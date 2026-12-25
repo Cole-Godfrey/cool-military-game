@@ -11,7 +11,6 @@ const sh = (k: Kit, c = '#1f1a17') => k.shoes(M.leather(c), 0.11), trou = (k: Ki
 const puttees = (k: Kit, c: string) => k.wraps(M.cloth(c), 0.1, 0.46, 0.012);
 const WX: U.Belt[] = [{ side: 1, color: '#e8e2d2' }], sabre = (vis = 2, curve = 0.1) => A.sword({ len: 0.86, w: 0.018, curve, single: true, guard: 'knuckle', vis });
 const rifled = (o = {}) => A.gun({ len: 1.4, bayonet: 0.46, lock: 'perc', bands: 3, ...o }), smle = (o = {}) => A.gun({ len: 1.13, bayonet: 0.43, lock: 'bolt', bands: 2, full: true, ...o }), mauser = (o = {}) => A.gun({ len: 1.11, bayonet: 0.25, lock: 'bolt', bands: 2, full: true, stock: '#5b3a22', ...o }), carbine = (o = {}) => A.gun({ len: 1.05, lock: 'perc', bands: 1, ...o });
-const boxM = (c: string, x: number, y: number, z: number, h: [number, number, number], bone = 'pelvis') => U.boxOn(M.cloth(c), [x, y, z], h, { bone });
 
 export async function modern(): Promise<Record<string, Look>> {
   const art = {

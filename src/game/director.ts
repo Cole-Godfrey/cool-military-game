@@ -2,7 +2,7 @@
 import { E, ESTRIDE, U } from '../sim/sim.ts';
 import { eye, project, type View } from './camera.ts';
 import type { Session, UnitView } from './session.ts';
-import { ui } from './session.ts';
+import { play, ui } from './session.ts';
 
 type Shot = { kind: 'side' | 'over' | 'face' | 'chase' | 'gun' | 'high'; u: number; t: number; for: number; side: 1 | -1 };
 export class Director {
@@ -16,17 +16,22 @@ export class Director {
     const f = this.s.field, H = this.s.world.height, [x, y, z, ty] = eye(v, H), n = Math.ceil(v.dist / 0.8);
     for (let i = 0; i <= n; i++) { const t = i / n, px = x + (v.x - x) * t, pz = z + (v.z - z) * t, py = y + (ty - y) * t; if (t < 0.92 && py < H(px, pz) + 0.35) return false;
       for (const b of f.houses) { const a = ((b.rot ?? 0) * Math.PI) / 180, dx = px - b.at[0], dz = pz - b.at[1]; const m = i < 6 ? 3.5 : 1.2; if (Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < b.w / 2 + m && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < b.l / 2 + m && py < H(b.at[0], b.at[1]) + (b.h ?? 5) + b.w * 0.6 + 1) return false; } }
-    for (const q of f.trees) { const dx = v.x - x, dz = v.z - z, k = Math.max(0, Math.min(0.85, ((q.x - x) * dx + (q.z - z) * dz) / (dx * dx + dz * dz))); if (Math.hypot(x + dx * k - q.x, z + dz * k - q.z) < 2.6 * q.s) return false; } return true;
+    for (const q of f.trees) { const dx = v.x - x, dz = v.z - z, k = Math.max(0, Math.min(0.85, ((q.x - x) * dx + (q.z - z) * dz) / (dx * dx + dz * dz))); const d = Math.hypot(x + dx * k - q.x, z + dz * k - q.z) / q.s; if (d > 4.4) continue; const h = (y + (ty - y) * k - H(q.x, q.z)) / q.s; if (/bush|hedge|scrub/.test(q.kind) ? h < 3 && d < 2 : h > 3.2 ? h < 13 : d < 1.3) return false; } return true; // a tree is a trunk with a wide crown from about three metres up
   }
   // look for the spot with the most soldiers in front of it, ours close by and theirs behind them
-  private base: { u: UnitView; off: number } | null = null; private key = ''; snap = false; // snap: the panels have just appeared, so jump
+  private base: { u: UnitView; off: number } | null = null; private wide: View | null = null; private key = ''; snap = false; // snap: the panels have just appeared, so jump
   private scout() {
-    const l = ui.units.value.filter(u => !u.waiting), mine = l.filter(u => u.mine), H = this.s.world.height, L = this.s.lens(); let best = -1e9; for (const u of mine) { if (u.kind === 'crew' && mine.length > 1) continue; for (const off of [-1.45, -1.1, -0.75, 0.75, 1.1, 1.45, 2.5, -2.5]) { const v = this.look(u, off, 0), e = eye(v, H); let q = Math.abs(off) > 2 ? -6 : 0; for (const a of [0, 1.5, 3, 4.5, 6, 7.5]) if (!this.clear(this.look(u, off, a))) q -= 12; for (const o of l) for (let a = -1; a <= 1; a += 0.25) { const x = o.x + a * o.hw * Math.cos(o.yaw), z = o.z - a * o.hw * Math.sin(o.yaw), p = project(v, e, [x, H(x, z) + 1, z], L); if (p && Math.abs(p[0]) < 0.95 && Math.abs(p[1]) < 1 && p[2] > 7) q += ((o.n / 9) * (o.mine ? 1 : 1.3) * Math.min(1, 22 / p[2])) / 6; } if (u.boss) q += 2; if (q > best) { best = q; this.base = { u, off }; } } }
+    const l = ui.units.value.filter(u => !u.waiting), mine = l.filter(u => u.mine), H = this.s.world.height, L = this.s.lens(); let best = -1e9, open = false; for (const u of mine) { if (u.kind === 'crew' && mine.length > 1) continue; for (const off of [-1.45, -1.1, -0.75, 0.75, 1.1, 1.45, 2.5, -2.5]) { const v = this.look(u, off, 0), e = eye(v, H); const shut = [0, 1.5, 3, 4.5, 6, 7.5].filter(a => !this.clear(this.look(u, off, a))).length; let q = (Math.abs(off) > 2 ? -6 : 0) - shut * 12; for (const o of l) for (let a = -1; a <= 1; a += 0.25) { const x = o.x + a * o.hw * Math.cos(o.yaw), z = o.z - a * o.hw * Math.sin(o.yaw), p = project(v, e, [x, H(x, z) + 1, z], L); if (p && Math.abs(p[0]) < 0.95 && Math.abs(p[1]) < 1 && p[2] > 7) q += ((o.n / 9) * (o.mine ? 1 : 1.3) * Math.min(1, 22 / p[2])) / 6; } if (u.boss) q += 2; if (q > best) { best = q; open = shut < 4; this.base = { u, off }; } } } this.wide = open ? null : this.above(l, mine);
+  }
+  // an army hidden among trees: look over the tops at the ground it has to win
+  private above(l: UnitView[], mine: UnitView[]): View | null {
+    const mid = (a: UnitView[]) => { let x = 0, z = 0, n = 0; for (const u of a) { x += u.x * u.n; z += u.z * u.n; n += u.n; } return [x / n, z / n]; }, g = play().goal, theirs = l.filter(u => !u.mine); if (!mine.length || !theirs.length) return null; const a = mid(mine), b = g.kind === 'take' || g.kind === 'hold' ? g.zone : mid(theirs), dx = b[0] - a[0], dz = b[1] - a[1], far = Math.hypot(dx, dz);
+    for (const pitch of [0.26, 0.34, 0.44, 0.56, 0.7]) for (const off of [0.3, -0.3, 0]) { const v: View = { x: a[0] + dx * 0.8, z: a[1] + dz * 0.8, yaw: Math.atan2(dx, dz) + off, pitch, dist: Math.max(48, Math.min(110, far * 0.9)) }; if (this.clear(v)) return v; } return null;
   }
   private look(u: UnitView, off: number, a: number): View { const L = this.s.lens(), low = Math.min(0.17, Math.atan(L.ty) * 0.6), along = Math.sin(a * 0.7) * Math.min(11, u.hw * 0.7), x = u.x + along * Math.cos(u.yaw), z = u.z - along * Math.sin(u.yaw); return { x, z, yaw: u.yaw + off + Math.sin(a) * 0.16, pitch: low * (1 + 0.18 * Math.sin(a * 1.3)), dist: (23 + Math.min(9, u.hw * 0.3) + 3 * Math.sin(a * 0.9)) * (L.tx < 0.25 ? 1.2 : 1), lift: 0.6 }; } // low enough to see the sky, also in the narrow strip a phone has
   // drift along our line while the player reads
   brief(dt: number) {
-    const key = this.s.cover.map(v => Math.round(v / 40)).join(); this.snap = key !== this.key && this.t < 0.8; if (key !== this.key || !this.base) { this.key = key; this.scout(); } this.t += dt; if (!this.base) return; this.s.rig.stiff = 2.2; this.s.rig.set(this.look(this.base.u, this.base.off, this.t * 0.06), this.snap);
+    const key = this.s.cover.map(v => Math.round(v / 40)).join(); this.snap = key !== this.key && this.t < 0.8; if (key !== this.key || !this.base) { this.key = key; this.scout(); } this.t += dt; if (!this.base) return; this.s.rig.stiff = 2.2; this.s.rig.set(this.wide ? { ...this.wide, yaw: this.wide.yaw + Math.sin(this.t * 0.06) * 0.2 } : this.look(this.base.u, this.base.off, this.t * 0.06), this.snap);
   }
 
   // ---------- film: pick something worth watching, hold it for a few seconds, cut

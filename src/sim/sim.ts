@@ -272,7 +272,7 @@ export class Sim {
 
   // ---------- one soldier
   private soldier(i: number) {
-    const { x, z, vx, vz, st, yaw } = this, u = this.units[this.un[i]], T = u.T, s = st[i], X = x[i], Z = z[i], on = this.mounted[i] === 1, tick = this.tick; let wx = 0, wz = 0, face = yaw[i], turn = on ? 2.6 : 7, top = T.run;
+    const { x, z, st, yaw } = this, u = this.units[this.un[i]], T = u.T, s = st[i], X = x[i], Z = z[i], on = this.mounted[i] === 1, tick = this.tick; let wx = 0, wz = 0, face = yaw[i], turn = on ? 2.6 : 7, top = T.run;
     if (s === S.down) { this.vx[i] *= 0.86; this.vz[i] *= 0.86; if (tick > this.until[i]) { st[i] = u.broken ? S.flee : S.form; this.does(i, u.broken ? A.flee : A.none); if (u.broken && this.slot[i] >= 0) this.leave(i); } else if (tick === this.until[i] - 44) this.does(i, A.up); this.move(i, on); return; }
     if (s === S.stray) { const a = this.rel[i]; wx = sin(a) * 9; wz = cos(a) * 9; face = a; if (!this.g.open(X + sin(a) * 4, Z + cos(a) * 4)) this.rel[i] += 0.7; if ((tick + i) % 40 === 0) this.rel[i] += this.rng.range(-0.3, 0.3); this.steer(i, wx, wz, 5, face, 2.2); this.move(i, true); this.exits(i, u); return; }
     if (u.broken && s !== S.flee) { if (tick >= this.until[i]) this.run(i); }

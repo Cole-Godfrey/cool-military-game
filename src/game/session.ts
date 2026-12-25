@@ -35,9 +35,11 @@ const refresh = () => (beats.length < 8 ? 1 / 60 : beats.slice().sort((a, b) => 
 
 const wrap = (a: number) => a - 6.283185307 * Math.floor(a / 6.283185307 + 0.5), deg = 180 / Math.PI;
 export class Session {
-  world!: World; rig!: Rig; marks!: MarksT; field!: Field; ground!: Ground; sides: SideSpec[] = []; specs: { spec: UnitSpec; side: number; first: number; n: number }[] = []; private worker!: Worker; private queue: Tick[] = []; private back: Float32Array[] = []; private flying = 0; private run = 0; private acc = 0; private raf = 0; private last = 0; private dead = false; private sim0!: Sim; private snap0!: Float32Array; private lineId = 0; private uiT = 0; private overAt = 0; private slow = 0; private fast = 0; director!: Director; onTags: ((s: Session) => void) | null = null; onEvents: ((ev: Float32Array, t: Tick) => void) | null = null; onPhase: ((p: Phase) => void) | null = null; onFrame: ((dt: number) => void) | null = null;
+  world!: World; rig!: Rig; marks!: MarksT; field!: Field; ground!: Ground; sides: SideSpec[] = []; specs: { spec: UnitSpec; side: number; first: number; n: number }[] = []; private worker!: Worker; private queue: Tick[] = []; private back: Float32Array[] = []; private flying = 0; private run = 0; private acc = 0; private raf = 0; private last = 0; private dead = false; private sim0!: Sim; private lineId = 0; private uiT = 0; private overAt = 0; private slow = 0; private fast = 0; director!: Director; onTags: ((s: Session) => void) | null = null; onEvents: ((ev: Float32Array, t: Tick) => void) | null = null; onPhase: ((p: Phase) => void) | null = null; onFrame: ((dt: number) => void) | null = null;
   // how much of each edge the panels cover, in pixels: left, top, right, bottom
-  cover = [0, 0, 0, 0]; private aim: [number, number] = [0, 0];
+  private edges = [0, 0, 0, 0]; get cover() { return this.edges; } set cover(c: number[]) { const d = c.some((v, i) => Math.abs(v - this.edges[i]) > 6); this.edges = c; if (d) this.rehome(); }
+  private aim: [number, number] = [0, 0]; private stood: Record<string, number> | null = null; // stood: the view home() chose, until the player moves the camera
+  private rehome() { const a = this.stood, b = this.rig?.want; if (a && ui.phase.value === 'plan' && a.x === b.x && a.z === b.z && a.yaw === b.yaw && a.dist === b.dist) this.home(); }
   size = [1, 1]; private k = 1; private kDrawn = 0; private redraw = true; ro!: ResizeObserver; private exited = 0; private broke: Record<string, number> = {}; hands = 0; // when the player last moved the camera
   constructor(private canvas: HTMLCanvasElement) {}
 
@@ -52,13 +54,14 @@ export class Session {
   private quality() { const q = save.value.quality; if (q) return q; const small = Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency ?? 8) < 6; return small ? 0.5 : 1; }
   private fail(why: string) { ui.error.value = why; console.error(why); }
   private send(m: ToWorker, tr: Transferable[] = []) { this.worker.postMessage(m, tr); }
-  fit() { const w = Math.max(2, this.canvas.clientWidth), h = Math.max(2, this.canvas.clientHeight); this.size = [w, h]; this.world?.frame.size(w, h, Math.min(2, devicePixelRatio || 1)); }
+  fit() { const w = Math.max(2, this.canvas.clientWidth), h = Math.max(2, this.canvas.clientHeight); this.size = [w, h]; this.world?.frame.size(w, h, Math.min(2, devicePixelRatio || 1)); this.rehome(); }
   close() { this.dead = true; cancelAnimationFrame(this.raf); this.ro?.disconnect(); this.worker?.terminate(); if (this.world) { this.world.frame.r.dispose(); this.world.frame.r.forceContextLoss(); } }
 
   // ---------- setting up
   get seed() { return hash(ui.battle.value.id + ':' + ui.me.value) & 0x7fffffff; }
+  // your own late units can be placed too, so they are shown
   preview(plan = ui.plan.value) {
-    const s = (this.sim0 = newSim(ui.battle.value, ui.me.value, plan, this.ground, this.seed)), snap = new Float32Array(s.n * SNAP); s.snapshot(snap); this.specs.forEach((q, i) => { const u = s.units[i], late = !q.side && !!q.spec.arrive && !q.spec.fixed; if (late || (q.side && q.spec.hidden)) for (let k = u.first; k < u.first + u.n0; k++) snap[k * SNAP + 3] = late ? S.form : S.wait; }); // your own late units can be placed too, so show them this.snap0 = snap; this.world.reset(snap); const st = new Float32Array(s.units.length * USTATE); s.unitState(st); this.guns(s); this.views(st, true); this.redraw = true;
+    const s = (this.sim0 = newSim(ui.battle.value, ui.me.value, plan, this.ground, this.seed)), snap = new Float32Array(s.n * SNAP); s.snapshot(snap); this.specs.forEach((q, i) => { const u = s.units[i], late = !q.side && !!q.spec.arrive && !q.spec.fixed; if (late || (q.side && q.spec.hidden)) for (let k = u.first; k < u.first + u.n0; k++) snap[k * SNAP + 3] = late ? S.form : S.wait; }); this.world.reset(snap); const st = new Float32Array(s.units.length * USTATE); s.unitState(st); this.guns(s); this.views(st, true); this.redraw = true;
   }
   private guns(s: Sim) { const g = new Float32Array(s.guns.length * GSTATE); s.gunState(g); this.world.guns.set(g, true); }
   private views(st: Float32Array, setup = false) {
@@ -116,10 +119,11 @@ export class Session {
   // ---------- looking
   // the open part of the picture, between the panels
   lens(): Lens { const [w, h] = this.size, c = this.cover, t = Math.tan((this.world.frame.cam.fov * Math.PI) / 360); return { tx: (t * Math.max(80, w - c[0] - c[2])) / h, ty: (t * Math.max(80, h - c[1] - c[3])) / h }; }
-  home(snap = false) { // stand behind our own line and step back until it all fits
+  // stand behind our own line and step back until it all fits, with the ground that has to be held or taken
+  home(snap = false) {
     const all = ui.units.value.filter(u => !u.waiting), mine = all.filter(u => u.mine), foe = all.filter(u => !u.mine), mid = (l: UnitView[]) => { let x = 0, z = 0, n = 0; for (const u of l) { x += u.x * u.n; z += u.z * u.n; n += u.n; } return [x / Math.max(1, n), z / Math.max(1, n)]; }; const [ax, az] = mid(mine), [bx, bz] = foe.length ? mid(foe) : [ax, az + 60], yaw = Math.atan2(bx - ax, bz - az), H = this.world.height, L = this.lens(), s = Math.sin(yaw), c = Math.cos(yaw);
-    let lo = 1e9, hi = -1e9; for (const u of mine) { const a = (u.z - az) * s - (u.x - ax) * c; lo = Math.min(lo, a - u.hw); hi = Math.max(hi, a + u.hw); } const m = (lo + hi) / 2; // the middle of the line, not of the crowd
-    let best: View | null = null, most = -1; for (let d = 46; d <= (L.tx < 0.3 ? 290 : 225); d += 6) { const go = Math.min(d * 0.26, 34), v: View = { x: ax - c * m + s * go, z: az + s * m + c * go, yaw, pitch: 0.6, dist: d, lift: 0 }, e = eye(v, H); let ok = 0, n = 0; const see = (u: UnitView, w: number) => { for (const q of [-1, 0, 1]) { const x = u.x + q * u.hw * Math.cos(u.yaw), z = u.z - q * u.hw * Math.sin(u.yaw), p = project(v, e, [x, H(x, z) + 1, z], L); n += w; if (p && Math.abs(p[0]) < 0.97 && Math.abs(p[1]) < 0.93) ok += w; } }; for (const u of mine) see(u, 4); for (const u of foe) see(u, 1); const q = ok / Math.max(1, n) - d * 0.0007; if (q > most) { most = q; best = v; } } this.rig.stiff = 5; this.rig.set(best!, snap);
+    let lo = 1e9, hi = -1e9; for (const u of mine) { const a = (u.z - az) * s - (u.x - ax) * c; lo = Math.min(lo, a - u.hw); hi = Math.max(hi, a + u.hw); } const m = (lo + hi) / 2, g = play().goal, ring = g.kind === 'hold' || g.kind === 'take' ? [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [g.zone[0] + a * g.zone[2], g.zone[1] + b * g.zone[2]]) : []; // m: the middle of the line, not of the crowd
+    let best: View | null = null, most = -1; for (let d = 46; d <= 300; d += 6) for (const back of [-0.35, -0.2, -0.1, 0, 0.12, 0.24, 0.36, 0.48]) for (const pitch of [0.6, 0.5]) { const go = Math.min(d * 0.26, 34) - back * d, v: View = { x: ax - c * m + s * go, z: az + s * m + c * go, yaw, pitch, dist: d, lift: 0 }, e = eye(v, H); let ok = 0, n = 0; const at = (x: number, z: number, w: number) => { const p = project(v, e, [x, H(x, z) + 1, z], L); n += w; if (p && Math.abs(p[0]) < 0.97 && Math.abs(p[1]) < 0.93) ok += w; }, see = (u: UnitView, w: number) => { for (const q of [-1, 0, 1]) at(u.x + q * u.hw * Math.cos(u.yaw), u.z - q * u.hw * Math.sin(u.yaw), w); }; for (const u of mine) see(u, 4); for (const u of foe) see(u, 1); for (const [x, z] of ring) at(x, z, mine.length); const q = ok / Math.max(1, n) - d * 0.0006 - Math.abs(back) * 0.06 - (pitch < 0.6 ? 0.015 : 0); if (q > most) { most = q; best = v; } } this.rig.stiff = 5; this.rig.set(best!, snap); this.stood = { ...this.rig.want };
   }
   focus(u: { x: number; z: number; yaw: number }, dist = 34, pitch = 0.42) { this.rig.stiff = 6; this.rig.set({ x: u.x, z: u.z, dist, pitch }); }
 

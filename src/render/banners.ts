@@ -40,7 +40,7 @@ ${POS} out vec2 vUv; void main(){ vUv = aUv; gl_Position = uVP * vec4(cloth(aUv)
 interface Std { unit: number; side: number; slot: number; b: number; lost: number; foot: THREE.Vector3; dir: THREE.Vector3; fx: number; fz: number; wx: number; wz: number; tip: number; bearer: boolean; size: number }
 interface Kit { name: string; st: FlagStyle; n: number; shape: Shape; cloth: THREE.InstancedInterleavedBuffer; rows: THREE.InstancedInterleavedBuffer | null; geo: THREE.InstancedBufferGeometry; pole: THREE.InstancedBufferGeometry | null; mesh: THREE.Mesh; shade: THREE.Mesh }
 export class Banners {
-  list: Std[] = []; kits: (Kit | null)[] = []; used = new Set<number>(); private at = 0; private up = new THREE.Vector3();
+  list: Std[] = []; kits: (Kit | null)[] = []; used = new Set<number>(); private up = new THREE.Vector3();
   constructor(private frame: Frame, private army: Army, private height: (x: number, z: number) => number, flags: string[], mats: Mats, quality = 1) {
     const S = quality > 0.6 ? 512 : 256; flags.forEach((name, side) => {
       const f = FLAGS[name]; if (!f || f.style === 'none') { this.kits.push(null); return; } const st = f.style, [w, h] = CLOTH[st]; let n = 0; const own = army.units.map((u, i) => ({ u, i })).filter(q => q.u.side === side && (q.u.T.kind === 'foot' || q.u.T.kind === 'horse') && !q.u.T.gun && (q.u.n >= 44 || q.u.leader)).sort((a, b) => b.u.n + (b.u.leader ? 999 : 0) - a.u.n - (a.u.leader ? 999 : 0)).slice(0, 11);
@@ -51,7 +51,7 @@ export class Banners {
     });
   }
   build(mats: Mats) { for (const k of this.kits) if (k) { const base = mats.geometry(k.shape), g = new THREE.InstancedBufferGeometry(); g.index = base.index; for (const n in base.attributes) g.setAttribute(n, base.attributes[n]); const rows = new THREE.InstancedInterleavedBuffer(new Float32Array(16 * k.n), 16); rows.setUsage(THREE.DynamicDrawUsage); ['iA', 'iB', 'iC', 'iD'].forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(rows, 4, i * 4))); g.instanceCount = k.n; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); k.rows = rows; k.pole = g; const mesh = new THREE.Mesh(g, mats.isolid), shade = new THREE.Mesh(g, mats.ishadow); mesh.frustumCulled = shade.frustumCulled = false; this.frame.scene.add(mesh); this.frame.caster.add(shade); } }
-  reset() { this.army.bear.fill(0); for (const s of this.list) { s.b = -1; s.lost = -9; s.tip = 0; s.bearer = false; } this.at = 0; }
+  reset() { this.army.bear.fill(0); for (const s of this.list) { s.b = -1; s.lost = -9; s.tip = 0; s.bearer = false; } }
   private ok(i: number) { const a = this.army; return a.hpv[i] >= 0 && a.shownAt[i] === 1 && (a.st[i] === 0 || a.st[i] === 1 || a.st[i] === 2); }
   private pick(s: Std, now: number) { // the man nearest the middle, or nearest the fallen colours
     const a = this.army, u = a.units[s.unit]; let x = s.foot.x, z = s.foot.z, far = 81; if (!s.bearer) { x = z = 0; let k = 0; for (let i = u.first; i < u.first + u.n; i++) if (this.ok(i)) { x += a.x[i]; z += a.z[i]; k++; } if (!k) return; x /= k; z /= k; far = 1e9; if (u.leader && this.ok(u.first)) { x = a.x[u.first] - Math.cos(a.yaw[u.first]) * 1.1; z = a.z[u.first] + Math.sin(a.yaw[u.first]) * 1.1; } }
@@ -67,6 +67,6 @@ export class Banners {
       top.copy(s.foot).addScaledVector(s.dir, L); this.up.copy(s.dir); right.set(s.fz, 0, -s.fx); fwd.crossVectors(right, this.up).normalize(); right.crossVectors(this.up, fwd).normalize();
       C[o] = top.x; C[o + 1] = top.y; C[o + 2] = top.z; C[o + 3] = 1 - lie; C[o + 4] = s.dir.x; C[o + 5] = s.dir.y; C[o + 6] = s.dir.z; C[o + 7] = this.height(top.x, top.z); C[o + 8] = gx; C[o + 9] = gz; C[o + 10] = s.slot * 2.4 + s.side; C[o + 11] = lie; C[o + 12] = s.fx; C[o + 13] = s.fz;
       if (P) { const q = s.size; P[o] = right.x * q; P[o + 1] = this.up.x * q; P[o + 2] = fwd.x * q; P[o + 3] = s.foot.x; P[o + 4] = right.y * q; P[o + 5] = this.up.y * q; P[o + 6] = fwd.y * q; P[o + 7] = s.foot.y; P[o + 8] = right.z * q; P[o + 9] = this.up.z * q; P[o + 10] = fwd.z * q; P[o + 11] = s.foot.z; P[o + 12] = P[o + 13] = P[o + 14] = 1; P[o + 15] = 0; } void u; }
-    for (const k of this.kits) if (k) { k.cloth.clearUpdateRanges(); k.cloth.needsUpdate = true; if (k.rows) { k.rows.clearUpdateRanges(); k.rows.needsUpdate = true; } } this.at = time;
+    for (const k of this.kits) if (k) { k.cloth.clearUpdateRanges(); k.cloth.needsUpdate = true; if (k.rows) { k.rows.clearUpdateRanges(); k.rows.needsUpdate = true; } }
   }
 }
