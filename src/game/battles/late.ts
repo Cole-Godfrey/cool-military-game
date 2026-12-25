@@ -91,7 +91,7 @@ export const littlebighorn: Battle = {
     },
   ],
   numbers: 'Custer had 210 men with him here. All of them died. Perhaps 1,500 to 2,000 warriors fought, of whom somewhere between 30 and 100 were killed.',
-  after: 'The companies were cut off one after another along the ridge. Warriors who were there said it lasted about as long as it takes a hungry man to eat his dinner. Reno and Benteen, dug in on a hill four miles away, never came. The country wanted revenge in time for its hundredth birthday. Within a year Crazy Horse had surrendered, and within two he had been killed under guard.',
+  after: 'The companies were cut off one after another along the ridge. Warriors who were there said it lasted about as long as it takes a hungry man to eat his dinner. Reno and Benteen, dug in on a hill four miles away, never came. The news reached the cities in the east two days after the country\'s hundredth birthday. Within a year Crazy Horse had surrendered, and four months later he was killed under guard.',
 };
 
 export const rorkesdrift: Battle = {

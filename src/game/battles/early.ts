@@ -233,7 +233,7 @@ export const leuthen: Battle = {
       play: {
         who: 'Prince Charles of Lorraine', goal: { kind: 'hold', zone: [-40, 104, 38], t: 250 }, time: 252,
         task: 'Hold the village of Leuthen.',
-        brief: 'You have twice the men and the ground is flat. The little king has marched off to the south behind some hills, and your officers think he is retreating. Your left wing keeps sending messengers who say he is not. Your brother-in-law is the Emperor, which is how you got this job.',
+        brief: 'You have twice the men and the ground is flat. The little king has marched off to the south behind some hills, and your officers think he is retreating. Your left wing keeps sending messengers who say he is not. Your brother is the Emperor, which is how you got this job.',
         tip: 'Believe the messengers. Turn the line to face the south, and use the houses and the churchyard.',
         zone: [[-150, 0, 60, 200]],
         start: { wur: plan(hold()), bav: plan(hold()), nad: plan(hold()), cen: plan(hold()), ce2: plan(hold()), luc: plan(hold()), gre: plan(hold()), ca1: plan(hold()), ca2: plan(hold()), gun: plan(hold()) },
