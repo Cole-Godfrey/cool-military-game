@@ -2,7 +2,7 @@
 
 a battle from history every day. you get one side's army as it stood that morning, draw it up on the field, give every unit its orders, and then watch the fight without being able to help. if it goes wrong, change something and try again. everyone gets the same battle on the same day.
 
-there are 47 battles so far, from marathon to bastogne, and both sides of each can be played.
+there are 58 battles so far, from marathon in 490 bc to fox hill in 1950, and both sides of each can be played.
 
 ## run it
 

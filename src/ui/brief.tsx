@@ -2,7 +2,7 @@ import { dateOf, dayNo, recOf } from '../game/daily.ts';
 import { play, ui } from '../game/session.ts';
 import { TROOPS } from '../game/troops.ts';
 import { longDate, longest, session, sheet } from './app.tsx';
-import { Btn, Flag, Mute, num, round, span, Sym } from './bits.tsx';
+import { Btn, Flag, Mute, num, round, portion, span, Sym } from './bits.tsx';
 import { useCover } from './cover.ts';
 
 export function Head() {
@@ -26,7 +26,7 @@ export function Brief() {
       <Head />
       <h1 class="title" style={{ '--len': longest(b.name), '--all': b.name.length }}>{b.name}</h1>
       <p class="where">{b.date}. {b.place}.</p>
-      <div class="task"><p>You fight as {p.who}.</p><h2>{p.task}</h2><p>{p.goal.kind === 'hold' || p.goal.kind === 'last' ? `Hold on for ${span(p.goal.t)}.` : `You have ${span(p.time)}.`}</p></div>
+      <div class="task"><p>You fight as {p.who}.</p><h2>{p.task}</h2><p>{p.goal.kind === 'hold' || p.goal.kind === 'last' ? `Hold on for ${span(p.goal.t)}${p.goal.kind === 'last' && p.goal.keep ? ` with at least ${portion(p.goal.keep)} of your men still fighting` : ''}.` : `You have ${span(p.time)}.`}</p></div>
       <p class="text">{p.brief}</p>
       <Forces />
       <p class="note">{b.men > 1 ? `Each figure on the field stands for about ${b.men} soldiers.` : 'Every figure on the field is one soldier.'}</p>

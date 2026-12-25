@@ -24,6 +24,7 @@ export function Sym({ kind, shot, color, off }: { kind: Kind; shot?: boolean; co
 export const num = (n: number) => Math.round(n).toLocaleString('en-US');
 export const round = (n: number) => { const k = n >= 20000 ? 500 : n >= 5000 ? 100 : n >= 1000 ? 50 : n >= 200 ? 10 : 1; return Math.round(n / k) * k; };
 export const mmss = (s: number) => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+export const portion = (k: number) => ([[1 / 4, 'a quarter'], [1 / 3, 'a third'], [1 / 2, 'half'], [2 / 3, 'two thirds']] as const).find(([v]) => Math.abs(v - k) < 0.03)?.[1] ?? `${Math.round(k * 100)}%`;
 export const span = (s: number) => { const m = Math.floor(s / 60), r = Math.round(s % 60); return [m ? `${m} minute${m > 1 ? 's' : ''}` : '', r ? `${r} seconds` : ''].filter(Boolean).join(' '); };
 type B = Omit<JSX.IntrinsicElements['button'], 'children'> & { children: ComponentChildren; on?: boolean; disabled?: boolean };
 export const Btn = ({ children, on, class: c, ...p }: B) => <button type="button" class={`btn ${c ?? ''}`} aria-pressed={on} {...p}>{children}</button>;

@@ -105,7 +105,7 @@ export type Goal =
   | { kind: 'take'; zone: [number, number, number]; t: number }      // hold a circle for ten seconds before the time is up
   | { kind: 'kill'; unit: string; flight?: boolean }                  // flight: running away counts too
   | { kind: 'exit'; edge: 'n' | 's' | 'e' | 'w'; share: number }     // get this share of the army off an edge
-  | { kind: 'last'; t: number };                                     // still be fighting when the time is up
+  | { kind: 'last'; t: number; keep?: number };                      // still be fighting when the time is up, with this share of the army (a tenth)
 export type Rule =
   | { kind: 'keep'; unit: string }                                    // lose at once if this unit is destroyed
   | { kind: 'bar'; edge: 'n' | 's' | 'e' | 'w'; share: number };     // or if this share of the enemy walks off this edge

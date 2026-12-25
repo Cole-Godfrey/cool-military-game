@@ -205,7 +205,7 @@ export class Sim {
       const d = this.gap(u, t); if (shooter && !all && d < reachR * (T.shot!.kind === 'ball' ? (reachR > 150 ? 0.45 : 0.58) : 0.72) && this.lane(u, t)) { u.tgt = t.i; this.stop(u, t); return; }
       if (shooter && all && d < 48 && d > 16 && T.shot!.kind === 'ball' && u.contact < 0.02 && (u.shots === 0 || u.vol > 0) && this.lane(u, t)) { u.tgt = t.i; this.stop(u, t); return; } this.attack(u, t); return;
     }
-    u.tgt = -1; if (!done) { const [px, pz] = u.path[u.leg]; if (shooter && !all && u.nearU >= 0 && u.near < reachR * (T.shot!.kind === 'ball' ? 0.55 : 0.7) && this.lane(u, this.units[u.nearU])) { this.stop(u, this.units[u.nearU]); return; } this.goto(u, px, pz, all && T.jog ? T.jog : all && u.near < 60 ? mix(T.walk, T.run, 0.6) : T.walk * 1.15); return; }
+    u.tgt = -1; if (!done) { const [px, pz] = u.path[u.leg]; if (shooter && !all && u.nearU >= 0 && u.near < reachR * (T.shot!.kind === 'ball' ? 0.55 : 0.7) && this.lane(u, this.units[u.nearU])) { this.stop(u, this.units[u.nearU]); return; } this.goto(u, px, pz, all && T.jog && u.near > 60 ? T.jog : all && u.near < 60 ? Math.max(T.jog ?? 0, mix(T.walk, T.run, 0.6)) : all && T.kind === 'horse' ? T.run * 0.4 : T.walk * 1.15); return; }
     this.defend(u);
   }
   private defect(u: Unit, side: number) { u.side = side; for (let i = u.first; i < u.first + u.n0; i++) this.sd[i] = side; for (let i = 0; i < this.n; i++) if (this.un[i] === u.i || (this.tg[i] >= 0 && this.un[this.tg[i]] === u.i)) this.tg[i] = -1; u.tgt = -1; u.home += PI; this.dress(u); }
@@ -231,7 +231,7 @@ export class Sim {
   private attack(u: Unit, t: Unit) {
     u.tgt = t.i; const T = u.T, horse = T.kind === 'horse' || T.kind === 'elephant'; u.brace = false; let bx = t.cx, bz = t.cz, bd = 1e9; const s = sin(u.face), c = cos(u.face);
     for (let i = t.first; i < t.first + t.n0; i++) if (this.st[i] < S.dead) { const dx = this.x[i] - u.cx, dz = this.z[i] - u.cz, d = len(dx, dz) + Math.abs(dx * c - dz * s) * 0.5; if (d < bd) { bd = d; bx = this.x[i]; bz = this.z[i]; } }
-    const wx = mix(bx, t.cx, 0.45), wz = mix(bz, t.cz, 0.45), d = len(bx - u.ax, bz - u.az); u.aimx = wx; u.aimz = wz; const light = T.run >= 4.2 && T.armour < 0.25; const run = horse ? (d < 55 ? T.run : d < 110 ? T.run * 0.62 : d < 200 ? T.run * 0.36 : T.walk) : d < (u.order === 'charge' ? (light ? 85 : 55) : 14) && T.ranks < 9 ? T.run * 0.92 : light && u.order === 'charge' && d < 260 ? T.run * 0.56 : T.walk * 1.1; u.charging = run > T.walk * 1.6; this.goto(u, wx, wz, run); u.charging = run > T.walk * 1.6;
+    const wx = mix(bx, t.cx, 0.45), wz = mix(bz, t.cz, 0.45), d = len(bx - u.ax, bz - u.az); u.aimx = wx; u.aimz = wz; const light = T.run >= 4.2 && T.armour < 0.25; const run = horse ? (d < 55 ? T.run : d < 110 ? T.run * 0.62 : d < 200 || u.order === 'charge' ? T.run * 0.38 : T.walk) : d < (u.order === 'charge' ? (light ? 85 : 55) : 14) && T.ranks < 9 ? T.run * 0.92 : light && u.order === 'charge' && d < 260 ? T.run * 0.56 : T.walk * 1.1; u.charging = run > T.walk * 1.6; this.goto(u, wx, wz, run); u.charging = run > T.walk * 1.6;
   }
 
   // ---------- moving the formation
@@ -466,7 +466,7 @@ export class Sim {
     if (G0.kind === 'last' || G0.kind === 'hold') { this.progress = clamp(t / G0.t, 0, 1); if (G0.kind === 'hold') { const [a, b] = this.inZone(G0.zone, 0); if (b > a * 1.2 && b > 6) { this.held += 0.5; if (this.held > 8) return end(false, 'zone'); } else this.held = Math.max(0, this.held - 0.25); } if (t >= G0.t) return end(true, 'time'); if (theirs < 0.12) return end(true, 'rout'); }
     if ((G0.kind === 'take' || G0.kind === 'exit') && theirs < 0.12) return end(true, 'rout'); if (G0.kind === 'take') { const [a, b] = this.inZone(G0.zone, 0); if (a > 8 && a > b * 3) { this.held += 0.5; } else this.held = Math.max(0, this.held - 0.5); this.progress = Math.max(this.progress, clamp(this.held / 10, 0, 0.99), clamp((1 - theirs) * 0.7, 0, 0.7)); if (this.held >= 10) return end(true, 'zone'); if (t >= G0.t) return end(false, 'time'); }
     if (G0.kind === 'exit') { this.exited[0] += this.gone(G0.edge, false); this.progress = clamp(this.exited[0] / this.men0[0] / G0.share, 0, 1); if (this.progress >= 1) return end(true, 'exit'); }
-    const left = mine + this.exited[0] / Math.max(1, this.men0[0]); if (left < 0.1) return end(false, 'army'); if (t >= this.setup.time) return end(false, 'time');
+    const left = mine + this.exited[0] / Math.max(1, this.men0[0]); if (left < (G0.kind === 'last' ? G0.keep ?? 0.1 : 0.1)) return end(false, 'army'); if (t >= this.setup.time) return end(false, 'time');
   }
 
   // one row per unit for the screens: alive, ready, fleeing, kills, morale, flags, centre x and z, facing, half width, half depth, gap to the enemy, share in contact, ammunition left, killed

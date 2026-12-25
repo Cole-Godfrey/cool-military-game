@@ -48,6 +48,20 @@ export const TUNES: Record<string, Tune> = {
   harlech: t('fife', 'Bb', 0.5, 104, 8, 64, 'B>AGA BcdB|edcB AGAF|B>AGA Bcdf|d2 c>B B4|c>BA>B cc z2|f>ed>e ff z2|e>gf>f e>ed>d|c3/2e/4d/4cB AGAF|B>AGA Bcdf|d>ec>B B4'),
   // waltzing matilda
   matilda: t('band', 'F', 0.5, 104, 8, 56, 'A>A AA G2 G2|F2 AF DE F2|C2 F>A c2 cc|cc c2 c z z2|c2 c>c c2 A2|f2 f>e d2 c2|A2 AA G2 G2|FG AF DE F2|C2 F>A c2 BA|G2 GG F4'),
+  // old hundredth, 1551, the psalm every english congregation knew
+  psalm: t('band', 'G', 0.5, 104, 8, 72, 'G4 G2 F2|E2 D2 G4|A4 B4|B4 B2 B2|A2 G2 c4|B4 A4|G4 A2 B2|A2 G2 E4|F4 G4|d4 B4|G4 A2 c2|B4 A4|G8'),
+  // when the king enjoys his own again, 1640s
+  cavalier: t('fife', 'D', 0.5, 160, 8, 96, 'A2 A2|d2 d2 ef ga|f2 ef g2 B2|c2 d2 e3 d|d2 A2 A2 A2|d2 d2 ef ga|f2 ef g2 B2|c2 d2 e4-|e2 e2 e2 cd|e3 f ed cd|e3 f ed cd|e2 f2 B3 A|A2 A2 a2 ag|f2 ed ef ga|f2 ef g2 B2|c2 d2 e3 d|d8'),
+  // marcha granadera, 1761
+  realista: t('fife', 'Bb', 0.25, 84, 16, 160, 'B4F4d4B2f2|e2d2c2B2B2A2G2F2|B4c4d6f2|e2d2c2B2f4z3F/3G/3A/3|B4F4d4B2f2|e2d2c2B2B2A2G2F2|B4c4d6f2|e2d2c2B2f8|f4d3fe4c3e|d4B3dc2F2G2A2|B4c4d3ef2e2|d4c4B8'),
+  // the argentine anthem as blas parera wrote it in 1813
+  andes: t('band', 'Eb', 0.25, 112, 16, 161, 'Bc3d|e4e2g2f2e2d2c2|B6G2E4a3g|f4f3ad4d3f|e4E3EE4E3F|G4G3GG2B2=A2c2|B4b3bb4B3d|c4c3e=A4=A3c|B4b3bb4Bc2d|e4z2b2c\'2b2a2g2|f4f4f4B3B|e4e2d2c2B2A2G2|=e4f4z4A2c2|B4e2g2g2f2e2d2|e4E4E8', -3),
+  // el deguello, the mexican bugle call for no quarter
+  deguello: t('trumpets', 'Bb', 0.25, 100, 8, 152, 'B2F3/2F/F2F3/2F/|B2F3/2F/F2F3/2F/|B2F3/2F/F2F3/2F/|B4z2B,3/2B,/|B,2B,3/2B,/B,2B,3/2B,/|F,6(3B,2D2F2|B2F3/2F/F2F3/2F/|B2F3/2F/F2F3/2F/|D2F3/2F/F2F3/2F/|B,4(3B,2B,2B,2|B,4(3B,2B,2B,2|B,3F,B,3F,|F,8|B,2B,DB,2B,D|B,2B,DB,2DF|D2DFD2DF|D2FBF2FB|F2FBF4|B2F2F2FFF2F2|B2F2F2FFF2F2|B2F2F2B2F2F2|B2F2F8|F,8', 9),
+  // the marines' hymn, to offenbach's tune of 1867
+  marines: t('band', 'Eb', 0.5, 124, 8, 96, 'EG|B2 B2 B2 B2|B3 e B2 GA|B2 B2 AF3|E6 EG|B2 B2 B2 B2|B3 e B2 GA|B2 B2 A2 F2|E6 ed|c2 A2 c2 A2|B3 c B2 ed|c2 A2 ce3|B6 EG|B2 B2 B2 B2|B3 e B2 GA|B2 B2 A2 F2|E8'),
+  // battotai, 1885, the japanese army march
+  battotai: t('band', 'C', 0.5, 128, 4, 96, 'A, E E2|E2 E2|F F D F|E3 z|D B,2 D|E E E E|B,2 C>B,|A,2 z2|c c B A|G>G G2|A A G F|E3 z|A, B, C D|E E E2|A A ^G A|B3 z|^c2 B>A|A A A A|^F ^F A A|^c3 z|A A ^G>A|^F2 ^G A|B>B B B|B3 z|^c ^c B A|A A A2|^F ^F d d|^c3 z|B2 ^c d|e ^c A d|^c2 B>^c|A4', 3),
   allies: t('modern', 'F', 0.5, 76, 8, 32, 'D4 F2 A2|G4 F4|E4 G2 B2|A8|d4 c2 A2|B4 G4|A2 G2 F2 E2|D8'),
   axis: t('grim', 'Eb', 0.5, 72, 8, 32, 'C4 E2 D2|C4 G,4|A,4 C2 =B,2|C8|G4 F2 E2|D4 E4|F2 E2 D2 =B,2|C8'),
 };

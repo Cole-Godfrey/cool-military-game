@@ -455,7 +455,7 @@ export const agincourt: Battle = {
         mine('lb1', 'Archers, right', 'longbow', 170, -60, -56, 43, { note: 'Half of them have dysentery and have cut off their trousers.' }), mine('lb2', 'Archers, left', 'longbow', 170, 60, -56, 43), mine('lb3', 'Archers of Erpingham', 'longbow', 110, 0, -92, 37),
       ],
       play: {
-        who: 'Henry V of England', goal: { kind: 'rout', share: 0.7 }, time: 250,
+        who: 'Henry V of England', goal: { kind: 'rout', share: 0.7 }, time: 300,
         task: 'Break the French army.',
         brief: 'You are cold, wet, hungry and a hundred miles from Calais. The whole nobility of France is standing between you and home, laughing. It rained all night on a field that was ploughed last week. The armour they are wearing weighs about as much as a child.',
         tip: 'Stand where the woods are closest together, behind the stakes, and let them walk to you through the mud.',

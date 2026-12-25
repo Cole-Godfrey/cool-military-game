@@ -372,7 +372,7 @@ export const bunkerhill: Battle = {
         brief: 'You were told to fortify Bunker Hill and in the dark you fortified Breed\'s Hill, which is closer to the British. They noticed. Two thousand regulars have rowed across from Boston and are forming neat lines below you. You have a square of dirt, a rail fence stuffed with hay, and very little powder.',
         tip: 'Fill the gap between the earthwork and the beach first. The British are going to look for it.',
         zone: [[-110, -170, 172, -50]],
-        start: { pre: plan(hold(), -20, -54, 37), brk: plan(hold(), 40, -54, 40), kno: plan(hold(), 90, -54, 40), sta: plan(hold(), 140, -54, 48), put: plan(hold(), -70, -54, 40), lit: plan(hold(), -20, -150), gun: plan(hold()) },
+        start: { pre: plan(hold(), -30, -136, 37), brk: plan(hold(), 14, -136, 40), kno: plan(hold(), 58, -140, 40), sta: plan(hold(), 10, -164, 48), put: plan(hold(), -76, -140, 40), lit: plan(hold(), -50, -164), gun: plan(hold(), -10, -118, 2) },
         best: { pre: plan(hold(), -24, -63, 38), brk: plan(hold(), 30, -72, 44), kno: plan(hold(), 94, -101, 44), sta: plan(hold(), 142, -105, 48), put: plan(advance(once('pre', 'breaks'), [-20, -80]), -14, -96, 40), lit: plan(hold(), -62, -74, 34), gun: plan(hold(), 62, -76, 2) },
       },
     },
@@ -428,7 +428,7 @@ export const trenton: Battle = {
     {
       name: 'The Hessian garrison', short: 'Hessians', color: '#b08424', flag: 'hessian', music: 'trumpets',
       units: [
-        theirs('ral', 'Regiment Rall', 'hessian', 110, 14, 56, 37, { leader: { name: 'Johann Rall', look: 'rall' }, note: 'There is an unread note in his pocket telling him about the attack.' }, advance(at(16), [18, 10])), theirs('los', 'Regiment Lossberg', 'hessianB', 110, 4, 88, 37, advance(at(20), [60, 20])), theirs('kny', 'Regiment Knyphausen', 'hessian', 110, -30, 92, 37, advance(at(30), [-34, 40])), theirs('jag', 'Pickets', 'hessian', 30, 2, -36, 15, hold(start), hold(at(6), [6, 20])), theirs('gun', 'Regimental guns', 'hessgun', 10, 14, 30, 2),
+        theirs('ral', 'Regiment Rall', 'hessian', 110, 14, 56, 37, { leader: { name: 'Johann Rall', look: 'rall' }, note: 'There is an unread note in his pocket telling him about the attack.' }, hold(at(16), [18, 16])), theirs('los', 'Regiment Lossberg', 'hessianB', 110, 4, 88, 37, hold(at(20), [62, 30])), theirs('kny', 'Regiment Knyphausen', 'hessian', 110, -30, 92, 37, hold(at(30), [-34, 40])), theirs('jag', 'Pickets', 'hessian', 30, 2, -36, 15, hold(start), hold(at(6), [6, 20])), theirs('gun', 'Regimental guns', 'hessgun', 10, 14, 30, 2),
       ],
       play: {
         who: 'Colonel Johann Rall', goal: { kind: 'last', t: 185 }, time: 187,
@@ -506,20 +506,20 @@ export const pyramids: Battle = {
         mine('des', 'Desaix\'s division', 'ligne', 160, -120, -40, 54), mine('rey', 'Reynier\'s division', 'ligne', 160, -70, -66, 54), mine('dug', 'Dugua\'s division', 'ligne', 170, -16, -90, 57, { leader: { name: 'General Bonaparte', look: 'napoleon' }, note: 'Twenty-eight. He has just told them that forty centuries are watching.' }), mine('via', 'Vial\'s division', 'ligne', 140, 40, -66, 47), mine('bon', 'Bon\'s division', 'ligne', 140, 86, -60, 47), mine('g1', 'Guns on the right', 'frgun', 20, -96, -24, 4), mine('g2', 'Guns on the left', 'frgun', 20, 20, -50, 4),
       ],
       play: {
-        who: 'Napoleon Bonaparte', goal: { kind: 'rout', share: 0.62 }, time: 230,
-        task: 'Break the Mamluks.',
+        who: 'Napoleon Bonaparte', goal: { kind: 'take', zone: [144, 90, 32], t: 260 }, time: 262,
+        task: 'Take the village of Embabeh.',
         brief: 'Your men have marched for two weeks through sand in wool uniforms, living on watermelon. Ahead are Cairo, the pyramids and six thousand horsemen in silk and gold, each carrying a carbine, four pistols and a sword that can take a head off. You have almost no cavalry of your own.',
-        tip: 'A line has two ends and a back. A square has neither.',
+        tip: 'A line has two ends and a back. A square has neither. Leave the village alone until the horsemen have worn themselves out.',
         zone: [[-170, -170, 120, -10]],
         start: { des: plan(hold()), rey: plan(hold()), dug: plan(hold()), via: plan(hold()), bon: plan(hold()), g1: plan(hold()), g2: plan(hold()) },
-        best: { des: plan(shaped(hold(), 'square'), -120, -34, 40), rey: plan(shaped(hold(), 'square'), -66, -60, 40), dug: plan(shaped(hold(), 'square'), -10, -84, 44), via: plan(shaped(advance(at(110)), 'square'), 44, -56, 36), bon: plan(shaped(advance(at(100)), 'square'), 92, -44, 36), g1: plan(hold(), -94, -56, 3), g2: plan(hold(), 16, -64, 3) },
+        best: { des: plan(shaped(hold(), 'square'), -120, -34, 40), rey: plan(shaped(hold(), 'square'), -66, -60, 40), dug: plan(shaped(hold(), 'square'), -10, -84, 44), via: plan(advance(at(104), [110, 40], [140, 86]), 44, -56, 47), bon: plan(advance(at(96), [130, 20], [150, 86]), 92, -44, 47), g1: plan(hold(), -94, -56, 3), g2: plan(hold(), 16, -64, 3) },
       },
     },
     {
       name: 'The Mamluk beys', short: 'Mamluks', color: '#a8322c', flag: 'egypt', music: 'saracen',
       units: [
         theirs('mur', 'Household of Murad Bey', 'sipahi', 120, -40, 100, 30, { leader: { name: 'Murad Bey', look: 'sipahi' }, note: 'He said he would cut the French open like pumpkins.' }, charge(at(14))), theirs('m1', 'Mamluks of Ibrahim Bey', 'sipahi', 110, -90, 90, 28, charge(at(6))), theirs('m2', 'Mamluks of Osman Bey', 'sipahi', 110, 10, 90, 28, charge(at(10))), theirs('m3', 'Mamluks of Ayyub Bey', 'sipahi', 110, -150, 90, 28, charge(at(4), [-170, -40], [-110, -110])), theirs('m4', 'Mamluks of Elfi Bey', 'sipahi', 110, 60, 110, 28, charge(at(40), [60, -20])),
-        theirs('alb', 'Albanians', 'janissary', 100, 140, 74, 34), theirs('f1', 'Peasants of Giza', 'azab', 150, 120, 98, 38, { note: 'Handed a stick this morning.' }), theirs('gun', 'Old cannon', 'ottgun', 18, 146, 66, 3),
+        theirs('alb', 'Albanians', 'janissary', 100, 140, 74, 34, hold(start)), theirs('f1', 'Peasants of Giza', 'azab', 150, 120, 98, 38, { note: 'Handed a stick this morning.' }, hold(start)), theirs('gun', 'Old cannon', 'ottgun', 18, 146, 66, 3, hold(start)),
       ],
       play: {
         who: 'Murad Bey', goal: { kind: 'kill', unit: 'dug', flight: true }, time: 220,
@@ -656,7 +656,7 @@ export const waterloo: Battle = {
         brief: 'It rained all night and the French are waiting for the ground to dry. A third of your army speaks English. You have a low ridge with a sunken road, two farms in front of it, and a promise from an old Prussian that he will be here by afternoon. Napoleon has more guns, and has never fought you before.',
         tip: 'Keep the men behind the crest, where round shot flies over. When the cavalry comes, lines die and squares live.',
         zone: [[-180, -190, 200, 0]],
-        start: { gua: plan(hold(), -110, -8, 55), kgl: plan(hold(), 70, -8, 30), hal: plan(hold(), -56, -8, 55), kie: plan(hold(), -4, -8, 55), pic: plan(hold(), 110, -8, 55), hig: plan(hold(), 160, -8, 55), dut: plan(hold(), 20, -30, 50), gre: plan(hold()), hvy: plan(hold()), gun: plan(hold(), 0, -100, 4) },
+        start: { gua: plan(hold(), -130, -20, 55), kgl: plan(hold(), 28, -8, 30), hal: plan(hold(), -140, -64, 55), kie: plan(hold(), -84, -60, 55), pic: plan(hold(), -120, -100, 55), hig: plan(hold(), 120, -40, 55), dut: plan(hold(), 10, -40, 50), gre: plan(hold(), -150, -140), hvy: plan(hold(), -100, -140), gun: plan(hold(), -60, -30, 4) },
         best: { gua: plan(hold(), -98, -4, 40), kgl: plan(hold(), 30, 0, 26), hal: plan(shaped(hold(), 'square'), -60, -80, 36), kie: plan(shaped(hold(), 'square'), -16, -82, 36), pic: plan(hold(), 60, -70, 55), hig: plan(hold(), 110, -72, 55), dut: plan(shaped(hold(), 'square'), 24, -92, 34), gre: plan(charge(once('pic', 'fights')), 80, -104, 25), hvy: plan(charge(near(40)), -36, -112, 23), gun: plan(hold(), -16, -62, 4) },
       },
     },

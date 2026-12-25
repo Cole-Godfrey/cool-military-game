@@ -120,6 +120,8 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 26px; border: 0; bord
 .score b { display: flex; align-items: center; gap: 9px; }
 .score i { grid-column: 1 / -1; height: 7px; background: #3a3f46; display: block; }
 .score em { display: block; height: 100%; transition: width .3s; }
+.score i { position: relative; }
+.score s { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--paper); }
 .score .us i { transform: scaleX(-1); }
 .score .them b { order: 2; } .score .them i { order: 3; }
 .clock { background: var(--night); color: var(--paper); padding: 8px 16px; text-align: center; line-height: 1.15; min-width: 86px; display: grid; align-content: center; }

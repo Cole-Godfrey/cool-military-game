@@ -9,7 +9,7 @@ export function Fight() {
   return (
     <>
       <div class="score" aria-live="off" ref={top}>
-        <div class="us"><b><Flag name={me.flag} h={18} />{me.short}</b><span>{num(round(a * one))}</span><i><em style={{ width: `${(a / Math.max(1, an)) * 100}%`, background: me.color }} /></i></div>
+        <div class="us"><b><Flag name={me.flag} h={18} />{me.short}</b><span>{num(round(a * one))}</span><i><em style={{ width: `${(a / Math.max(1, an)) * 100}%`, background: me.color }} />{g.kind === 'last' && g.keep ? <s style={{ left: `${g.keep * 100}%` }} /> : null}</i></div>
         <p class="clock"><b>{mmss(left)}</b><span>{g.kind === 'hold' || g.kind === 'last' ? 'to hold' : 'left'}</span></p>
         <div class="them"><b>{foe.short}<Flag name={foe.flag} h={18} /></b><span>{num(round(f * one))}</span><i><em style={{ width: `${(f / Math.max(1, fn)) * 100}%`, background: foe.color }} /></i></div>
       </div>

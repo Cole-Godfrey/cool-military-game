@@ -33,7 +33,7 @@ export const marathon: Battle = {
         brief: 'The Persians have landed 26 miles from Athens. Their best troops, the Persians and the Saka, hold the middle of the line. The wings are conscripts from across the empire. Their archers can empty a sky at two hundred paces, so every second spent walking costs you men. Their cavalry is away. It will not stay away.',
         tip: 'The Greeks ran the last stretch to get under the arrows. They also thinned the middle and put their weight on the wings.',
         zone: [[-150, -130, 150, -30]],
-        start: { kall: { x: -80, z: -56, files: 34 }, right: { x: -50, z: -56, files: 32 }, antiochis: { x: -20, z: -56, files: 26 }, leontis: { x: 6, z: -56, files: 26 }, left: { x: 34, z: -56, files: 32 }, plataea: { x: 64, z: -56, files: 30 } },
+        start: { kall: { x: -80, z: -56, files: 34, orders: { do: 'hold' } }, right: { x: -50, z: -56, files: 32, orders: { do: 'hold' } }, antiochis: { x: -20, z: -56, files: 26, orders: { do: 'hold' } }, leontis: { x: 6, z: -56, files: 26, orders: { do: 'hold' } }, left: { x: 34, z: -56, files: 32, orders: { do: 'hold' } }, plataea: { x: 64, z: -56, files: 30, orders: { do: 'hold' } } },
         best: { kall: { orders: { do: 'charge' } }, right: { orders: { do: 'charge' } }, antiochis: { orders: { do: 'advance' } }, leontis: { orders: { do: 'advance' } }, left: { orders: { do: 'charge' } }, plataea: { orders: { do: 'charge' } } },
       },
     },
