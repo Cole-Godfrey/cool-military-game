@@ -96,7 +96,7 @@ export async function loadModel(url: string, aniso = 4): Promise<{ meta: any; lo
 const SKIN_VS = (inf: number, depth: boolean) => `${HEAD}
 in vec3 position; in vec2 uv; in vec4 bi, bw; in float vis; in float aI;
 uniform mat4 uVP; uniform sampler2D uPose, uDead; ${INST}
-${depth ? '' : 'out vec2 vUv; out vec3 vW; out mat3 vN; flat out vec4 vT; out float vH;'}
+${depth ? '' : 'out vec2 vUv; out vec3 vW; out mat3 vN; flat out vec4 vT; out float vH; flat out float vHeld;'}
 bool dead; vec4 px(int c, int r){ return dead ? texelFetch(uDead, ivec2(c, r), 0) : texelFetch(uPose, ivec2(c, r), 0); } // the fallen keep their bones in a second sheet
 void main(){
   int i = int(aI); dead = aI < 0.; if (dead) i = -i - 1; vec4 t0 = inst(i, 0), t6 = inst(i, 6); int v = int(vis + .5), mask = int(t6.y);
@@ -104,17 +104,17 @@ void main(){
   int cx = (i % ${PER_ROW}) * ${MAXB * 3}, cy = i / ${PER_ROW}; vec4 A = vec4(0.), B = vec4(0.), C = vec4(0.);
   for (int k = 0; k < ${inf}; k++) { float w = bw[k]; if (w <= 0.) break; int c = cx + int(bi[k] + .5) * 3; A += px(c, cy) * w; B += px(c + 1, cy) * w; C += px(c + 2, cy) * w; }
   float tw = A.w * 0. + bw.x + ${inf > 1 ? 'bw.y' : '0.'}${inf > 2 ? ' + bw.z + bw.w' : ''}; vec4 p4 = vec4(position, 1.); vec3 p = vec3(dot(A, p4), dot(B, p4), dot(C, p4)) / tw; float s = sin(t0.w), c = cos(t0.w); vec3 w = vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s) + t0.xyz;
-  ${depth ? '' : `mat3 S = transpose(mat3(A.xyz, B.xyz, C.xyz)); vN = mat3(c, 0., -s, 0., 1., 0., s, 0., c) * S; vUv = uv; vW = w; vT = t6; vH = position.y;`}
+  ${depth ? '' : `mat3 S = transpose(mat3(A.xyz, B.xyz, C.xyz)); vN = mat3(c, 0., -s, 0., 1., 0., s, 0., c) * S; vUv = uv; vW = w; vT = t6; vH = position.y; vHeld = float(int(bi.x + .5) == 19);`}
   gl_Position = uVP * vec4(w, 1.);
 }`;
 const DEPTH_FS = `${HEAD} out vec4 o; void main(){ o = vec4(1.); }`;
 const SKIN_FS = (beast: boolean) => `${HEAD}
-in vec2 vUv; in vec3 vW; in mat3 vN; flat in vec4 vT; in float vH; layout(location = 0) out vec4 o; uniform sampler2D uMap, uNrm; uniform vec4 uDirt; ${LIGHT_UNIFORMS} ${LIGHT} ${NOISE}
+in vec2 vUv; in vec3 vW; in mat3 vN; flat in vec4 vT; in float vH; flat in float vHeld; layout(location = 0) out vec4 o; uniform sampler2D uMap, uNrm; uniform vec4 uDirt; ${LIGHT_UNIFORMS} ${LIGHT} ${NOISE}
 void main(){
-  vec4 a = texture(uMap, vUv), m = texture(uNrm, vUv); vec2 f = m.xy * 4. - 2.; float g = dot(f, f), k = sqrt(max(1. - g * .25, 0.)); vec3 n = normalize(vN * vec3(f.x * k, 1. - g * .5, f.y * k));
+  vec4 a = texture(uMap, vUv${beast ? '' : ', -1.2 * vHeld'}), m = texture(uNrm, vUv); vec2 f = m.xy * 4. - 2.; float g = dot(f, f), k = sqrt(max(1. - g * .25, 0.)); vec3 n = normalize(vN * vec3(f.x * k, 1. - g * .5, f.y * k));
   float metal = clamp(1. - a.a * 2., 0., 1.), tint = clamp(a.a * 2. - 1., 0., 1.); int pk = int(vT.x); vec3 tc = vec3(float(pk >> 16 & 255), float(pk >> 8 & 255), float(pk & 255)) / 255.; vec3 alb = a.rgb * mix(vec3(1.), tc * 2., tint);${beast ? ' int p2 = int(vT.w); vec3 dc = vec3(float(p2 >> 16 & 255), float(p2 >> 8 & 255), float(p2 & 255)) / 255.; alb *= mix(vec3(1.), dc * 2., metal); metal = 0.;' : ''}
   float seed = vT.z, nz = vnoise(vUv * 150. + seed * 13.) * .4 + vnoise(vUv * 55. + seed * 31.) * .6; float mud = uDirt.a * smoothstep(.6, .06, vH + (nz - .5) * .42); alb = mix(alb, uDirt.rgb, mud * .8); metal *= 1. - mud; float rough = mix(m.a, .95, mud);
-  vec3 v = normalize(uCam - vW); if (!gl_FrontFacing) n = -n; float sh = sunShadow(vW, n, gl_FragCoord.xy); float ca = crowdAO(vW, vH); vec3 c = shade(alb, n, v, clamp(rough, .1, 1.), metal, m.b * ca, mix(sh, sh * ca, .5)); o = vec4(fogged(c, vW), 1.);
+  vec3 v = normalize(uCam - vW); if (!gl_FrontFacing) n = -n;${beast ? '' : ' if (vHeld > .5) n = normalize(mix(n, normalize(v + vec3(sin(seed * 40.) * .4, .3 + .3 * sin(seed * 71.), cos(seed * 40.) * .4)), smoothstep(2.5, 9., distance(uCam, vW)) * .92)); /* a blade a few pixels wide gets one tone, or it flickers between its two faces */'} float sh = sunShadow(vW, n, gl_FragCoord.xy); float ca = crowdAO(vW, vH); vec3 c = shade(alb, n, v, clamp(rough, .1, 1.), metal, m.b * ca, mix(sh, sh * ca, .5)); o = vec4(fogged(c, vW), 1.);
 }`;
 
 export interface Shared { [k: string]: THREE.IUniform }
