@@ -71,7 +71,7 @@ export class Sim {
 
   // ---------- raising a unit
   private raise(u: Unit) {
-    const { spec: s, T } = u, o: Partial<Orders> = s.orders ?? {}, R = this.rng; u.ax = s.x; u.az = s.z; u.face = (s.face * PI) / 180; u.mor = u.mor0 = T.nerve; u.shape = o.shape ?? 'line'; u.order = o.do ?? 'hold'; u.path = o.path ?? []; u.when = o.when ?? { on: 'start' }; u.holdFire = o.hold ?? 0; u.script = s.ai ?? [];
+    const { spec: s, T } = u, o: Partial<Orders> = s.orders ?? {}, R = this.rng; u.ax = s.x; u.az = s.z; u.face = (s.face * PI) / 180; u.mor = u.mor0 = T.nerve; u.shape = o.shape ?? 'line'; u.order = o.do ?? 'hold'; u.path = o.path ?? []; u.when = o.when ?? { on: 'start' }; u.holdFire = o.hold ?? 0; u.script = [...(s.ai ?? [])];
     u.files = Math.max(1, Math.min(s.files ?? Math.ceil(u.n0 / T.ranks), u.n0)); u.wide = u.files; u.alive = u.ready = u.n0; u.leader = s.leader ? u.first : -1;
     this.shapeUp(u);
     for (let q = 0; q < u.n0; q++) {

@@ -150,10 +150,10 @@ export const hattin: Battle = {
 export const peipus: Battle = {
   id: 'peipus', name: 'Battle on the Ice', date: '5 April 1242', day: [4, 5], year: 1242, place: 'Lake Peipus, Estonia and Russia', era: 'Northern Crusades', men: 5,
   field: {
-    size: 420, geo: [58.24, 27.48, 280, 4], relief: 0.3, biome: 'snow', sky: 'winter', sun: 110, wind: 0.6, forest: 0.55, forestKind: ['snowpine', 'birch'], bushes: 1, rocks: 1,
+    size: 420, geo: [58.24, 27.48, 280, 4], relief: 0.3, biome: 'snow', sky: 'winter', sun: 110, wind: 0.6, forest: 0.55, forestKind: ['snowpine', 'snowpine', 'bare'], bushes: 1, rocks: 1,
     edits: [{ t: 'level', at: [0, 60], r: 330, k: 0.98 }], bumps: 0.35,
     paint: [
-      { t: 'river', pts: [[-330, 100], [-120, 96], [0, 100], [120, 94], [330, 100]], w: 270, frozen: true }, { t: 'crop', poly: [[-200, -60], [200, -56], [200, -40], [-200, -44]], crop: 'reeds' }, { t: 'wood', poly: [[-210, -210], [210, -210], [210, -120], [60, -108], [-70, -112], [-210, -124]], n: 30, kind: 'snowpine' },
+      { t: 'river', pts: [[-330, 100], [-120, 96], [0, 100], [120, 94], [330, 100]], w: 270, frozen: true }, { t: 'rough', poly: [[-210, -58], [-60, -52], [80, -56], [210, -50], [210, -40], [-210, -44]] }, { t: 'wood', poly: [[-210, -210], [210, -210], [210, -120], [60, -108], [-70, -112], [-210, -124]], n: 30, kind: 'snowpine' },
       { t: 'prop', at: [60, -88], kind: 'stone', s: 2.2 }, { t: 'prop', at: [64, -82], kind: 'stone', s: 1.4 }, { t: 'prop', at: [-90, -76], kind: 'boat', rot: 40 }, { t: 'prop', at: [-104, -80], kind: 'boat', rot: -20 },
     ],
   },
@@ -200,7 +200,7 @@ export const ainjalut: Battle = {
     size: 460, geo: [32.55, 35.357, 100, 5], relief: 0.35, biome: 'steppe', sky: 'gold', sun: 60, wind: 0.5, forest: 0.12, forestKind: ['olive', 'cypress'], bushes: 4, rocks: 2.4,
     edits: [{ t: 'level', at: [0, 20], r: 240, k: 0.8 }, { t: 'ridge', pts: [[118, -210], [106, -110], [118, -10]], w: 56, h: 15 }, { t: 'ridge', pts: [[-118, -210], [-106, -110], [-118, -10]], w: 56, h: 15 }],
     paint: [
-      { t: 'river', pts: [[-60, -230], [-20, -120], [10, -20], [60, 90], [70, 230]], w: 5, shallow: true }, { t: 'road', pts: [[20, -230], [24, -100], [-14, 20], [-20, 230]], w: 5 }, { t: 'wood', poly: [[70, -150], [96, -156], [98, -60], [74, -56]], n: 40, kind: 'olive' }, { t: 'wood', poly: [[-70, -150], [-96, -156], [-98, -60], [-74, -56]], n: 40, kind: 'olive' }, { t: 'crop', poly: [[-90, 30], [-26, 26], [-24, 110], [-100, 116]], crop: 'stubble' },
+      { t: 'river', pts: [[80, -230], [66, -140], [68, -40], [86, 60], [80, 230]], w: 3.4, d: 0.5, shallow: true }, { t: 'road', pts: [[20, -230], [24, -100], [-14, 20], [-20, 230]], w: 5 }, { t: 'wood', poly: [[70, -150], [96, -156], [98, -60], [74, -56]], n: 40, kind: 'olive' }, { t: 'wood', poly: [[-70, -150], [-96, -156], [-98, -60], [-74, -56]], n: 40, kind: 'olive' }, { t: 'crop', poly: [[-90, 30], [-26, 26], [-24, 110], [-100, 116]], crop: 'stubble' },
     ],
   },
   sides: [
@@ -295,7 +295,7 @@ export const stirling: Battle = {
     size: 420, geo: [56.13, -3.935, 215, 3.4], relief: 0.3, biome: 'green', sky: 'overcast', sun: 50, wind: 0.5, forest: 0.35, forestKind: ['birch', 'oak', 'pine'], bushes: 3, rocks: 0.8,
     edits: [{ t: 'level', at: [0, 30], r: 250, k: 0.92 }, { t: 'hill', at: [30, -178], r: 110, h: 20, flat: 0.2 }], bumps: 0.6,
     paint: [
-      { t: 'river', pts: [[-240, 0], [-170, 40], [-90, 60], [-40, 40], [0, 34], [50, 44], [110, 66], [170, 36], [240, -10]], w: 21, d: 2.8 }, { t: 'bridge', from: [0, 18], to: [0, 51], w: 5.5, style: 'wood', rise: 0.5 }, { t: 'road', pts: [[10, -150], [-4, -70], [0, -10], [0, 16]], w: 6 }, { t: 'road', pts: [[0, 52], [6, 110], [-10, 210]], w: 6 },
+      { t: 'river', pts: [[-240, 0], [-170, 40], [-90, 60], [-40, 40], [0, 34], [50, 44], [110, 66], [170, 36], [240, -10]], w: 21, d: 2.8 }, { t: 'bridge', from: [0, 18], to: [0, 51], w: 5.5, style: 'wood', rise: 0.5 }, { t: 'road', pts: [[60, -210], [16, -150], [-4, -70], [0, -10], [0, 16]], w: 4.5 }, { t: 'road', pts: [[0, 52], [6, 110], [-10, 210]], w: 6 },
       { t: 'mud', poly: [[-150, -40], [-16, -34], [-12, 20], [-60, 40], [-140, 30]] }, { t: 'mud', poly: [[16, -34], [150, -44], [150, 30], [80, 46], [14, 22]] }, { t: 'trees', at: [[-120, -90], [120, -96], [-150, 86], [90, 96], [150, 80]], kind: 'birch' }, { t: 'house', at: [-60, 120], w: 6, l: 9, h: 2.6, rot: 12, style: 'hall' }, { t: 'house', at: [70, 140], w: 5, l: 8, h: 2.5, rot: -30, style: 'hall' },
     ],
   },
@@ -343,7 +343,7 @@ export const bannockburn: Battle = {
     size: 440, geo: [56.092, -3.915, 70, 4], relief: 0.3, biome: 'green', sky: 'dawn', sun: 20, wind: 0.4, forest: 0.4, forestKind: ['birch', 'oak'], bushes: 3, rocks: 0.4,
     edits: [{ t: 'level', at: [0, 40], r: 260, k: 0.88 }, { t: 'tilt', dir: 180, from: 30, to: 170, h: 13 }], bumps: 0.7,
     paint: [
-      { t: 'river', pts: [[60, -40], [84, 10], [96, 80], [84, 150], [100, 240]], w: 9, d: 1.7 }, { t: 'river', pts: [[-70, -30], [-92, 20], [-86, 90], [-104, 160], [-90, 240]], w: 10, d: 1.9 }, { t: 'marsh', poly: [[-80, 168], [80, 164], [90, 230], [-86, 230]] }, { t: 'mud', poly: [[-80, 116], [78, 112], [80, 164], [-80, 168]] },
+      { t: 'river', pts: [[240, -60], [150, -52], [96, -26], [84, 20], [96, 80], [84, 150], [100, 240]], w: 8, d: 1.6 }, { t: 'river', pts: [[-240, -44], [-150, -40], [-98, -16], [-90, 30], [-86, 90], [-104, 160], [-90, 240]], w: 9, d: 1.7 }, { t: 'marsh', poly: [[-80, 168], [80, 164], [90, 230], [-86, 230]] }, { t: 'mud', poly: [[-80, 116], [78, 112], [80, 164], [-80, 168]] },
       { t: 'wood', poly: [[-210, -220], [210, -220], [210, -120], [90, -112], [-20, -120], [-110, -110], [-210, -124]], n: 36, kind: 'birch' }, { t: 'trees', at: [[120, -50], [140, 30], [-130, -40], [-140, 60], [130, 110]], kind: 'birch' }, { t: 'road', pts: [[-220, -92], [-80, -86], [60, -90], [220, -84]], w: 5 },
     ],
   },
