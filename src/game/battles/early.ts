@@ -1,0 +1,578 @@
+import type { Battle } from '../battle.ts';
+import { advance, at, charge, hold, houses, mine, near, once, plan, props, shaped, skirmish, start, theirs } from './kit.ts';
+
+export const breitenfeld: Battle = {
+  id: 'breitenfeld', name: 'Breitenfeld', date: '17 September 1631', day: [9, 17], year: 1631, place: 'North of Leipzig, Saxony', era: 'Thirty Years\' War', men: 35,
+  field: {
+    size: 480, geo: [51.405, 12.36, 190, 6], relief: 0.3, biome: 'meadow', sky: 'gusty', sun: 60, wind: 0.8, weather: 'dust', forest: 0.15, forestKind: ['oak', 'poplar'], bushes: 2, rocks: 0.2,
+    edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.85 }, { t: 'ridge', pts: [[-200, 96], [0, 90], [200, 100]], w: 60, h: 4 }],
+    paint: [
+      { t: 'crop', poly: [[-220, -30], [-70, -34], [-66, 50], [-226, 54]], crop: 'plough' }, { t: 'crop', poly: [[-54, -30], [60, -34], [64, 46], [-50, 50]], crop: 'stubble' }, { t: 'crop', poly: [[76, -34], [226, -30], [230, 56], [80, 48]], crop: 'bare' }, { t: 'crop', poly: [[-200, -170], [-60, -176], [-56, -96], [-204, -90]], crop: 'stubble' }, { t: 'crop', poly: [[60, 110], [210, 116], [206, 190], [66, 186]], crop: 'plough' },
+      { t: 'road', pts: [[24, -240], [10, -90], [-6, 40], [-30, 240]], w: 5 }, { t: 'river', pts: [[-240, -200], [-90, -206], [40, -196], [240, -210]], w: 5, d: 0.8, shallow: true }, ...houses('frame', [-54, 186, 10], [-70, 200, -20], [-36, 206, 40], [-84, 182, 80]), { t: 'house', at: [-58, 218], w: 7, l: 14, h: 5, rot: 6, style: 'church' }, ...houses('frame', [60, -220, 12], [80, -214, -30]), { t: 'trees', at: [[-90, 200], [-30, 222], [96, -222], [44, -226]], kind: 'poplar' },
+    ],
+  },
+  sides: [
+    {
+      name: 'Sweden and Saxony', short: 'Swedes', color: '#2f62a8', flag: 'sweden', music: 'drum',
+      units: [
+        mine('king', 'Gustavus and the Finnish horse', 'harquebusier', 90, -120, -64, 23, { leader: { name: 'Gustavus Adolphus', look: 'gustavus' }, note: 'He is short-sighted and leads from the front anyway.' }), mine('ban', 'Banér\'s horse', 'harquebusier', 80, -86, -64, 20), mine('mus', 'Musketeers between the horses', 'swede', 60, -102, -52, 20),
+        mine('yel', 'Yellow Brigade', 'swede', 120, -32, -64, 40), mine('blu', 'Blue Brigade', 'swede', 120, 16, -64, 40), mine('pik', 'Pikes of both brigades', 'swedepike', 120, -8, -78, 24), mine('sco', 'Scots Brigade', 'swede', 90, -8, -112, 30), mine('hor', 'Horn\'s horse', 'harquebusier', 90, 62, -64, 23, { note: 'On the left, next to the Saxons.' }), mine('gun', 'Torstensson\'s guns', 'regpiece', 24, -8, -48, 6),
+        mine('sax', 'Saxon army', 'musketeer', 170, 128, -60, 43, { fixed: true, note: 'New uniforms, never been in a battle. Their Elector is somewhere behind them.' }),
+      ],
+      play: {
+        who: 'Gustavus Adolphus of Sweden', goal: { kind: 'rout', share: 0.7 }, time: 250,
+        task: 'Break the Imperial army.',
+        brief: 'Tilly has never lost a battle. His men fight in huge blocks of pikes, thirty deep, the way everyone has for a century. Yours stand in thin lines with light guns that three men can drag, and can turn to face anywhere. Your Saxon allies on the left look splendid, and you do not expect them to stay.',
+        tip: 'When the Saxons run, your whole left side will be open. Decide now who closes it.',
+        zone: [[-180, -190, 92, -34]],
+        start: { king: plan(hold()), ban: plan(hold()), mus: plan(hold()), yel: plan(hold()), blu: plan(hold()), pik: plan(hold()), sco: plan(hold()), hor: plan(hold()), gun: plan(hold()) },
+        best: { king: plan(charge(once('pap', 'breaks'), [-90, 60], [0, 70]), -124, -60, 23), ban: plan(charge(near(40)), -88, -60, 20), mus: plan(hold(), -104, -50, 20), yel: plan(advance(at(70)), -30, -56, 40), blu: plan(advance(at(70)), 14, -56, 40), pik: plan(advance(at(74)), -8, -68, 24), sco: plan(advance(once('sax', 'breaks'), [70, -70]), 60, -110, 30, 60), hor: plan(charge(near(44)), 60, -70, 23), gun: plan(hold(), -8, -44, 6) },
+      },
+    },
+    {
+      name: 'The Holy Roman Empire', short: 'Imperials', color: '#b08a2c', flag: 'empire', music: 'drum',
+      units: [
+        theirs('t1', 'Tercio of Holstein', 'tercio', 140, -40, 84, 14, { leader: { name: 'Count Tilly', look: 'imperial' }, note: 'Seventy-two years old, and dressed for the previous century.' }, advance(at(36))), theirs('t2', 'Tercio of Savelli', 'tercio', 140, 6, 84, 14, advance(at(26), [60, -10])), theirs('t3', 'Tercio of Baldiron', 'tercio', 140, 52, 84, 14, advance(at(20), [90, -10])),
+        theirs('m1', 'Imperial musketeers', 'imperial', 110, -18, 80, 28, advance(at(34))), theirs('m2', 'Musketeers of the League', 'imperial', 110, 30, 80, 28, advance(at(24), [60, 0])), theirs('pap', 'Pappenheim\'s cuirassiers', 'cuirass30', 110, -120, 74, 28, { leader: { name: 'Pappenheim', look: 'cuirass30' }, note: 'He is supposed to be waiting for orders.' }, charge(at(3))), theirs('fur', 'Fürstenberg\'s cuirassiers', 'cuirass30', 110, 112, 74, 28, charge(at(10))), theirs('cro', 'Isolani\'s Croats', 'tatar', 70, 160, 74, 18, charge(at(10))),
+        theirs('gun', 'Imperial guns', 'heavy17', 24, 4, 62, 6),
+      ],
+      play: {
+        who: 'Johann Tserclaes, Count of Tilly', goal: { kind: 'rout', share: 0.7 }, time: 250,
+        task: 'Break the Swedes and Saxons.',
+        brief: 'You have won for eleven years with the same blocks of pikes, and you have the wind behind you. The Saxons opposite your right are recruits in clean coats. The Swedes beside them are something else: thin lines, small guns, and horsemen who charge instead of trotting up to fire pistols.',
+        tip: 'The Saxons will run if you push. What wins the day is turning into the Swedes before they turn to meet you.',
+        zone: [[-190, 40, 190, 190]],
+        start: { t1: plan(hold()), t2: plan(hold()), t3: plan(hold()), m1: plan(hold()), m2: plan(hold()), pap: plan(hold()), fur: plan(hold()), cro: plan(hold()), gun: plan(hold()) },
+        best: { t1: plan(advance(at(44)), -20, 70, 14), t2: plan(advance(start, [80, -20]), 50, 60, 14), t3: plan(advance(start, [110, -20]), 90, 60, 14), m1: plan(advance(at(30)), 10, 66, 28), m2: plan(advance(start, [70, -10]), 70, 56, 28), pap: plan(charge(at(50)), -110, 80, 28), fur: plan(charge(), 130, 56, 28), cro: plan(charge(start, [170, -90], [60, -110]), 172, 60, 18), gun: plan(hold(), 0, 52, 6) },
+      },
+    },
+  ],
+  numbers: '23,000 Swedes and 18,000 Saxons against 35,000. Tilly lost some 7,000 dead and most of the rest as prisoners. The Swedes lost about 2,100.',
+  after: 'The Saxons ran within half an hour and robbed the Swedish baggage on the way. Tilly swung his blocks round to roll up the open flank, and found Horn already facing him. Gustavus rode through the Imperial left, captured the guns and turned them on their owners. For a century afterwards every army in Europe was drilled to fight in lines.',
+};
+
+export const rocroi: Battle = {
+  id: 'rocroi', name: 'Rocroi', date: '19 May 1643', day: [5, 19], year: 1643, place: 'Rocroi, Ardennes', era: 'Thirty Years\' War', men: 28,
+  field: {
+    size: 460, geo: [49.905, 4.51, 40, 5], relief: 0.3, biome: 'green', sky: 'sunrise', sun: 60, wind: 0.3, forest: 0.6, forestKind: ['oak', 'birch', 'beech'], bushes: 3, rocks: 0.2,
+    edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.85 }, { t: 'ridge', pts: [[-160, -66], [0, -60], [160, -70]], w: 50, h: 4 }, { t: 'ridge', pts: [[-160, 86], [0, 80], [160, 90]], w: 50, h: 4 }],
+    paint: [
+      { t: 'marsh', poly: [[110, -40], [200, -50], [210, 60], [130, 50]] }, { t: 'wood', poly: [[-140, -90], [-220, -110], [-220, 110], [-160, 100], [-130, 40], [-126, -20]], n: 36, kind: 'oak' }, { t: 'wood', poly: [[150, -220], [220, -220], [220, -90], [170, -100]], n: 34, kind: 'birch' }, { t: 'road', pts: [[-40, -230], [-20, -80], [10, 40], [0, 230]], w: 5 }, { t: 'crop', poly: [[-90, 116], [40, 110], [44, 170], [-96, 176]], crop: 'wheat' },
+      { t: 'wall', pts: [[80, 214], [20, 210], [-50, 214]], style: 'high' }, ...houses('stone', [20, 224, 6, 6, 9, 5], [-14, 226, -8, 6, 9, 5], [48, 226, 14, 6, 8, 5]), { t: 'house', at: [-34, 226], w: 8, l: 14, h: 5, rot: 0, style: 'church' },
+    ],
+  },
+  sides: [
+    {
+      name: 'France', short: 'French', color: '#2f55a8', flag: 'france', music: 'drum',
+      units: [
+        mine('eng', 'Enghien\'s horse', 'frhorse', 100, -88, -70, 25, { leader: { name: 'The Duke of Enghien', look: 'harquebusier' }, note: 'Twenty-one years old. He slept so well last night they had to wake him.' }), mine('gas', 'Gassion\'s horse', 'frhorse', 90, -60, -96, 23), mine('fer', 'La Ferté\'s horse', 'frhorse', 90, 88, -70, 23, { note: 'Yesterday he charged without orders. He would like another go.' }), mine('sir', 'Sirot\'s reserve', 'frhorse', 70, 0, -130, 18),
+        mine('p1', 'Regiment of Picardy', 'pikeman', 110, -28, -66, 16), mine('p2', 'Regiment of Piedmont', 'pikeman', 110, 28, -66, 16), mine('m1', 'Musketeers of Picardy', 'musketeer', 120, -2, -64, 30), mine('m2', 'Swiss and Scots muskets', 'musketeer', 120, 0, -94, 40), mine('gun', 'French guns', 'polgun', 18, 0, -48, 5),
+      ],
+      play: {
+        who: 'Louis de Bourbon, Duke of Enghien', goal: { kind: 'rout', share: 0.7 }, time: 250,
+        task: 'Break the Army of Flanders.',
+        brief: 'The king died five days ago and the new one is four. The Spanish have the best infantry in the world and have parked it between you and a French fortress. Your advisers want to wait. Somebody deserted last night and told you there are a thousand musketeers hidden in the wood on your right.',
+        tip: 'Win with the horse on one wing, then ride around behind their infantry. Attack the tercios from the front last of all.',
+        zone: [[-120, -180, 140, -30]],
+        start: { eng: plan(hold()), gas: plan(hold()), fer: plan(hold()), sir: plan(hold()), p1: plan(hold()), p2: plan(hold()), m1: plan(hold()), m2: plan(hold()), gun: plan(hold()) },
+        best: { eng: plan(charge(at(8)), -84, -60, 25), gas: plan(charge(at(4), [-116, 20], [-90, 90]), -112, -64, 16), fer: plan(hold(), 84, -76, 23), sir: plan(charge(near(44)), 60, -110, 18), p1: plan(advance(at(90)), -28, -60, 16), p2: plan(advance(at(90)), 28, -60, 16), m1: plan(advance(at(80)), 0, -56, 36), m2: plan(advance(at(90)), 0, -76, 40), gun: plan(hold(), 0, -44, 5) },
+      },
+    },
+    {
+      name: 'Spain', short: 'Spanish', color: '#b0342b', flag: 'spain', music: 'drum',
+      units: [
+        theirs('t1', 'Tercio of Alburquerque', 'tercio', 150, -34, 76, 15, { note: 'They have not been beaten since anyone can remember.' }, hold(start), advance(once('alb', 'breaks'))), theirs('t2', 'Tercio of Velandia', 'tercio', 150, 0, 76, 15, { leader: { name: 'Count of Fontaine', look: 'pikeman' }, note: 'He has gout, so he is commanding from a chair.' }, hold(start), advance(near(40))), theirs('t3', 'Tercio of Garciez', 'tercio', 150, 34, 76, 15, hold(start), advance(at(70))),
+        theirs('m1', 'Walloon muskets', 'musketeer', 120, -16, 104, 30, advance(at(40))), theirs('m2', 'Italian muskets', 'musketeer', 120, 20, 104, 30, advance(at(30))), theirs('alb', 'Alburquerque\'s horse', 'cuirass30', 100, -90, 70, 25, charge(at(16))), theirs('ise', 'Isenburg\'s Alsatian horse', 'cuirass30', 110, 90, 70, 28, charge(at(10))), theirs('amb', 'Musketeers in the wood', 'musketeer', 70, -128, 0, 24, { hidden: true, face: 200, note: 'Hidden, they believe.' }), theirs('gun', 'Spanish guns', 'heavy17', 18, 0, 58, 5),
+      ],
+      play: {
+        who: 'Francisco de Melo', goal: { kind: 'rout', share: 0.65 }, time: 250,
+        task: 'Break the French army.',
+        brief: 'Paris is open if this army goes away. Your tercios are the finest foot soldiers alive and you have put a thousand muskets in the wood on your left as a surprise. More men are due from Luxembourg tomorrow. The boy commanding the French does not look as though he will wait for them.',
+        tip: 'Nothing breaks a tercio except being left alone. Keep horse near it on both sides.',
+        zone: [[-110, 40, 130, 180]],
+        start: { t1: plan(hold(), -34, 130), t2: plan(hold(), 0, 130), t3: plan(hold(), 34, 130), m1: plan(hold()), m2: plan(hold()), alb: plan(hold()), ise: plan(hold()), gun: plan(hold()) },
+        best: { t1: plan(advance(at(30)), -30, 70, 15), t2: plan(advance(at(30)), 0, 66, 15), t3: plan(advance(at(30)), 30, 70, 15), m1: plan(advance(at(20)), -14, 56, 40), m2: plan(advance(at(20)), 24, 56, 40), alb: plan(charge(near(50)), -86, 80, 25), ise: plan(charge(at(6), [110, -40], [40, -110]), 100, 60, 20), gun: plan(hold(), 0, 46, 5) },
+      },
+    },
+  ],
+  numbers: 'About 23,000 on each side. Spain lost roughly 5,000 dead and wounded and as many captured, most of them veterans it could not replace.',
+  after: 'Each side won on its own right. Enghien, instead of chasing, led his horsemen all the way round behind the Spanish army and hit the other wing from the back. The tercios stood in a square and threw back three assaults before cannon broke it. Asked how many they had been, a Spanish captain answered: count the dead.',
+};
+
+export const vienna: Battle = {
+  id: 'vienna', name: 'Vienna', date: '12 September 1683', day: [9, 12], year: 1683, place: 'Kahlenberg, above Vienna', era: 'Great Turkish War', men: 70,
+  field: {
+    size: 500, geo: [48.262, 16.325, 135, 7], relief: 0.4, biome: 'meadow', sky: 'afternoon', sun: 150, wind: 0.6, forest: 0.5, forestKind: ['oak', 'beech', 'autumn'], bushes: 3, rocks: 0.6,
+    edits: [{ t: 'level', at: [0, 120], r: 190, k: 0.85 }, { t: 'tilt', dir: 180, from: -40, to: 250, h: 34 }],
+    paint: [
+      { t: 'crop', poly: [[-200, -40], [-60, -44], [-56, 26], [-206, 30]], crop: 'scrub' }, { t: 'crop', poly: [[60, -40], [150, -44], [156, 20], [64, 24]], crop: 'scrub' }, { t: 'wall', pts: [[-200, 34], [-120, 32], [-58, 30]] }, { t: 'wall', pts: [[62, 28], [110, 26], [156, 24]] }, { t: 'road', pts: [[30, -250], [10, -120], [-10, 20], [0, 250]], w: 6 }, { t: 'river', pts: [[210, -250], [196, -90], [206, 60], [200, 250]], w: 14, d: 2 },
+      { t: 'wood', poly: [[-250, -250], [250, -250], [250, -180], [90, -172], [-60, -178], [-250, -168]], n: 34, kind: 'oak' }, ...houses('farm', [96, 40, 10], [116, 48, -20], [134, 38, 60], [152, 52, 12], [110, 62, 84]), { t: 'house', at: [128, 60], w: 7, l: 14, h: 5, rot: -10, style: 'church' },
+      ...props('otag', [0, 160, 0]), ...props('tentround', [-30, 150], [30, 152], [-56, 166], [58, 170], [-20, 186], [24, 190], [-84, 158], [88, 160], [-60, 196], [62, 204], [-110, 180], [112, 186], [0, 206], [-140, 164], [140, 170]), ...props('tentb', [-44, 180], [44, 186], [-96, 200], [96, 206], [-124, 206], [128, 208]), ...props('campfire', [-14, 150], [40, 166], [-70, 178]),
+      { t: 'wall', pts: [[230, 244], [80, 238], [-80, 238], [-230, 244]], style: 'high' }, { t: 'house', at: [30, 268], w: 12, l: 24, h: 9, rot: 90, style: 'church' }, ...houses('stone', [-20, 262, 4, 7, 10, 6], [-60, 266, -8, 7, 10, 6], [90, 264, 10, 7, 9, 6], [130, 268, -4, 7, 9, 6], [-110, 266, 6, 7, 10, 6]),
+    ],
+  },
+  sides: [
+    {
+      name: 'The relief army', short: 'Allies', color: '#b0342b', flag: 'poland', music: 'drum',
+      units: [
+        mine('sob', 'King Jan\'s winged hussars', 'hussar', 70, -40, -110, 18, { leader: { name: 'Jan Sobieski', look: 'sobieski' }, note: 'He is fifty-four and needs help getting on his horse.' }), mine('hu2', 'Winged hussars of Jabłonowski', 'hussar', 70, -84, -110, 18), mine('hu3', 'Winged hussars of Sieniawski', 'hussar', 60, -124, -110, 15), mine('pan', 'Pancerni', 'pancerny', 100, -60, -140, 25),
+        mine('imp', 'Austrian infantry', 'imperial', 130, 100, -84, 33), mine('sax', 'Saxon infantry', 'imperial', 130, 60, -84, 33), mine('bav', 'Bavarian infantry', 'imperial', 120, 10, -84, 30), mine('lor', 'Lorraine\'s cuirassiers', 'cuirass30', 90, 130, -116, 23), mine('gun', 'Field guns', 'polgun', 18, 34, -72, 5),
+      ],
+      play: {
+        who: 'Jan III Sobieski, King of Poland', goal: { kind: 'take', zone: [0, 160, 34], t: 260 }, time: 262,
+        task: 'Take the Grand Vizier\'s tent.',
+        brief: 'Vienna has been under siege for two months. The walls are mined and the garrison is eating cats. Kara Mustafa was so sure of the city that he never fortified his camp against this side of the hill. You are on top of the hill, with three thousand lancers who wear wings.',
+        tip: 'The infantry clears the vineyards. Save the hussars for open ground below the walls, then let them all go together.',
+        zone: [[-170, -170, 180, -56]],
+        start: { sob: plan(hold()), hu2: plan(hold()), hu3: plan(hold()), pan: plan(hold()), imp: plan(hold()), sax: plan(hold()), bav: plan(hold()), lor: plan(hold()), gun: plan(hold()) },
+        best: { imp: plan(advance(start, [100, 60]), 100, -70, 33), sax: plan(advance(start, [40, 60]), 44, -70, 33), bav: plan(advance(start, [-6, 60]), -6, -70, 30), lor: plan(charge(at(70), [60, 60], [20, 150]), 130, -96, 16), sob: plan(charge(at(64), [-20, 50], [0, 150]), -30, -96, 14), hu2: plan(charge(at(60), [-40, 50], [-6, 160]), -60, -96, 14), hu3: plan(charge(at(68), [-10, 60], [6, 160]), -90, -100, 14), pan: plan(charge(at(76), [-30, 60], [0, 160]), -50, -130, 20), gun: plan(hold(), 20, -62, 5) },
+      },
+    },
+    {
+      name: 'The Ottoman army', short: 'Ottomans', color: '#2f7a52', flag: 'ottoman', music: 'islam',
+      units: [
+        theirs('viz', 'Guard of the Grand Vizier', 'janissary', 90, 0, 134, 30, { leader: { name: 'Kara Mustafa', look: 'vizier' }, note: 'He was warned about the hill. He had the messenger removed.' }), theirs('j1', 'Janissaries, 1st division', 'janissary', 130, 60, 62, 33), theirs('j2', 'Janissaries, 14th division', 'janissary', 130, -10, 70, 33), theirs('a1', 'Infantry of Anatolia', 'azab', 140, 110, 76, 35, advance(near(50))), theirs('a2', 'Infantry of Rumelia', 'azab', 140, -70, 62, 35, advance(near(50))),
+        theirs('s1', 'Sipahis of the Porte', 'sipahi', 110, -120, 90, 28, charge(near(80))), theirs('s2', 'Sipahis of Anatolia', 'sipahi', 110, -40, 104, 28, charge(near(70))), theirs('s3', 'Sipahis of Rumelia', 'sipahi', 100, 60, 110, 25, charge(near(66))), theirs('tat', 'Crimean Tatars', 'tatar', 90, -170, 120, 23, { note: 'Their khan has been insulted by the Vizier once too often.' }, skirmish(at(60))), theirs('gun', 'Ottoman guns', 'ottgun', 18, 20, 52, 5),
+      ],
+      play: {
+        who: 'Grand Vizier Kara Mustafa', goal: { kind: 'hold', zone: [0, 160, 34], t: 240 }, time: 242,
+        task: 'Keep them out of your camp.',
+        brief: 'The city will fall in days. Unfortunately an army has just appeared on top of a hill you were told could not be crossed. Most of your guns are pointing at Vienna and so are most of your men. The Tatars on the left are sulking.',
+        tip: 'Meet them in the vineyards while they are still coming down in pieces, and leave a wall of muskets in front of the tents.',
+        zone: [[-190, 34, 180, 150]],
+        start: { viz: plan(hold()), j1: plan(hold(), 120, 130), j2: plan(hold(), -120, 130), a1: plan(hold(), 150, 100), a2: plan(hold(), -150, 100), s1: plan(hold()), s2: plan(hold()), s3: plan(hold()), tat: plan(hold()), gun: plan(hold()) },
+        best: { viz: plan(hold(), 0, 128, 36), j1: plan(hold(), 24, 84, 40), j2: plan(hold(), -30, 84, 40), a1: plan(hold(), 70, 90, 35), a2: plan(hold(), -76, 90, 35), s1: plan(charge(near(60)), -90, 120, 28), s2: plan(charge(near(50)), -40, 118, 28), s3: plan(charge(near(50)), 46, 118, 25), tat: plan(skirmish(near(90)), -130, 90, 23), gun: plan(hold(), 0, 74, 5) },
+      },
+    },
+  ],
+  numbers: 'About 75,000 came down the hill. Kara Mustafa had around 120,000, but many stayed in the trenches in front of the city.',
+  after: 'The infantry fought through the vineyards all day. At five in the afternoon some eighteen thousand horsemen came down the slope, the largest cavalry charge ever made, and it was over before dark. Sobieski wrote to his wife from the Vizier\'s own tent. Kara Mustafa was strangled with a silk cord on Christmas Day, by order of the Sultan.',
+};
+
+export const culloden: Battle = {
+  id: 'culloden', name: 'Culloden', date: '16 April 1746', day: [4, 16], year: 1746, place: 'Drummossie Moor, near Inverness', era: 'Jacobite Rising', men: 8,
+  field: {
+    size: 420, geo: [57.4775, -4.0925, 250, 2.4], relief: 0.4, biome: 'moor', sky: 'storm', sun: 150, wind: 1, weather: 'rain', forest: 0.12, forestKind: ['pine', 'birch'], bushes: 3, rocks: 1,
+    edits: [{ t: 'level', at: [0, 0], r: 230, k: 0.75 }],
+    paint: [
+      { t: 'marsh', poly: [[-130, -10], [-50, -16], [-40, 30], [-120, 36]] }, { t: 'marsh', poly: [[-10, 18], [40, 14], [44, 40], [-6, 44]] }, { t: 'wall', pts: [[92, 130], [90, 40], [92, -30]] }, { t: 'wall', pts: [[92, -30], [200, -34]] }, { t: 'wall', pts: [[92, 60], [200, 58]] }, { t: 'wall', pts: [[-150, 120], [-90, 116]] }, { t: 'road', pts: [[-20, -210], [-26, -80], [-34, 60], [-20, 210]], w: 4 },
+      ...houses('hut', [70, -10, 10, 5, 8, 2], [130, 10, -14, 5, 8, 2]), { t: 'house', at: [74, 4], w: 5, l: 8, h: 2, rot: 80, style: 'hut' }, { t: 'crop', poly: [[100, -26], [190, -28], [194, 50], [100, 52]], crop: 'bare' }, { t: 'crop', poly: [[-200, -120], [-100, -126], [-96, -50], [-204, -46]], crop: 'heather' },
+    ],
+  },
+  sides: [
+    {
+      name: 'The government army', short: 'Government', color: '#b0342b', flag: 'britain', music: 'drum',
+      units: [
+        mine('bar', 'Barrell\'s 4th Foot', 'redcoat', 90, 62, -62, 30, { note: 'They stand on the left, where it will be worst.' }), mine('mun', 'Munro\'s 37th Foot', 'redcoat', 90, 34, -62, 30), mine('sco', 'Royal Scots Fusiliers', 'redcoat', 90, 6, -62, 30), mine('pri', 'Price\'s 14th Foot', 'redcoat', 90, -22, -62, 30), mine('roy', 'The Royals', 'redgren', 90, -50, -62, 30),
+        mine('wol', 'Wolfe\'s 8th Foot', 'redcoat', 90, 60, -94, 30), mine('sem', 'Sempill\'s 25th Foot', 'redcoat', 90, 20, -94, 30), mine('bli', 'Bligh\'s 20th Foot', 'redcoat', 90, -24, -94, 30, { leader: { name: 'The Duke of Cumberland', look: 'redgren' } }), mine('gun', 'Royal Artillery', 'brit18gun', 30, 6, -48, 10), mine('dra', 'Cobham\'s dragoons', 'dragoon46', 60, 110, -80, 15),
+      ],
+      play: {
+        who: 'William, Duke of Cumberland', goal: { kind: 'rout', share: 0.7 }, time: 200,
+        task: 'Break the Jacobite army.',
+        brief: 'Twice now, regular infantry has run from the Highland charge. You have spent the winter teaching them something new: do not stab the man in front of you, stab the one attacking your neighbour, under his raised sword arm. The clans marched all night, had one biscuit each, and the sleet is in their faces.',
+        tip: 'One volley at long range does little. Two at twenty paces do a great deal. A regiment on the end can shoot along their front.',
+        zone: [[-150, -160, 88, -36], [88, -160, 160, -40]],
+        start: { bar: plan(hold(), 80, -50, 45), mun: plan(hold(), 38, -50, 45), sco: plan(hold(), -4, -50, 45), pri: plan(hold(), -46, -50, 45), roy: plan(hold(), -88, -50, 45), wol: plan(hold(), 60, -130), sem: plan(hold(), 20, -130), bli: plan(hold(), -24, -130), gun: plan(hold(), 6, -100), dra: plan(hold()) },
+        best: { bar: plan(hold(), 58, -58, 30), mun: plan(hold(), 31, -58, 30), sco: plan(hold(), 4, -58, 30), pri: plan(hold(), -23, -58, 30), roy: plan(hold(), -50, -58, 30), wol: plan(hold(), 80, -42, 30, 300), sem: plan(hold(), 44, -74, 30), bli: plan(hold(), 10, -74, 30), gun: plan(hold(), 4, -46, 10), dra: plan(charge(at(70)), 124, -70, 12) },
+      },
+    },
+    {
+      name: 'The Jacobite army', short: 'Jacobites', color: '#3a6a4a', flag: 'jacobite', music: 'medieval',
+      units: [
+        theirs('ath', 'Atholl Brigade', 'highlander', 100, 72, 66, 25, charge(at(22))), theirs('cam', 'Camerons', 'highlander', 100, 44, 66, 25, charge(at(20))), theirs('app', 'Stewarts of Appin', 'highlander', 90, 18, 68, 23, charge(at(20))), theirs('cha', 'Clan Chattan', 'highlander', 100, -10, 68, 25, { note: 'They got tired of being shot at and went first.' }, charge(at(16))), theirs('fra', 'Frasers of Lovat', 'highlander', 80, -36, 70, 20, charge(at(22))), theirs('mac', 'MacDonalds', 'highlander', 110, -92, 74, 28, { note: 'They always stand on the right. Today they were put on the left.' }, advance(at(26), [-80, 10]), charge(at(60))),
+        theirs('eco', 'Royal Écossais', 'jacobite', 80, 20, 104, 27, advance(at(40))), theirs('iri', 'Irish Piquets', 'jacobite', 70, -40, 104, 23, { leader: { name: 'Prince Charles', look: 'prince' }, note: 'He picked this field himself. Nobody else would have.' }, advance(at(60))), theirs('gun', 'Jacobite guns', 'jacgun', 18, 4, 56, 6),
+      ],
+      play: {
+        who: 'Prince Charles Edward Stuart', goal: { kind: 'rout', share: 0.6 }, time: 200,
+        task: 'Break the government army.',
+        brief: 'Your men are starving and asleep on their feet. Lord George Murray says this moor is the worst place in Scotland to charge across, and he has won all your battles so far. Behind you is Inverness and the last of the oatmeal. In front, sleet, bog and nine thousand muskets.',
+        tip: 'The longer you stand, the more the cannon take. Go together, go fast, and aim at the end of the line.',
+        zone: [[-150, 40, 88, 170]],
+        start: { ath: plan(hold()), cam: plan(hold()), app: plan(hold()), cha: plan(hold()), fra: plan(hold()), mac: plan(hold()), eco: plan(hold()), iri: plan(hold()), gun: plan(hold()) },
+        best: { ath: plan(charge(at(3)), 74, 46, 20), cam: plan(charge(at(3)), 52, 46, 20), app: plan(charge(at(3)), 30, 46, 18), cha: plan(charge(at(3)), 8, 46, 20), fra: plan(charge(at(3)), -14, 46, 18), mac: plan(charge(), -40, 46, 22), eco: plan(advance(at(4)), 50, 62, 27), iri: plan(advance(at(4)), 14, 62, 23), gun: plan(hold(), -20, 42, 6) },
+      },
+    },
+  ],
+  numbers: 'About 7,800 government troops against 5,500 Jacobites. Up to 2,000 Jacobites died in under an hour. The army reported 50 killed.',
+  after: 'The clans stood under cannon fire for longer than anyone should, then charged through bog and grapeshot. Some reached Barrell\'s regiment and cut into it, and died there. The rest was a chase. Charles escaped to Skye dressed as a maid. Tartan and bagpipes were restricted, the chiefs lost their power, and the emptying of the Highlands began.',
+};
+
+export const leuthen: Battle = {
+  id: 'leuthen', name: 'Leuthen', date: '5 December 1757', day: [12, 5], year: 1757, place: 'Leuthen, Silesia', era: 'Seven Years\' War', men: 45,
+  field: {
+    size: 480, geo: [51.147, 16.77, 10, 7], relief: 0.3, biome: 'snow', sky: 'frost', sun: 200, wind: 0.4, forest: 0.25, forestKind: ['snowpine', 'bare'], bushes: 1, rocks: 0.1,
+    edits: [{ t: 'level', at: [0, 20], r: 250, k: 0.85 }, { t: 'ridge', pts: [[130, -160], [150, -20], [140, 120]], w: 50, h: 7 }],
+    paint: [
+      ...houses('frame', [-34, 84, 6], [-50, 96, -12], [-30, 108, 30], [-60, 112, 84], [-44, 124, 4], [-72, 98, -30], [-22, 126, 12], [-70, 130, 60]), { t: 'house', at: [-46, 146], w: 8, l: 16, h: 6, rot: 4, style: 'church' }, { t: 'wall', pts: [[-64, 136], [-28, 134]] }, { t: 'wall', pts: [[-28, 134], [-26, 160]].reverse() as [number, number][] }, { t: 'road', pts: [[-30, -240], [-20, -60], [-40, 100], [-34, 240]], w: 5 }, { t: 'road', pts: [[240, 90], [60, 96], [-40, 102], [-240, 110]], w: 5 },
+      { t: 'wood', poly: [[-120, -40], [-70, -44], [-66, -10], [-116, -4]], n: 60, kind: 'snowpine' }, { t: 'wood', poly: [[-240, 120], [-160, 116], [-156, 240], [-240, 240]], n: 34, kind: 'snowpine' }, { t: 'trees', at: [[80, 60], [96, 20], [70, 150], [-140, 60], [30, -100]], kind: 'bare' },
+    ],
+  },
+  sides: [
+    {
+      name: 'Prussia', short: 'Prussians', color: '#2c4470', flag: 'prussia', music: 'drum',
+      units: [
+        mine('gre', 'Grenadiers of Wedel', 'prussgren', 110, -20, -80, 37), mine('mey', 'Regiment Meyerinck', 'prussian', 110, 14, -96, 37), mine('itz', 'Regiment Itzenplitz', 'prussian', 110, 48, -112, 37), mine('gar', 'The Guard battalions', 'prussian', 110, -10, -120, 37, { leader: { name: 'Frederick II', look: 'frederick' }, note: 'He told his officers last night that anyone who wanted to leave could go now. Nobody did.' }), mine('for', 'Regiment Forcade', 'prussian', 110, 30, -136, 37),
+        mine('zie', 'Zieten\'s cuirassiers', 'prusscav', 100, -60, -100, 25), mine('dri', 'Driesen\'s cuirassiers', 'prusscav', 100, 110, -100, 25), mine('hus', 'Zieten\'s hussars', 'prusshus', 70, -90, -130, 18), mine('gun', 'Heavy guns from Glogau', 'prussgun', 24, 20, -70, 6),
+      ],
+      play: {
+        who: 'Frederick II of Prussia', goal: { kind: 'rout', share: 0.65 }, time: 260,
+        task: 'Break the Austrian army.',
+        brief: 'You are outnumbered two to one. The Austrian line is four miles long, facing the way you came from. A row of low hills hides most of the plain in front of them. You have hunted hares here in peacetime and know every one of those hills.',
+        tip: 'An army four miles long can only fight with the end you are standing on. Go and stand on the end.',
+        zone: [[-130, -200, 200, -50], [96, -50, 200, 180]],
+        start: { gre: plan(hold(), 110, 20, 37, 270), mey: plan(hold(), 110, 60, 37, 270), itz: plan(hold(), 110, 100, 37, 270), gar: plan(hold(), 130, 40, 37, 270), for: plan(hold(), 130, 80, 37, 270), zie: plan(hold(), 120, -20, 25, 270), dri: plan(hold(), 120, 140, 25, 270), hus: plan(hold(), 150, 160, 18, 270), gun: plan(hold(), 100, 80, 6, 270) },
+        best: { gre: plan(advance(), 0, -56, 37), mey: plan(advance(at(8)), 32, -64, 37), itz: plan(advance(at(16)), 62, -76, 37), gar: plan(advance(at(14)), 0, -84, 37), for: plan(advance(at(24)), 36, -96, 37), zie: plan(charge(at(30)), -50, -70, 25), dri: plan(charge(at(110)), 120, -60, 25), hus: plan(charge(at(50)), -80, -90, 18), gun: plan(hold(), 16, -52, 6) },
+      },
+    },
+    {
+      name: 'Austria', short: 'Austrians', color: '#b9b2a0', flag: 'austria', music: 'drum',
+      units: [
+        theirs('wur', 'Württembergers', 'austrian', 130, 6, 0, 33, { face: 90, note: 'Protestants, on the side of a Catholic empress. They are not enthusiastic.' }, hold(start)), theirs('bav', 'Bavarians', 'austrian', 130, -20, 14, 33, { face: 90 }, advance(near(60))), theirs('nad', 'Nádasdy\'s infantry', 'austrian', 130, 6, 36, 33, { face: 90, note: 'He has sent the Prince ten messages about what is coming. No answer.' }, advance(near(50))), theirs('cen', 'Colloredo\'s infantry', 'austrian', 130, 6, 74, 33, { face: 90 }, advance(at(50), [0, 50])), theirs('ce2', 'Regiment Harrach', 'austrian', 120, 6, 112, 30, { face: 90, leader: { name: 'Prince Charles', look: 'austrian' } }, advance(at(66), [-20, 70])), theirs('luc', 'Lucchesi\'s infantry', 'austrian', 130, 6, 150, 33, { face: 90 }, advance(at(84), [10, 90])),
+        theirs('gre', 'Austrian grenadiers', 'austgren', 90, -40, 60, 30, { face: 90 }, advance(at(40), [-20, 30])), theirs('ca1', 'Nádasdy\'s cuirassiers', 'austcav', 90, -60, 10, 23, { face: 90 }, charge(near(80))), theirs('ca2', 'Lucchesi\'s cuirassiers', 'austcav', 110, 20, 190, 28, { face: 90 }, charge(at(110), [90, 60])), theirs('gun', 'Austrian guns', 'austgun', 24, 24, 60, 6, { face: 90 }),
+      ],
+      play: {
+        who: 'Prince Charles of Lorraine', goal: { kind: 'hold', zone: [-40, 104, 38], t: 250 }, time: 252,
+        task: 'Hold the village of Leuthen.',
+        brief: 'You have twice the men and the ground is flat. The little king has marched off to the south behind some hills, and your officers think he is retreating. Your left wing keeps sending messengers who say he is not. Your brother-in-law is the Emperor, which is how you got this job.',
+        tip: 'Believe the messengers. Turn the line to face the south, and use the houses and the churchyard.',
+        zone: [[-150, 0, 60, 200]],
+        start: { wur: plan(hold()), bav: plan(hold()), nad: plan(hold()), cen: plan(hold()), ce2: plan(hold()), luc: plan(hold()), gre: plan(hold()), ca1: plan(hold()), ca2: plan(hold()), gun: plan(hold()) },
+        best: { wur: plan(hold(), -10, 40, 40, 180), bav: plan(hold(), -50, 40, 40, 180), nad: plan(hold(), 30, 44, 40, 180), cen: plan(hold(), -20, 78, 36, 180), ce2: plan(hold(), -60, 80, 36, 180), luc: plan(hold(), 24, 84, 36, 180), gre: plan(hold(), -44, 130, 30, 180), ca1: plan(charge(near(50)), -110, 60, 23, 180), ca2: plan(charge(near(50)), 50, 90, 23, 180), gun: plan(hold(), -10, 26, 6, 180) },
+      },
+    },
+  ],
+  numbers: '35,000 Prussians against 65,000 Austrians. The Austrians lost 22,000, more than half of them prisoners. The Prussians lost 6,400.',
+  after: 'The Prussians marched across the Austrian front behind the hills, in perfect order, then wheeled and hit the left end of the line with everything. The Austrians tried to turn around regiment by regiment and jammed up in the village, thirty ranks deep in places. That night someone in the snow began to sing a hymn, and 25,000 men joined in.',
+};
+
+export const bunkerhill: Battle = {
+  id: 'bunkerhill', name: 'Bunker Hill', date: '17 June 1775', day: [6, 17], year: 1775, place: 'Charlestown, Massachusetts', era: 'American Revolution', men: 3,
+  field: {
+    size: 420, geo: [42.3762, -71.0608, 130, 1.8], relief: 0.15, biome: 'meadow', sky: 'hot', sun: 40, wind: 0.3, weather: 'ash', forest: 0.12, forestKind: ['oak', 'maple'], bushes: 3, rocks: 0.6,
+    edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.95 }, { t: 'hill', at: [-20, -80], r: 110, h: 15, flat: 0.25 }, { t: 'hill', at: [-30, -200], r: 90, h: 18, flat: 0.2 }],
+    paint: [
+      { t: 'sea', edge: 'w', at: 178, wob: 6 }, { t: 'breastwork', pts: [[-46, -88], [-46, -62], [-10, -56], [6, -62], [6, -86]], style: 'earth' }, { t: 'breastwork', pts: [[8, -66], [54, -70]], style: 'earth' }, { t: 'fence', pts: [[72, -96], [120, -100], [168, -104]] }, { t: 'fence', pts: [[72, -92], [120, -96], [168, -100]] }, { t: 'fence', pts: [[-90, 10], [10, 4], [110, 12]] }, { t: 'fence', pts: [[30, -30], [90, -34], [160, -30]], style: '' },
+      { t: 'crop', poly: [[-80, 16], [30, 12], [34, 70], [-86, 74]], crop: 'wheat' }, { t: 'crop', poly: [[50, 18], [150, 20], [152, 80], [54, 76]], crop: 'wheat' }, { t: 'road', pts: [[-90, -210], [-80, -60], [-100, 60], [-90, 210]], w: 4 },
+      ...houses('ruin', [-130, 30, 10, 7, 8, 4], [-146, 12, -8, 7, 8, 4], [-128, 6, 80, 7, 8, 4], [-150, 44, 20, 7, 9, 4], [-168, 24, 0, 7, 8, 4], [-136, 62, 84, 7, 8, 4], [-160, 70, 12, 8, 9, 4]), ...houses('frame', [-176, 50, 6, 6, 8, 5], [-120, 84, -20, 6, 8, 5], [-150, 92, 10, 6, 8, 5]), { t: 'house', at: [-140, -14], w: 7, l: 13, h: 5, rot: 6, style: 'church' }, ...props('haystack', [90, -84], [120, -86], [150, -90], [100, 40], [20, 50]),
+    ],
+  },
+  sides: [
+    {
+      name: 'New England militia', short: 'Americans', color: '#3f6a48', flag: 'newengland', music: 'drum',
+      units: [
+        mine('pre', 'Prescott\'s men', 'militia76', 110, -20, -70, 37, { leader: { name: 'William Prescott', look: 'militia76' }, note: 'They dug all night. Each has about fifteen shots.' }), mine('brk', 'Brewer and Nixon', 'militia76', 90, 30, -76, 40), mine('kno', 'Knowlton\'s Connecticut men', 'militia76', 90, 92, -104, 40), mine('sta', 'Stark\'s New Hampshire men', 'militia76', 110, 140, -108, 48, { note: 'He put a stake in the ground forty paces out. Nobody shoots before they pass it.' }), mine('put', 'Putnam\'s men', 'militia76', 90, 10, -120, 45), mine('lit', 'Little\'s regiment', 'militia76', 80, -80, -90, 40), mine('gun', 'Two cannon', 'am18gun', 12, 62, -80, 2),
+      ],
+      play: {
+        who: 'William Prescott and Israel Putnam', goal: { kind: 'hold', zone: [-20, -74, 27], t: 235 }, time: 237,
+        task: 'Hold the redoubt.',
+        brief: 'You were told to fortify Bunker Hill and in the dark you fortified Breed\'s Hill, which is closer to the British. They noticed. Two thousand regulars have rowed across from Boston and are forming neat lines below you. You have a square of dirt, a rail fence stuffed with hay, and very little powder.',
+        tip: 'Fill the gap between the earthwork and the beach first. The British are going to look for it.',
+        zone: [[-110, -170, 172, -50]],
+        start: { pre: plan(hold(), -20, -54, 37), brk: plan(hold(), 40, -54, 40), kno: plan(hold(), 90, -54, 40), sta: plan(hold(), 140, -54, 48), put: plan(hold(), -70, -54, 40), lit: plan(hold(), -20, -150), gun: plan(hold()) },
+        best: { pre: plan(hold(), -24, -63, 38), brk: plan(hold(), 30, -72, 44), kno: plan(hold(), 94, -101, 44), sta: plan(hold(), 142, -105, 48), put: plan(advance(once('pre', 'breaks'), [-20, -80]), -14, -96, 40), lit: plan(hold(), -62, -74, 34), gun: plan(hold(), 62, -76, 2) },
+      },
+    },
+    {
+      name: 'The British army', short: 'British', color: '#b0342b', flag: 'britain', music: 'drum',
+      units: [
+        theirs('lig', 'Light infantry', 'british76', 100, 156, 60, 34, { note: 'They are to run along the beach where there is no wall.' }, advance(at(2), [158, -60])), theirs('gre', 'Grenadiers', 'redgren', 110, 100, 60, 37, { leader: { name: 'William Howe', look: 'redgren' }, note: 'His servant is walking beside him with a decanter of wine.' }, advance(at(6), [100, -60])), theirs('r5', '5th Foot', 'british76', 100, 60, 76, 34, advance(at(14), [70, -40])), theirs('r52', '52nd Foot', 'british76', 100, 100, 90, 34, advance(at(60), [110, -40])),
+        theirs('r38', '38th Foot', 'british76', 100, 10, 60, 34, advance(at(30))), theirs('r43', '43rd Foot', 'british76', 100, 30, 90, 34, advance(at(80))), theirs('r47', '47th Foot', 'british76', 100, -50, 64, 34, advance(at(50))), theirs('mar', '1st Marines', 'british76', 110, -40, 96, 37, advance(at(110))), theirs('r63', '63rd Foot', 'british76', 100, 0, 130, 34, advance(at(130))), theirs('gun', 'Royal Artillery', 'brit18gun', 12, 30, 40, 4),
+      ],
+      play: {
+        who: 'General William Howe', goal: { kind: 'take', zone: [-20, -74, 27], t: 235 }, time: 237,
+        task: 'Take the redoubt on the hill.',
+        brief: 'Farmers have built a fort overnight in full view of Boston. You could land behind them and starve them out. General Gage wants a proper attack uphill, so that everybody sees what regular infantry does to a mob. The packs weigh sixty pounds and the wrong cannonballs have been sent over.',
+        tip: 'They have few bullets. Attack in columns at one point and keep feeding it. The rail fence is stronger than it looks.',
+        zone: [[-110, 24, 172, 170]],
+        start: { lig: plan(hold()), gre: plan(hold()), r5: plan(hold()), r52: plan(hold()), r38: plan(hold()), r43: plan(hold()), r47: plan(hold()), mar: plan(hold()), r63: plan(hold()), gun: plan(hold()) },
+        best: { lig: plan(advance(at(40), [150, -50]), 150, 60, 34), gre: plan(charge(at(30)), -6, 50, 24), r5: plan(advance(at(6)), 34, 40, 34), r52: plan(charge(at(50)), 14, 60, 24), r38: plan(charge(at(24)), -36, 44, 24), r43: plan(charge(at(60)), -20, 70, 24), r47: plan(charge(at(30)), -66, 44, 24), mar: plan(charge(at(44)), -52, 64, 24), r63: plan(charge(at(80)), -20, 90, 24), gun: plan(hold(), 10, 30, 4) },
+      },
+    },
+  ],
+  numbers: 'About 2,400 British soldiers and 1,500 Americans on the hill at once. The British lost over 1,000 men, including nearly a hundred officers. The Americans lost 450.',
+  after: 'Two attacks were shot to pieces at close range. The third went straight for the redoubt just as the powder ran out, and it ended with bayonets against rocks. The British kept the hill. "A dear bought victory," wrote General Clinton, "another such would have ruined us." Washington took command of the rebels two weeks later.',
+};
+
+export const trenton: Battle = {
+  id: 'trenton', name: 'Trenton', date: '26 December 1776', day: [12, 26], year: 1776, place: 'Trenton, New Jersey', era: 'American Revolution', men: 4,
+  field: {
+    size: 400, geo: [40.2215, -74.765, 170, 2], relief: 0.2, biome: 'snow', sky: 'dawn', sun: 60, wind: 1, weather: 'snow', forest: 0.35, forestKind: ['bare', 'snowpine'], bushes: 1.5, rocks: 0.2,
+    edits: [{ t: 'level', at: [0, 20], r: 220, k: 0.9 }, { t: 'tilt', dir: 180, from: 30, to: 170, h: 9 }],
+    paint: [
+      { t: 'road', pts: [[4, -200], [6, -70], [16, 20], [20, 128]], w: 6 }, { t: 'road', pts: [[4, -80], [-20, -50], [-26, 40], [-30, 200]], w: 6 }, { t: 'road', pts: [[-200, 60], [-90, 70], [20, 74]], w: 5 }, { t: 'river', pts: [[-200, 142], [-90, 136], [20, 146], [200, 130]], w: 11, d: 2.2 }, { t: 'bridge', from: [-29, 128], to: [-30, 152], w: 5, style: 'stone' },
+      ...houses('farm', [-6, -40, 4], [-8, -16, -3], [-4, 10, 2], [-6, 36, 0], [-6, 60, 4]), ...houses('frame', [30, -36, 2, 6, 9, 4.6], [32, -10, -3, 6, 9, 4.6], [34, 16, 4, 6, 9, 4.6], [36, 42, 0, 6, 9, 4.6], [36, 94, 2, 6, 9, 4.6]), ...houses('brick', [-42, -30, 3, 6, 9, 4.8], [-44, -4, -2, 6, 9, 4.8], [-46, 22, 4, 6, 9, 4.8], [-48, 48, 0, 6, 9, 4.8], [-50, 92, 3, 6, 9, 4.8]), { t: 'house', at: [-72, 40], w: 8, l: 15, h: 5.4, rot: 8, style: 'church' }, { t: 'house', at: [-84, 96], w: 9, l: 20, h: 5.4, rot: 86, style: 'stone' },
+      { t: 'fence', pts: [[52, -50], [54, 30], [56, 110]] }, { t: 'fence', pts: [[-66, -50], [-68, 0]], style: 'picket' }, { t: 'trees', at: [[74, 20], [84, 20], [94, 20], [74, 32], [84, 32], [94, 32], [104, 26], [74, 44], [84, 44], [94, 44], [104, 40], [114, 34]], kind: 'bare' }, ...props('cart', [12, 80], [-20, 104]), ...props('barrels', [24, 60], [-14, 30]),
+    ],
+  },
+  sides: [
+    {
+      name: 'The Continental Army', short: 'Americans', color: '#2f5da8', flag: 'continental', music: 'drum',
+      units: [
+        mine('was', 'Washington and Stirling\'s brigade', 'continental', 90, 10, -100, 45, { leader: { name: 'George Washington', look: 'washington' }, note: 'He looked at his watch when the first gun fired. Eight o\'clock.' }), mine('ste', 'Stephen\'s Virginians', 'continental', 80, 60, -96, 40), mine('fer', 'Fermoy\'s brigade', 'continental', 80, 100, -84, 40), mine('mer', 'Mercer\'s brigade', 'continental', 80, -56, -92, 40), mine('sul', 'Sullivan\'s division', 'continental', 100, -128, 0, 40, { face: 270, note: 'He sent word that the muskets are wet. The answer was to use the bayonet.' }), mine('glo', 'Glover\'s Marbleheaders', 'continental', 80, -128, 40, 40, { face: 270, note: 'Fishermen. They rowed the whole army across last night.' }),
+        mine('ham', 'Hamilton\'s guns', 'am18gun', 12, 6, -74, 2, { leader: { name: 'Alexander Hamilton', look: 'gunner76' } }), mine('for', 'Forrest\'s guns', 'am18gun', 12, -22, -74, 2),
+      ],
+      play: {
+        who: 'George Washington', goal: { kind: 'rout', share: 0.8 }, time: 170,
+        task: 'Capture or scatter the garrison.',
+        brief: 'Most of your army goes home on New Year\'s Day, when its contracts run out. So you have rowed 2,400 men across a river full of ice, on Christmas night, in a storm. Two froze on the march. Down the hill is a town full of Hessians who were told you were finished.',
+        tip: 'Guns at the top of the two streets. Somebody has to be at the bridge before they wake up properly.',
+        zone: [[-160, -170, 160, -60], [-160, -60, -104, 80]],
+        start: { was: plan(hold()), ste: plan(hold()), fer: plan(hold()), mer: plan(hold()), sul: plan(hold(), -120, -90, 40, 0), glo: plan(hold(), -80, -130, 40, 0), ham: plan(hold(), 40, -110, 2), for: plan(hold(), 60, -110, 2) },
+        best: { was: plan(advance(at(4)), 12, -66, 30), ste: plan(advance(start, [70, 0]), 66, -66, 40), fer: plan(advance(start, [90, 60], [40, 110]), 100, -64, 40), mer: plan(advance(), -54, -66, 40), sul: plan(charge(start, [-60, 70]), -108, 40, 30, 270), glo: plan(advance(start, [-40, 118]), -108, 74, 30, 270), ham: plan(hold(), 6, -62, 2), for: plan(hold(), -24, -62, 2) },
+      },
+    },
+    {
+      name: 'The Hessian garrison', short: 'Hessians', color: '#345a9c', flag: 'hessian', music: 'drum',
+      units: [
+        theirs('ral', 'Regiment Rall', 'hessian', 110, 14, 56, 37, { leader: { name: 'Johann Rall', look: 'rall' }, note: 'There is an unread note in his pocket telling him about the attack.' }, advance(at(16), [18, 10])), theirs('los', 'Regiment Lossberg', 'hessianB', 110, 4, 88, 37, advance(at(20), [60, 20])), theirs('kny', 'Regiment Knyphausen', 'hessian', 110, -30, 92, 37, advance(at(30), [-34, 40])), theirs('jag', 'Pickets', 'hessian', 30, 2, -36, 15, hold(start), hold(at(6), [6, 20])), theirs('gun', 'Regimental guns', 'hessgun', 12, 14, 30, 2),
+      ],
+      play: {
+        who: 'Colonel Johann Rall', goal: { kind: 'last', t: 185 }, time: 187,
+        task: 'Hold out until help comes from Bordentown.',
+        brief: 'You were playing cards until late. Now drums are beating, it is snowing sideways, and there is cannon fire coming down King Street from the top of the hill. The general you asked for earthworks said the rebels were country clowns. Your men are good, if you can get them out of the houses.',
+        tip: 'The streets are lined up with their guns. The orchard and the bridge are not.',
+        zone: [[-100, 0, 130, 124]],
+        start: { ral: plan(hold(), 16, 10, 37), los: plan(hold(), -24, 10, 37), kny: plan(hold(), 16, 34, 37), jag: plan(hold(), 8, 20), gun: plan(hold()) },
+        best: { ral: plan(hold(), 84, 62, 37), los: plan(hold(), 40, 100, 30), kny: plan(hold(), -30, 116, 30), jag: plan(hold(), 100, 80, 15), gun: plan(hold(), 60, 70, 2) },
+      },
+    },
+  ],
+  numbers: '2,400 Americans against 1,500 Hessians. Twenty-two Hessians were killed and nearly 900 captured. The Americans lost two men, both to the cold.',
+  after: 'It was over in ninety minutes. The guns swept both streets, the regiments tried to form up in an orchard, and Rall was shot off his horse. They found the note when they undressed him. The prisoners were marched through Philadelphia so people could see that it was true. Men who had been about to leave signed up again.',
+};
+
+export const cowpens: Battle = {
+  id: 'cowpens', name: 'Cowpens', date: '17 January 1781', day: [1, 17], year: 1781, place: 'Cowpens, South Carolina', era: 'American Revolution', men: 2,
+  field: {
+    size: 380, geo: [35.1365, -81.818, 150, 1.6], relief: 0.4, biome: 'prairie', sky: 'sunrise', sun: 40, wind: 0.2, forest: 0.4, forestKind: ['bare', 'oak', 'pine'], bushes: 2, rocks: 0.1,
+    edits: [{ t: 'level', at: [0, 0], r: 200, k: 0.8 }, { t: 'ridge', pts: [[-140, -66], [0, -62], [140, -68]], w: 44, h: 4.5 }, { t: 'ridge', pts: [[-140, -140], [0, -136], [140, -142]], w: 44, h: 5 }],
+    paint: [
+      { t: 'road', pts: [[6, -190], [0, -60], [-6, 60], [4, 190]], w: 4 }, { t: 'trees', at: [[-60, -30], [40, -20], [80, -44], [-100, 20], [110, 30], [-30, 46], [60, 60], [-80, -90], [90, -100], [-140, -10], [140, -30], [24, 100], [-50, 110], [-20, -100]], kind: 'bare' }, { t: 'trees', at: [[-120, 60], [130, 80], [-150, -60], [150, 0]], kind: 'pine' }, { t: 'wood', poly: [[-190, 120], [190, 126], [190, 190], [-190, 190]], n: 40, kind: 'bare' }, { t: 'marsh', poly: [[120, -120], [180, -124], [186, -40], [130, -44]] },
+    ],
+  },
+  sides: [
+    {
+      name: 'Morgan\'s army', short: 'Americans', color: '#2f5da8', flag: 'continental', music: 'drum',
+      units: [
+        mine('rif', 'Georgia and Carolina riflemen', 'militia76', 70, 0, 0, 35), mine('spa', 'Militia of Spartanburg', 'militia76', 80, -34, -34, 40), mine('nin', 'Militia of Ninety Six', 'militia76', 80, 34, -34, 40, { note: 'Morgan has asked them for two good shots each. Then they may go.' }), mine('how', 'Howard\'s Continentals', 'continental', 120, 0, -64, 60, { leader: { name: 'Daniel Morgan', look: 'continental' }, note: 'He has 499 lash marks from the British army and shows them to people.' }), mine('vir', 'Virginia riflemen', 'militia76', 70, 54, -64, 35), mine('aug', 'Augusta riflemen', 'militia76', 60, -50, -64, 30), mine('was', 'Washington\'s dragoons', 'dragoon76', 60, 0, -124, 15, { leader: { name: 'William Washington', look: 'hussar18' }, note: 'A cousin. He weighs two hundred pounds and likes to go first.' }),
+      ],
+      play: {
+        who: 'Daniel Morgan', goal: { kind: 'rout', share: 0.75 }, time: 190,
+        task: 'Destroy Tarleton\'s force.',
+        brief: 'Tarleton is the most hated man in the Carolinas and he always attacks straight ahead. Most of your men are militia, and everybody knows militia runs away. You have a river at your back and you are fine with that. All night you have been walking from fire to fire, explaining the plan.',
+        tip: 'If they are going to run anyway, make it part of the plan. Shoot, fall back, and let him run into the regulars.',
+        zone: [[-130, -170, 130, 20]],
+        start: { rif: plan(hold()), spa: plan(hold()), nin: plan(hold()), how: plan(hold()), vir: plan(hold()), aug: plan(hold()), was: plan(hold()) },
+        best: { rif: plan(skirmish(), 0, 6, 35), spa: plan(skirmish(), -40, -20, 40), nin: plan(skirmish(), 40, -20, 40), how: plan(hold(), 0, -60, 60), vir: plan(hold(), 58, -62, 35), aug: plan(hold(), -54, -62, 30), was: plan(charge(once('how', 'fights'), [-100, -40], [-60, 20]), -70, -110, 12) },
+      },
+    },
+    {
+      name: 'Tarleton\'s force', short: 'British', color: '#b0342b', flag: 'britain', music: 'drum',
+      units: [
+        theirs('leg', 'British Legion infantry', 'british76', 110, 0, 84, 55, { note: 'Americans too. Nobody hates them more.' }, advance(at(4))), theirs('ful', '7th Royal Fusiliers', 'british76', 90, 50, 84, 45, { note: 'New recruits, mostly.' }, advance(at(5))), theirs('lig', 'Light infantry', 'british76', 80, -48, 84, 40, advance(at(4))), theirs('hig', '71st Highlanders', 'british76', 120, 50, 120, 60, advance(at(34), [60, 0]), charge(at(70))), theirs('dr1', '17th Light Dragoons', 'legion76', 45, -90, 90, 12, charge(at(30))), theirs('dr2', 'Legion dragoons', 'legion76', 90, 0, 140, 23, { leader: { name: 'Banastre Tarleton', look: 'hussar18' }, note: 'Twenty-six, in a hurry, and has not let anyone eat breakfast.' }, charge(at(80))), theirs('gun', 'Two grasshoppers', 'brit18gun', 12, 24, 76, 2, { note: 'Small guns that jump when they fire.' }),
+      ],
+      play: {
+        who: 'Lieutenant Colonel Banastre Tarleton', goal: { kind: 'rout', share: 0.65 }, time: 190,
+        task: 'Break Morgan\'s army.',
+        brief: 'You got everybody up at three and marched them through swamps for five hours. The rebels have finally stopped, with a river behind them. In front are some farmers with rifles. They always run when they see horses. Morgan has not even used the woods to cover his flanks.',
+        tip: 'He has left the flanks open on purpose, or by mistake. Send the horse to find out, and keep the Highlanders in hand.',
+        zone: [[-130, 50, 130, 170]],
+        start: { leg: plan(hold()), ful: plan(hold()), lig: plan(hold()), hig: plan(hold()), dr1: plan(hold()), dr2: plan(hold()), gun: plan(hold()) },
+        best: { leg: plan(advance(at(8)), 0, 62, 55), ful: plan(advance(at(8)), 48, 62, 45), lig: plan(advance(at(8)), -46, 62, 40), hig: plan(advance(at(40)), 20, 90, 60), dr1: plan(charge(at(24), [120, -20], [70, -90]), 120, 60, 10), dr2: plan(charge(at(24), [-120, -20], [-60, -90]), -118, 60, 14), gun: plan(hold(), 0, 54, 2) },
+      },
+    },
+  ],
+  numbers: 'About 1,900 Americans and 1,150 British and Loyalist soldiers. Tarleton lost 110 killed and more than 700 captured. Morgan lost 25 killed.',
+  after: 'The militia fired its two volleys and jogged off. The British cheered and ran after them in a crowd, over the rise and into the Continentals. A misunderstood order made that line step back too, until it turned and fired from thirty paces. Dragoons came round one side, militia round the other, and it was over in less than an hour. Soldiers still study it.',
+};
+
+export const pyramids: Battle = {
+  id: 'pyramids', name: 'The Pyramids', date: '21 July 1798', day: [7, 21], year: 1798, place: 'Embabeh, opposite Cairo', era: 'French Revolutionary Wars', men: 25,
+  field: {
+    size: 480, geo: [30.09, 31.19, 190, 6], relief: 0.1, biome: 'desert', sky: 'hot', sun: 170, wind: 0.6, weather: 'dust', forest: 0.06, forestKind: ['palm'], bushes: 1.5, rocks: 0.4,
+    edits: [{ t: 'level', at: [0, 0], r: 260, k: 0.95 }],
+    paint: [
+      { t: 'sea', edge: 'w', at: 200, wob: 6 }, { t: 'crop', poly: [[110, -200], [186, -200], [188, -30], [120, -36]], crop: 'reeds' }, { t: 'crop', poly: [[60, -180], [104, -184], [108, -60], [66, -56]], crop: 'scrub' }, { t: 'breastwork', pts: [[186, 60], [130, 54], [96, 66]].reverse() as [number, number][], style: 'earth', side: -1 }, ...houses('mud', [136, 90, 4, 7, 7, 3.2], [152, 96, -8, 7, 6, 3], [168, 88, 12, 7, 7, 3.6], [140, 108, 30, 7, 7, 3], [158, 114, 0, 8, 7, 3.4], [174, 108, 8, 7, 7, 3], [126, 122, -14, 7, 6, 3], [148, 130, 6, 7, 7, 3.2]), { t: 'house', at: [162, 134], w: 3.4, l: 3.4, h: 11, rot: 0, style: 'tower' }, { t: 'trees', at: [[120, -40], [128, 20], [116, 80], [180, 40], [176, 128], [130, 140], [100, 100], [188, -60], [112, -100], [150, 146], [96, 130]], kind: 'palm' }, { t: 'road', pts: [[90, -240], [86, -80], [94, 60], [110, 240]], w: 5 }, ...props('tentround', [20, 200], [44, 206], [-10, 210], [70, 196]), ...props('pyramid', [-820, 1180, 0], [-1010, 1230, 0], [-1150, 1200, 0]),
+    ],
+  },
+  sides: [
+    {
+      name: 'The French Republic', short: 'French', color: '#2f55a8', flag: 'tricolore', music: 'drum',
+      units: [
+        mine('des', 'Desaix\'s division', 'ligne', 160, -120, -40, 54), mine('rey', 'Reynier\'s division', 'ligne', 160, -70, -66, 54), mine('dug', 'Dugua\'s division', 'ligne', 170, -16, -90, 57, { leader: { name: 'General Bonaparte', look: 'napoleon' }, note: 'Twenty-eight. He has just told them that forty centuries are watching.' }), mine('via', 'Vial\'s division', 'ligne', 140, 40, -66, 47), mine('bon', 'Bon\'s division', 'ligne', 140, 86, -60, 47), mine('g1', 'Guns on the right', 'frgun', 18, -96, -24, 3), mine('g2', 'Guns on the left', 'frgun', 18, 20, -50, 3),
+      ],
+      play: {
+        who: 'Napoleon Bonaparte', goal: { kind: 'rout', share: 0.62 }, time: 230,
+        task: 'Break the Mamluks.',
+        brief: 'Your men have marched for two weeks through sand in wool uniforms, living on watermelon. Ahead are Cairo, the pyramids and six thousand horsemen in silk and gold, each carrying a carbine, four pistols and a sword that can take a head off. You have almost no cavalry of your own.',
+        tip: 'A line has two ends and a back. A square has neither.',
+        zone: [[-170, -170, 120, -10]],
+        start: { des: plan(hold()), rey: plan(hold()), dug: plan(hold()), via: plan(hold()), bon: plan(hold()), g1: plan(hold()), g2: plan(hold()) },
+        best: { des: plan(shaped(hold(), 'square'), -120, -34, 40), rey: plan(shaped(hold(), 'square'), -66, -60, 40), dug: plan(shaped(hold(), 'square'), -10, -84, 44), via: plan(shaped(advance(at(110)), 'square'), 44, -56, 36), bon: plan(shaped(advance(at(100)), 'square'), 92, -44, 36), g1: plan(hold(), -94, -56, 3), g2: plan(hold(), 16, -64, 3) },
+      },
+    },
+    {
+      name: 'The Mamluk beys', short: 'Mamluks', color: '#a8322c', flag: 'egypt', music: 'islam',
+      units: [
+        theirs('mur', 'Household of Murad Bey', 'sipahi', 120, -40, 100, 30, { leader: { name: 'Murad Bey', look: 'sipahi' }, note: 'He said he would cut the French open like pumpkins.' }, charge(at(14))), theirs('m1', 'Mamluks of Ibrahim Bey', 'sipahi', 110, -90, 90, 28, charge(at(6))), theirs('m2', 'Mamluks of Osman Bey', 'sipahi', 110, 10, 90, 28, charge(at(10))), theirs('m3', 'Mamluks of Ayyub Bey', 'sipahi', 110, -150, 90, 28, charge(at(4), [-170, -40], [-110, -110])), theirs('m4', 'Mamluks of Elfi Bey', 'sipahi', 110, 60, 110, 28, charge(at(40), [60, -20])),
+        theirs('alb', 'Albanians', 'janissary', 100, 140, 74, 34), theirs('f1', 'Peasants of Giza', 'azab', 150, 120, 98, 38, { note: 'Handed a stick this morning.' }), theirs('gun', 'Old cannon', 'ottgun', 18, 146, 66, 3),
+      ],
+      play: {
+        who: 'Murad Bey', goal: { kind: 'kill', unit: 'dug', flight: true }, time: 220,
+        task: 'Break the division with Bonaparte in it.',
+        brief: 'You were bought as a boy, trained for years, and you can cut a melon in half at full gallop. In front of you are foreigners on foot without a horse between them. Their little general is in the block in the middle. Ibrahim Bey is watching from the other side of the river, and taking notes.',
+        tip: 'Do not charge every square. Spend everyone on one side of one of them, one wave after another.',
+        zone: [[-190, 40, 90, 170]],
+        start: { mur: plan(hold()), m1: plan(hold()), m2: plan(hold()), m3: plan(hold()), m4: plan(hold()), alb: plan(hold(), 60, 60), f1: plan(hold(), 40, 80), gun: plan(hold(), 70, 60) },
+        best: { mur: plan(charge(at(34)), -16, 70, 18), m1: plan(charge(at(10)), -20, 50, 18), m2: plan(charge(at(18)), -14, 54, 18), m3: plan(charge(at(24), [-30, 0]), -44, 60, 18), m4: plan(charge(at(28), [0, 0]), 20, 60, 18), alb: plan(advance(), 0, 44, 34), f1: plan(charge(at(2)), -16, 46, 50), gun: plan(hold(), 30, 44, 3) },
+      },
+    },
+  ],
+  numbers: 'Around 20,000 French against 6,000 Mamluks and perhaps 15,000 infantry who mostly watched. The French lost 29 killed.',
+  after: 'The horsemen charged straight through a storm of bullets, up to the bayonets, and died there one by one. Then they rode around looking for a way in. There was none. French soldiers fished bodies out of the Nile for days, because Mamluks carried their savings on them. Ten days later Nelson sank the French fleet, and Bonaparte\'s army was stuck in Egypt for three years.',
+};
+
+export const austerlitz: Battle = {
+  id: 'austerlitz', name: 'Austerlitz', date: '2 December 1805', day: [12, 2], year: 1805, place: 'Pratzen Heights, Moravia', era: 'Napoleonic Wars', men: 40,
+  field: {
+    size: 480, geo: [49.128, 16.765, 120, 7], relief: 0.4, biome: 'autumn', sky: 'sunrise', sun: 20, wind: 0.2, haze: 1.7, forest: 0.15, forestKind: ['bare', 'poplar'], bushes: 1.5, rocks: 0.1,
+    edits: [{ t: 'level', at: [0, -40], r: 230, k: 0.7 }, { t: 'hill', at: [10, 80], r: 150, rz: 110, h: 20, flat: 0.35 }],
+    paint: [
+      { t: 'river', pts: [[-240, -120], [-110, -128], [0, -122], [120, -130], [240, -120]], w: 6, d: 0.9, shallow: true }, { t: 'crop', poly: [[-190, -90], [-40, -94], [-36, -20], [-196, -16]], crop: 'plough' }, { t: 'crop', poly: [[20, -94], [170, -90], [174, -14], [26, -20]], crop: 'stubble' }, { t: 'crop', poly: [[-90, 50], [80, 46], [90, 120], [-96, 126]], crop: 'bare' }, { t: 'road', pts: [[-20, -240], [-14, -120], [4, 20], [20, 240]], w: 5 },
+      ...houses('farm', [-40, -108, 10], [-60, -104, -20], [-20, -110, 4], [-78, -112, 60], [60, 170, 12], [80, 178, -14], [40, 182, 80], [100, 168, 6]), { t: 'house', at: [64, 192], w: 7, l: 14, h: 5, rot: 4, style: 'church' }, { t: 'trees', at: [[-90, -114], [-6, -116], [30, 172], [116, 178], [-150, 60], [160, 40]], kind: 'bare' },
+    ],
+  },
+  sides: [
+    {
+      name: 'The French Empire', short: 'French', color: '#2f55a8', flag: 'france1815', music: 'drum',
+      units: [
+        mine('l10', '10th Light Infantry', 'voltigeur', 90, -64, -76, 45), mine('l14', '14th Line', 'ligne', 120, -40, -96, 40), mine('l36', '36th Line', 'ligne', 120, -84, -96, 40), mine('l43', '43rd Line', 'ligne', 120, 30, -84, 40), mine('l55', '55th Line', 'ligne', 120, 74, -84, 40), mine('l4', '4th Line', 'ligne', 120, 118, -88, 40, { note: 'They will lose their eagle before lunch and never hear the end of it.' }),
+        mine('gua', 'Imperial Guard', 'oldguard', 110, 0, -160, 37, { leader: { name: 'Napoleon', look: 'napoleon' }, note: 'He was crowned exactly one year ago.' }), mine('cha', 'Chasseurs of the Guard', 'chasseur', 90, 50, -160, 23), mine('cui', 'Cuirassiers', 'cuirassier', 90, -60, -160, 23), mine('gun', 'Horse artillery', 'frgun', 18, 0, -66, 3),
+      ],
+      play: {
+        who: 'Napoleon, Emperor of the French', goal: { kind: 'take', zone: [10, 80, 38], t: 240 }, time: 242,
+        task: 'Take the Pratzen Heights.',
+        brief: 'For days you have pretended to be weak. You asked for peace talks. You even left the heights in front of you empty. The Tsar has taken the bait, and two of his columns are marching off the hill to attack your right wing. Soult\'s corps is standing in the fog at the bottom. How long to reach the top? Twenty minutes, he says.',
+        tip: 'Go up fast while they are still leaving. The Russian Guard will come to take it back, so keep something fresh.',
+        zone: [[-170, -200, 170, -50]],
+        start: { l10: plan(hold()), l14: plan(hold()), l36: plan(hold()), l43: plan(hold()), l55: plan(hold()), l4: plan(hold()), gua: plan(hold()), cha: plan(hold()), cui: plan(hold()), gun: plan(hold()) },
+        best: { l10: plan(advance(), -40, -58, 45), l14: plan(advance(), -10, -58, 40), l36: plan(advance(), -60, -64, 40), l43: plan(advance(), 26, -58, 40), l55: plan(advance(), 60, -60, 40), l4: plan(advance(at(4)), 94, -64, 40), gua: plan(advance(at(50), [10, 50]), 10, -110, 37), cha: plan(charge(at(90), [60, 80]), 60, -110, 23), cui: plan(charge(at(70), [-50, 70]), -60, -110, 23), gun: plan(advance(at(20), [0, 10]), 0, -52, 3) },
+      },
+    },
+    {
+      name: 'Russia and Austria', short: 'Allies', color: '#3a6a4a', flag: 'russia', music: 'drum',
+      units: [
+        theirs('mil', 'Miloradovich\'s column', 'russian', 130, 30, 66, 44, { leader: { name: 'General Kutuzov', look: 'russian05' }, note: 'He was against all of this, and slept through the planning meeting.' }), theirs('mi2', 'Novgorod regiment', 'russian', 120, -10, 76, 40, advance(near(60))), theirs('kol', 'Kollowrat\'s Austrians', 'austrian05', 130, 70, 86, 44, advance(near(60))), theirs('kam', 'Kamensky\'s brigade', 'russian', 130, -70, 100, 44, advance(at(20), [-30, 70])), theirs('lan', 'Langeron\'s column', 'russian', 130, -130, 60, 44, { note: 'Marching away, because the plan says so.' }, advance(start, [-170, 0]), advance(at(46), [-80, 40])),
+        theirs('grd', 'Russian Guard', 'russguard', 130, 40, 170, 44, { note: 'The tallest men in Russia.' }, advance(at(60), [20, 90])), theirs('cav', 'Guard cavalry of Constantine', 'russcav', 100, 90, 180, 25, charge(at(86))), theirs('gun', 'Russian guns', 'rusgun', 24, 16, 52, 4),
+      ],
+      play: {
+        who: 'Mikhail Kutuzov', goal: { kind: 'hold', zone: [10, 80, 38], t: 235 }, time: 237,
+        task: 'Hold the Pratzen Heights.',
+        brief: 'The Tsar is twenty-seven and would like to win a battle in person. His friends have a plan in which everybody walks off the best hill in Moravia. You told them you would rather not. They told you it is a lovely morning. There is fog at the bottom of the slope, and it is making a noise.',
+        tip: 'Turn them round. The hill is worth more than anything they have been sent to fetch.',
+        zone: [[-180, 30, 160, 200]],
+        start: { mil: plan(hold(), -120, 60, 44), mi2: plan(hold(), -160, 60, 40), kol: plan(hold(), 130, 60, 44), kam: plan(hold(), -140, 100, 44), lan: plan(hold(), -130, 40, 44), grd: plan(hold()), cav: plan(hold()), gun: plan(hold(), 120, 90, 4) },
+        best: { mil: plan(hold(), 30, 50, 44), mi2: plan(hold(), -12, 50, 44), kol: plan(hold(), 72, 56, 44), kam: plan(hold(), -54, 56, 44), lan: plan(hold(), -10, 74, 44), grd: plan(advance(once('mil', 'breaks')), 30, 84, 44), cav: plan(charge(near(50)), 90, 90, 25), gun: plan(hold(), 10, 40, 4) },
+      },
+    },
+  ],
+  numbers: '68,000 French against 85,000 Russians and Austrians. The allies lost 27,000 men and 180 guns. The French lost about 9,000.',
+  after: 'The sun came through just as Soult\'s men walked out of the fog, already halfway up. By eleven the allied army was in two pieces. The Russian Guard counterattacked and was thrown back by Napoleon\'s own, and the columns below were trapped against frozen ponds. Austria made peace within the month. The Holy Roman Empire, a thousand years old, was dissolved the next summer.',
+};
+
+export const neworleans: Battle = {
+  id: 'neworleans', name: 'New Orleans', date: '8 January 1815', day: [1, 8], year: 1815, place: 'Chalmette, Louisiana', era: 'War of 1812', men: 6,
+  field: {
+    size: 420, geo: [29.9425, -89.9905, 120, 3], relief: 0.05, biome: 'meadow', sky: 'fog', sun: 30, wind: 0.2, forest: 0.5, forestKind: ['cypress', 'oak'], bushes: 2, rocks: 0,
+    edits: [{ t: 'level', at: [0, 0], r: 260, k: 1 }],
+    paint: [
+      { t: 'sea', edge: 'e', at: 172, wob: 4 }, { t: 'river', pts: [[-172, -42], [-40, -44], [124, -42]], w: 4.4, d: 1.3, shallow: true }, { t: 'breastwork', pts: [[-166, -51], [-40, -53], [124, -51]], style: 'cotton' }, { t: 'crop', poly: [[-140, 20], [100, 16], [104, 110], [-144, 116]], crop: 'stubble' }, { t: 'mud', poly: [[-150, -36], [110, -38], [112, -6], [-152, -2]] },
+      { t: 'marsh', poly: [[122, -210], [210, -210], [210, 210], [126, 210], [118, 60], [124, -60]] }, { t: 'wood', poly: [[128, -210], [210, -210], [210, 210], [132, 210], [126, 60], [130, -60]], n: 44, kind: 'cypress' }, { t: 'road', pts: [[-150, -210], [-146, -60], [-150, 80], [-146, 210]], w: 5 }, ...houses('mission', [-110, -140, 6, 12, 14, 5]), ...houses('cabin', [-60, -160, 0, 5, 7, 2.4], [-44, -160, 0, 5, 7, 2.4], [-28, -160, 0, 5, 7, 2.4]), { t: 'trees', at: [[-120, -120], [-90, -124], [-130, -156], [-80, -170], [-100, 170]], kind: 'oak' }, ...props('tent', [20, -130], [40, -134], [60, -130], [80, -136], [0, -134]), ...props('barrels', [-30, -64], [70, -64]),
+    ],
+  },
+  sides: [
+    {
+      name: 'The United States', short: 'Americans', color: '#2f5da8', flag: 'usa1815', music: 'drum',
+      units: [
+        mine('car', 'Carroll\'s Tennesseans', 'tennessee', 120, 40, -58, 40), mine('cof', 'Coffee\'s riflemen', 'tennessee', 90, 100, -58, 36, { note: 'Standing in a swamp up to the waist.' }), mine('ken', 'Kentucky militia', 'tennessee', 90, 50, -84, 36, { note: 'One in three has brought a gun.' }), mine('i7', '7th Infantry', 'usreg12', 90, -100, -58, 36), mine('i44', '44th Infantry', 'usreg12', 90, -20, -58, 36, { leader: { name: 'Andrew Jackson', look: 'jackson' }, note: 'He has dysentery and two bullets in him from duels.' }), mine('fre', 'Free Men of Color', 'usreg12', 80, -60, -58, 32, { note: 'Two battalions from the city, many of them refugees from Haiti.' }), mine('vol', 'New Orleans volunteers', 'usreg12', 80, -136, -58, 30), mine('pir', 'Lafitte\'s pirates', 'usgun12', 12, -80, -56, 2, { note: 'They brought their own cannon.' }), mine('bat', 'Humphrey\'s battery', 'usgun12', 12, 10, -56, 2),
+      ],
+      play: {
+        who: 'General Andrew Jackson', goal: { kind: 'hold', zone: [30, -60, 42], t: 200 }, time: 202,
+        task: 'Keep them on the other side of the wall.',
+        brief: 'The peace treaty was signed two weeks ago in Belgium. Nobody here knows. You have a mile of mud wall between the Mississippi and a cypress swamp, and behind it frontiersmen, regulars, Choctaws, Creole gentlemen, free Black battalions and a crew of pirates. The men who beat Napoleon are coming across the stubble.',
+        tip: 'They have to cross half a mile of nothing. Put the rifles where the column is heading, near the swamp.',
+        zone: [[-166, -170, 122, -48]],
+        start: { car: plan(hold(), -120, -80, 40), cof: plan(hold(), -80, -80, 36), ken: plan(hold(), -40, -80, 36), i7: plan(hold(), 0, -90, 36), i44: plan(hold(), 30, -90, 36), fre: plan(hold(), 60, -90, 32), vol: plan(hold(), 96, -90, 30), pir: plan(hold(), -140, -70, 2), bat: plan(hold(), -110, -70, 2) },
+        best: { car: plan(hold(), 44, -56, 44), cof: plan(hold(), 96, -56, 40), ken: plan(hold(), 60, -64, 40), i7: plan(hold(), -120, -56, 36), i44: plan(hold(), -4, -56, 40), fre: plan(hold(), -46, -56, 32), vol: plan(hold(), 20, -70, 30), pir: plan(hold(), 18, -56, 2), bat: plan(hold(), 72, -56, 2) },
+      },
+    },
+    {
+      name: 'The British army', short: 'British', color: '#b0342b', flag: 'britain1801', music: 'drum',
+      units: [
+        theirs('r44', '44th Foot', 'british', 120, 90, 96, 40, { note: 'They were told to bring the ladders. They have not brought the ladders.' }, charge(at(4), [84, -30])), theirs('r21', '21st Fusiliers', 'british', 120, 60, 110, 40, charge(at(8), [60, -30])), theirs('r4', '4th Foot', 'british', 120, 90, 136, 40, { leader: { name: 'Edward Pakenham', look: 'wellington' }, note: 'Wellington\'s brother-in-law.' }, charge(at(20), [80, -30])), theirs('kea', 'Light companies', 'british', 90, -130, 90, 36, charge(at(2), [-140, -30])), theirs('r93', '93rd Highlanders', 'highland15', 130, -60, 110, 43, { note: 'They will cross the whole field sideways, under fire, at a walk.' }, advance(at(14), [40, 10], [60, -30])), theirs('r7', '7th Fusiliers', 'british', 120, 10, 160, 40, charge(at(60), [30, -30])), theirs('r43', '43rd Light Infantry', 'british', 110, -30, 160, 37, charge(at(76), [0, -30])), theirs('gun', 'Royal Artillery', 'britgun', 18, 0, 76, 3),
+      ],
+      play: {
+        who: 'Major General Sir Edward Pakenham', goal: { kind: 'take', zone: [30, -60, 42], t: 220 }, time: 222,
+        task: 'Get over the wall.',
+        brief: 'You arrived on Christmas Day to find your army stuck in a corridor between a river and a swamp. Everything depended on attacking in the dark across both banks, and now it is light and the boats are late. The fog is still down. It will not last.',
+        tip: 'Use the fog. Go at one place, deep, at the run, and do not stop at the ditch to shoot.',
+        zone: [[-160, 40, 116, 190]],
+        start: { r44: plan(hold()), r21: plan(hold()), r4: plan(hold()), kea: plan(hold()), r93: plan(hold()), r7: plan(hold()), r43: plan(hold()), gun: plan(hold()) },
+        best: { r44: plan(charge(), 60, 50, 24), r21: plan(charge(), 34, 50, 24), r4: plan(charge(at(3)), 84, 50, 24), kea: plan(charge(at(2)), -20, 50, 30), r93: plan(charge(), 8, 50, 26), r7: plan(charge(at(8)), 46, 74, 24), r43: plan(charge(at(8)), 20, 74, 24), gun: plan(hold(), -40, 44, 3) },
+      },
+    },
+  ],
+  numbers: 'About 5,300 Americans on this bank against 8,000 British. The British lost 2,000 men in half an hour. The Americans lost 13 killed.',
+  after: 'The fog lifted as the columns came into range. Pakenham was hit three times trying to turn his men back towards the wall, and died under an oak. A major who reached the top asked for the surrender of two American officers, looked round, and saw that nobody had followed him. The battle changed nothing on paper. It made Jackson president.',
+};
+
+export const waterloo: Battle = {
+  id: 'waterloo', name: 'Waterloo', date: '18 June 1815', day: [6, 18], year: 1815, place: 'Mont-Saint-Jean, Belgium', era: 'Napoleonic Wars', men: 55,
+  field: {
+    size: 500, geo: [50.6785, 4.412, 195, 5.5], relief: 0.35, biome: 'green', sky: 'broken', sun: 200, wind: 0.5, forest: 0.25, forestKind: ['beech', 'oak'], bushes: 2, rocks: 0,
+    edits: [{ t: 'level', at: [0, 10], r: 250, k: 0.8 }, { t: 'ridge', pts: [[-220, -76], [-60, -70], [60, -68], [220, -78]], w: 56, h: 8 }, { t: 'ridge', pts: [[-220, 122], [0, 116], [220, 124]], w: 60, h: 7 }],
+    paint: [
+      { t: 'road', pts: [[16, -250], [12, -80], [8, 40], [0, 250]], w: 6 }, { t: 'road', pts: [[-250, -86], [-90, -78], [80, -76], [250, -86]], w: 4 }, { t: 'crop', poly: [[-90, -40], [-10, -44], [-14, 60], [-96, 66]], crop: 'wheat' }, { t: 'crop', poly: [[40, -40], [150, -44], [156, 60], [44, 66]], crop: 'wheat' }, { t: 'crop', poly: [[-60, 90], [-10, 86], [-12, 150], [-66, 154]], crop: 'stubble' }, { t: 'crop', poly: [[30, 90], [170, 94], [176, 160], [34, 156]], crop: 'plough' }, { t: 'mud', poly: [[-60, 30], [30, 26], [60, 60], [-50, 70]] },
+      // hougoumont, la haye sainte and papelotte
+      ...houses('stone', [-134, -6, 4, 7, 14, 5], [-122, 6, 92, 7, 12, 4], [-146, 4, 90, 7, 10, 4]), { t: 'wall', pts: [[-116, -14], [-116, 16], [-152, 18]].reverse() as [number, number][], style: 'brick' }, { t: 'wall', pts: [[-116, 16], [-82, 14], [-80, -14]].reverse() as [number, number][], style: 'brick' }, { t: 'wood', poly: [[-160, 26], [-100, 24], [-96, 62], [-164, 66]], n: 70, kind: 'oak' }, ...houses('stone', [28, -14, 0, 7, 14, 5], [38, -4, 90, 6, 10, 4]), { t: 'wall', pts: [[20, 4], [46, 6]].reverse() as [number, number][] }, ...houses('farm', [170, -20, 10, 7, 12, 4], [184, -8, 80, 6, 10, 3]),
+      { t: 'hedge', pts: [[36, -62], [90, -60], [150, -64]] }, { t: 'trees', at: [[24, -72], [-100, -20], [160, -34]], kind: 'beech' }, { t: 'wood', poly: [[-250, -250], [250, -250], [250, -200], [-250, -196]], n: 34, kind: 'beech' },
+    ],
+  },
+  sides: [
+    {
+      name: 'Wellington\'s army', short: 'Allies', color: '#b0342b', flag: 'britain1801', music: 'drum',
+      units: [
+        mine('gua', 'Foot Guards', 'britguard', 110, -110, -30, 55, { note: 'Told to hold a farm called Hougoumont. They closed the gate on the French by hand.' }), mine('kgl', 'King\'s German Legion', 'kgl', 60, 20, -20, 30, { note: 'In a farm in the middle, with sixty bullets each and no more coming.' }), mine('hal', 'Halkett\'s brigade', 'british', 110, -64, -66, 55), mine('kie', 'Kielmansegge\'s Hanoverians', 'british', 110, -16, -66, 55, { leader: { name: 'Wellington', look: 'wellington' }, note: 'Blue coat, no feathers. He says it will be hard pounding.' }), mine('pic', 'Picton\'s division', 'british', 110, 60, -66, 55, { note: 'Their general lost his luggage and is fighting in a top hat.' }), mine('hig', 'Highland brigade', 'highland15', 110, 112, -66, 55), mine('dut', 'Dutch and Belgians', 'british', 100, 20, -100, 50),
+        mine('gre', 'Union Brigade', 'scotsgrey', 100, 80, -110, 25), mine('hvy', 'Household and light cavalry', 'lightdrag', 90, -30, -116, 23), mine('gun', 'Royal Artillery', 'britgun', 24, -30, -58, 4),
+        mine('pr1', 'Prussians of Zieten', 'prussian15', 120, 236, -40, 40, { face: 270, arrive: 150, fixed: true, note: 'They are coming. Blücher is 72 and fell off his horse two days ago, and they are coming.' }, ), mine('pr2', 'Prussians of Bülow', 'prussian15', 130, 236, 60, 44, { face: 270, arrive: 165, fixed: true }),
+      ],
+      play: {
+        who: 'Arthur Wellesley, Duke of Wellington', goal: { kind: 'hold', zone: [0, -70, 46], t: 235 }, time: 237,
+        task: 'Hold the ridge until the Prussians win it for you.',
+        brief: 'It rained all night and the French are waiting for the ground to dry. A third of your army speaks English. You have a low ridge with a sunken road, two farms in front of it, and a promise from an old Prussian that he will be here by afternoon. Napoleon has more guns, and has never fought you before.',
+        tip: 'Keep the men behind the crest, where round shot flies over. When the cavalry comes, lines die and squares live.',
+        zone: [[-180, -190, 200, 0]],
+        start: { gua: plan(hold(), -110, -8, 55), kgl: plan(hold(), 70, -8, 30), hal: plan(hold(), -56, -8, 55), kie: plan(hold(), -4, -8, 55), pic: plan(hold(), 110, -8, 55), hig: plan(hold(), 160, -8, 55), dut: plan(hold(), 20, -30, 50), gre: plan(hold()), hvy: plan(hold()), gun: plan(hold(), 0, -100, 4) },
+        best: { gua: plan(hold(), -98, -4, 40), kgl: plan(hold(), 30, 0, 26), hal: plan(shaped(hold(), 'square'), -60, -80, 36), kie: plan(shaped(hold(), 'square'), -16, -82, 36), pic: plan(hold(), 60, -70, 55), hig: plan(hold(), 110, -72, 55), dut: plan(shaped(hold(), 'square'), 24, -92, 34), gre: plan(charge(once('pic', 'fights')), 80, -104, 25), hvy: plan(charge(near(40)), -36, -112, 23), gun: plan(hold(), -16, -62, 4) },
+      },
+    },
+    {
+      name: 'Napoleon\'s army', short: 'French', color: '#2f55a8', flag: 'france1815', music: 'drum',
+      units: [
+        theirs('rei', 'Jérôme\'s division', 'ligne', 130, -130, 110, 44, { note: 'He is the Emperor\'s little brother and has been told to make a noise, not take the farm.' }, advance(at(4), [-126, 40])), theirs('foy', 'Foy\'s division', 'ligne', 120, -80, 118, 40, advance(at(20), [-80, 40])), theirs('er1', 'Donzelot\'s division', 'ligne', 130, 44, 100, 33, advance(at(30))), theirs('er2', 'Marcognet\'s division', 'ligne', 130, 88, 100, 33, advance(at(32))), theirs('er3', 'Durutte\'s division', 'ligne', 120, 132, 104, 30, advance(at(34))),
+        theirs('cu1', 'Milhaud\'s cuirassiers', 'cuirassier', 110, 10, 140, 28, charge(at(86))), theirs('cu2', 'Kellermann\'s cuirassiers', 'cuirassier', 100, -50, 150, 25, charge(at(94))), theirs('lan', 'Red Lancers', 'lancer', 90, 110, 146, 23, charge(at(60))), theirs('old', 'Imperial Guard', 'oldguard', 130, 0, 180, 44, { leader: { name: 'Napoleon', look: 'napoleon' }, note: 'He is ill, and has had breakfast on silver plates.' }, advance(at(140))), theirs('gb', 'The Grand Battery', 'frgrand', 36, 50, 80, 6),
+      ],
+      play: {
+        who: 'Napoleon Bonaparte', goal: { kind: 'rout', share: 0.6 }, time: 240,
+        task: 'Break Wellington before the Prussians matter.',
+        brief: 'A hundred days ago you landed from Elba with a thousand men. Now you have an army again and one afternoon to use it. The mud stops your cannonballs bouncing and you have lost the morning waiting. There is a dark line on the horizon to the right. You have told everyone it is Marshal Grouchy. It is not.',
+        tip: 'Guns, then infantry, then horse, close together. On that day each of them went in alone.',
+        zone: [[-190, 60, 190, 200]],
+        start: { rei: plan(hold()), foy: plan(hold()), er1: plan(hold()), er2: plan(hold()), er3: plan(hold()), cu1: plan(hold()), cu2: plan(hold()), lan: plan(hold()), old: plan(hold()), gb: plan(hold()) },
+        best: { rei: plan(advance(at(20)), -70, 80, 44), foy: plan(advance(at(20)), -30, 80, 40), er1: plan(advance(at(20)), 20, 80, 33), er2: plan(advance(at(20)), 60, 80, 33), er3: plan(advance(at(20)), 100, 80, 30), cu1: plan(charge(at(74)), 0, 110, 28), cu2: plan(charge(at(74)), -50, 110, 25), lan: plan(charge(at(74)), 100, 110, 23), old: plan(advance(at(56)), 10, 100, 44), gb: plan(hold(), 30, 64, 6) },
+      },
+    },
+  ],
+  numbers: '68,000 under Wellington, 73,000 French, and 50,000 Prussians by evening. Some 45,000 men were killed or wounded in an area of three square miles.',
+  after: 'The French went at the farm all day, at the ridge with infantry at two, and with ten thousand horsemen at four. The squares held. At seven the Guard walked up the slope and, for the first time ever, walked back down. By then the Prussians were behind the French right. "The nearest run thing you ever saw in your life," said Wellington. Napoleon died on an island six years later.',
+};

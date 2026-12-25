@@ -1,5 +1,6 @@
 // shorthand for writing battles.
 import type { Order, Script, UnitSpec, When } from '../../sim/types.ts';
+import type { Paint } from '../../world/field.ts';
 import type { Plan } from '../battle.ts';
 
 type P = [number, number];
@@ -17,3 +18,6 @@ export const theirs = (id: string, name: string, troop: string, men: number, x: 
 // one line of a plan: orders, then where to stand
 export const plan = (orders?: Act | null, x?: number, z?: number, files?: number, face?: number): Plan[string] => { const p: Plan[string] = {}; if (orders) p.orders = { do: orders.do, when: orders.when, path: orders.path, ...(orders.shape ? { shape: orders.shape } : {}) }; if (x !== undefined) p.x = x; if (z !== undefined) p.z = z; if (files !== undefined) p.files = files; if (face !== undefined) p.face = face; return p; };
 export const shaped = <T extends Act>(a: T, shape: Script['shape']): T => ({ ...a, shape });
+// scenery in bulk: [x, z, turn] and [x, z, turn, width, length, height]
+export const props = (kind: string, ...at: [number, number, number?][]): Paint[] => at.map(([x, z, rot], i) => ({ t: 'prop', at: [x, z], kind, rot: rot ?? ((i * 47) % 80) - 40 }));
+export const houses = (style: string, ...at: [number, number, number?, number?, number?, number?][]): Paint[] => at.map(([x, z, rot = 0, w = 6, l = 9, h = 2.7]) => ({ t: 'house', at: [x, z], w, l, h, rot, style }));
