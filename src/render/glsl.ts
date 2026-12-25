@@ -9,7 +9,7 @@ uniform float uSkyGain, uSkyYaw, uTime;
 uniform sampler2DShadow uShadow;   // three cascades packed in one sheet
 uniform mat4 uShadowM[3];
 uniform vec4 uShadowS;             // texel size, bias scale, far edge, strength
-uniform sampler2D uHill; uniform float uHillK; // shade thrown by distant hills, and the width it covers
+uniform sampler2D uCrowd; uniform vec4 uCrowdK; uniform sampler2D uHill; uniform float uHillK; // shade thrown by distant hills, and the width it covers
 `;
 
 export const LIGHT = `
@@ -27,6 +27,7 @@ float sunShadow(vec3 wp, vec3 n, vec2 frag){
   }
   return hill;
 }
+float crowdAO(vec3 wp, float h){ vec2 q = (wp.xz - uCrowdK.xy) * uCrowdK.z + .5; if (min(q.x, q.y) < 0. || max(q.x, q.y) > 1.) return 1.; return 1. - texture(uCrowd, q).r * uCrowdK.w * (1. - smoothstep(.0, 1.75, h)); }
 vec3 skyLight(vec3 n){ return max(uSh[0] + uSh[1] * n.y + uSh[2] * n.z + uSh[3] * n.x, vec3(0.)) + uGroundCol * (.5 - .5 * n.y); }
 vec3 skyMap(vec3 d, float lod){ vec2 uv = vec2(atan(d.x, -d.z) / (2. * PI) + uSkyYaw, acos(clamp(d.y, -1., 1.)) / PI); return textureLod(uSky, uv, lod).rgb * uSkyGain; }
 vec3 shade(vec3 alb, vec3 n, vec3 v, float rough, float metal, float ao, float sh){

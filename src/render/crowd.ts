@@ -95,11 +95,11 @@ export async function loadModel(url: string, aniso = 4): Promise<{ meta: any; lo
 // ---------- drawing
 const SKIN_VS = (inf: number, depth: boolean) => `${HEAD}
 in vec3 position; in vec2 uv; in vec4 bi, bw; in float vis; in float aI;
-uniform mat4 uVP; uniform sampler2D uPose; ${INST}
+uniform mat4 uVP; uniform sampler2D uPose, uDead; ${INST}
 ${depth ? '' : 'out vec2 vUv; out vec3 vW; out mat3 vN; flat out vec4 vT; out float vH;'}
-vec4 px(int c, int r){ return texelFetch(uPose, ivec2(c, r), 0); }
+bool dead; vec4 px(int c, int r){ return dead ? texelFetch(uDead, ivec2(c, r), 0) : texelFetch(uPose, ivec2(c, r), 0); } // the fallen keep their bones in a second sheet
 void main(){
-  int i = int(aI); vec4 t0 = inst(i, 0), t6 = inst(i, 6); int v = int(vis + .5), mask = int(t6.y);
+  int i = int(aI); dead = aI < 0.; if (dead) i = -i - 1; vec4 t0 = inst(i, 0), t6 = inst(i, 6); int v = int(vis + .5), mask = int(t6.y);
   if (v > 0 && ((mask >> v) & 1) == 0) { gl_Position = vec4(2., 2., 2., 1.); return; }
   int cx = (i % ${PER_ROW}) * ${MAXB * 3}, cy = i / ${PER_ROW}; vec4 A = vec4(0.), B = vec4(0.), C = vec4(0.);
   for (int k = 0; k < ${inf}; k++) { float w = bw[k]; if (w <= 0.) break; int c = cx + int(bi[k] + .5) * 3; A += px(c, cy) * w; B += px(c + 1, cy) * w; C += px(c + 2, cy) * w; }
@@ -114,15 +114,15 @@ void main(){
   vec4 a = texture(uMap, vUv), m = texture(uNrm, vUv); vec2 f = m.xy * 4. - 2.; float g = dot(f, f), k = sqrt(max(1. - g * .25, 0.)); vec3 n = normalize(vN * vec3(f.x * k, 1. - g * .5, f.y * k));
   float metal = clamp(1. - a.a * 2., 0., 1.), tint = clamp(a.a * 2. - 1., 0., 1.); int pk = int(vT.x); vec3 tc = vec3(float(pk >> 16 & 255), float(pk >> 8 & 255), float(pk & 255)) / 255.; vec3 alb = a.rgb * mix(vec3(1.), tc * 2., tint);${beast ? ' int p2 = int(vT.w); vec3 dc = vec3(float(p2 >> 16 & 255), float(p2 >> 8 & 255), float(p2 & 255)) / 255.; alb *= mix(vec3(1.), dc * 2., metal); metal = 0.;' : ''}
   float seed = vT.z, nz = hash12(floor(vUv * 90.) + seed * 13.) ; float mud = uDirt.a * smoothstep(.62, .05, vH + (nz - .5) * .22); alb = mix(alb, uDirt.rgb, mud * .8); metal *= 1. - mud; float rough = mix(m.a, .95, mud);
-  vec3 v = normalize(uCam - vW); if (!gl_FrontFacing) n = -n; float sh = sunShadow(vW, n, gl_FragCoord.xy); vec3 c = shade(alb, n, v, clamp(rough, .1, 1.), metal, m.b, sh); o = vec4(fogged(c, vW), 1.);
+  vec3 v = normalize(uCam - vW); if (!gl_FrontFacing) n = -n; float sh = sunShadow(vW, n, gl_FragCoord.xy); float ca = crowdAO(vW, vH); vec3 c = shade(alb, n, v, clamp(rough, .1, 1.), metal, m.b * ca, mix(sh, sh * ca, .5)); o = vec4(fogged(c, vW), 1.);
 }`;
 
 export interface Shared { [k: string]: THREE.IUniform }
 export class Batch { // one mesh at one detail level
   attr: THREE.InstancedBufferAttribute; geo: THREE.InstancedBufferGeometry; mesh: THREE.Mesh; n = 0;
-  constructor(src: LodMesh, sheet: PoseSheet, cap: number, inf: number, shared: Shared, depth: boolean, beast = false) {
+  constructor(src: LodMesh, sheet: PoseSheet, cap: number, inf: number, shared: Shared, depth: boolean, beast = false, dead: THREE.Texture | null = null) {
     const g = (this.geo = new THREE.InstancedBufferGeometry()); g.index = src.geo.index; for (const k in src.geo.attributes) g.setAttribute(k, src.geo.attributes[k]); this.attr = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1); this.attr.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aI', this.attr); g.instanceCount = 0;
-    const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SKIN_VS(inf, depth), fragmentShader: depth ? DEPTH_FS : SKIN_FS(beast), side: THREE.DoubleSide, colorWrite: !depth, uniforms: { ...shared, uPose: { value: sheet.target.texture }, uInst: { value: sheet.instTex }, uMap: { value: src.map }, uNrm: { value: src.nrm } } }); this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.visible = false;
+    const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SKIN_VS(inf, depth), fragmentShader: depth ? DEPTH_FS : SKIN_FS(beast), side: THREE.DoubleSide, colorWrite: !depth, uniforms: { ...shared, uPose: { value: sheet.target.texture }, uDead: { value: dead ?? sheet.target.texture }, uInst: { value: sheet.instTex }, uMap: { value: src.map }, uNrm: { value: src.nrm } } }); this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.visible = false;
   }
   begin() { this.n = 0; }
   add(i: number) { if (this.n < this.attr.array.length) this.attr.array[this.n++] = i; }

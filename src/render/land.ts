@@ -78,7 +78,7 @@ void main(){
   if (uCoverK.w > 0.) alb = mix(alb, vec3(.8, .85, .92), smoothstep(.0, .3, N.y - .62) * uCoverK.w * (1. - w[1] * .8) * (1. - w[3]) * step(.5, float(type == 0 || type == 9)) * .5);
   float wet = sp.a; alb *= mix(1., .55, wet); rough = mix(rough, .28, wet * .8);
   alb = mix(alb, alb * vec3(.42, .06, .045) + vec3(.035, .0015, .001), min(st.g * 1.15, 1.) * (.45 + .55 * acc.h)); rough = mix(rough, .4, st.g * .6); alb = mix(alb, vec3(.028, .024, .021) * (.7 + acc.h), st.b * .92);
-  vec3 T = normalize(cross(N, vec3(0., 0., 1.))), Bt = cross(N, T); vec3 n = normalize(N + (T * acc.n.x + Bt * acc.n.y * -1.) * .85 * detail); vec3 v = normalize(uCam - vW); ao *= mix(1., acc.ao, .8 * detail); float sh = sunShadow(vW, N, gl_FragCoord.xy);
+  vec3 T = normalize(cross(N, vec3(0., 0., 1.))), Bt = cross(N, T); vec3 n = normalize(N + (T * acc.n.x + Bt * acc.n.y * -1.) * .85 * detail); vec3 v = normalize(uCam - vW); ao *= mix(1., acc.ao, .8 * detail); float sh = sunShadow(vW, N, gl_FragCoord.xy), ca = crowdAO(vW, 0.); ao *= ca; sh *= mix(1., ca, .5);
   o = vec4(fogged(shade(alb, n, v, rough, 0., ao, sh), vW), 1.);
 }`;
 
