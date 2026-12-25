@@ -64,6 +64,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 26px; border: 0; bord
 .forces li { display: grid; grid-template-columns: 24px auto 1fr; gap: 9px; align-items: center; font-size: 15px; line-height: 1.25; }
 .forces .sym { width: 24px; height: 16px; }
 .note { font-size: 14.5px; color: var(--ink2); }
+.note a { color: inherit; text-underline-offset: 3px; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 6px; }
 .brief .foot { position: sticky; bottom: -28px; background: var(--paper); margin-bottom: -28px; padding: 12px 0 28px; }
 .foot .btn:not(.main) { background: var(--paper2); height: 54px; }

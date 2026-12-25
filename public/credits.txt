@@ -1,0 +1,40 @@
+Muster is built from a lot of free work by other people. Thank you.
+
+People
+  MakeHuman base mesh, skins and body shapes (CC0)
+  Universal Animation Library 1 and 2 by Quaternius (CC0)
+  CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu
+    The data used in this project was obtained from mocap.cs.cmu.edu.
+    The database was created with funding from NSF EIA-0196217.
+
+Horse
+  Rigged Horse by Lyndon Daniels, opengameart.org (CC0)
+
+Ground, walls and skies
+  Poly Haven (CC0)
+  ambientCG (CC0)
+
+Trees
+  Birch bark from EZ-Tree by Daniel Greenheck (MIT)
+
+Shape of the land
+  Terrain Tiles by Mapzen, from the Registry of Open Data on AWS.
+  Built from 3DEP, SRTM and GMTED2010 (courtesy of the U.S. Geological Survey), ETOPO1 (U.S. National
+  Oceanic and Atmospheric Administration), EU-DEM (produced using Copernicus data and information funded
+  by the European Union), and national models. Full list:
+  https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+Music
+  Played on the Versilian Studios Chamber Orchestra 2 Community Edition (CC0)
+
+Sound
+  From opengameart.org, all CC0: Medieval Sound Effects, The Free Firearm Sound Library, Fantozzi's
+  Footsteps, Swishes Sound Pack, Fantasy Weapons and Apparel, Tiny Naval Battle Sounds, Park Ambiences,
+  and single recordings of crowds, cheers, cannon, horses, wind and explosions
+  Wiehern.ogg (public domain) and Elephant voice - trumpeting.ogg (CC0) from Wikimedia Commons
+
+Lettering
+  Archivo by Omnibus-Type (SIL Open Font License 1.1)
+
+Code
+  three.js, Preact, Preact Signals (MIT)

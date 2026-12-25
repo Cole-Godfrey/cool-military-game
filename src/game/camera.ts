@@ -12,7 +12,7 @@ export function project(v: View, e: [number, number, number, number], p: [number
   return [(dz * s - dx * c) / depth / l.tx, (fwd * sp + dy * cp) / depth / l.ty, depth];
 }
 export class Rig {
-  want: Required<View> = { x: 0, z: 0, yaw: 0, pitch: 0.5, dist: 60, lift: 0 }; now: Required<View> = { ...this.want }; stiff = 9; private gy = 0; free = 0;
+  want: Required<View> = { x: 0, z: 0, yaw: 0, pitch: 0.5, dist: 60, lift: 0 }; now: Required<View> = { ...this.want }; stiff = 9; private gy = 0; free = 0; private shake = 0; private t = 0; private still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   constructor(private cam: THREE.PerspectiveCamera, private height: (x: number, z: number) => number, private limit: number) {}
   set(v: Partial<View>, snap = false) { Object.assign(this.want, v); this.want.dist = clamp(this.want.dist, 3.5, 330); this.want.pitch = clamp(this.want.pitch, 0.03, 1.45); this.want.x = clamp(this.want.x, -this.limit, this.limit); this.want.z = clamp(this.want.z, -this.limit, this.limit); if (snap) { this.now = { ...this.want }; this.gy = this.height(this.now.x, this.now.z); } }
   // move over the ground, in screen terms
@@ -22,5 +22,8 @@ export class Rig {
   update(dt: number, stiff = this.stiff) {
     const k = 1 - Math.exp(-dt * stiff), n = this.now, w = this.want; n.x += (w.x - n.x) * k; n.z += (w.z - n.z) * k; n.yaw += wrap(w.yaw - n.yaw) * k; n.pitch += (w.pitch - n.pitch) * k; n.dist += (w.dist - n.dist) * k; n.lift += (w.lift - n.lift) * k;
     const g = this.height(n.x, n.z); this.gy += (g - this.gy) * (1 - Math.exp(-dt * 5)); const c = this.cam, cp = Math.cos(n.pitch), up = 1.1 + n.lift, X = n.x - Math.sin(n.yaw) * cp * n.dist, Z = n.z - Math.cos(n.yaw) * cp * n.dist; let Y = this.gy + up + Math.sin(n.pitch) * n.dist; const floor = this.height(X, Z) + 1.15; if (Y < floor) Y = floor; c.position.set(X, Y, Z); c.lookAt(n.x, this.gy + up, n.z);
+    if (this.shake > 0.0002) { this.t += dt; const a = this.shake, t = this.t; c.rotateX(Math.sin(t * 61) * a); c.rotateY(Math.sin(t * 47 + 1) * a * 0.6); c.rotateZ(Math.sin(t * 39 + 2) * a * 0.5); this.shake *= Math.exp(-dt * 6.5); }
   }
+  // the ground jumps a little when something blows up nearby
+  jolt(x: number, z: number, size: number) { if (!this.still) this.shake = Math.min(0.013, this.shake + (size * 0.018) / (9 + Math.hypot(x - this.cam.position.x, z - this.cam.position.z, this.cam.position.y - this.gy))); }
 }
