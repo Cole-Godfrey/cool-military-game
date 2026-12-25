@@ -54,7 +54,7 @@ export const breitenfeld: Battle = {
 export const rocroi: Battle = {
   id: 'rocroi', name: 'Rocroi', date: '19 May 1643', day: [5, 19], year: 1643, place: 'Rocroi, Ardennes', era: 'Thirty Years\' War', men: 28,
   field: {
-    size: 460, geo: [49.905, 4.51, 40, 5], relief: 0.3, biome: 'green', sky: 'sunrise', hours: [4.6, 7], wind: 0.3, forest: 0.6, forestKind: ['oak', 'birch', 'beech'], bushes: 3, rocks: 0.2,
+    size: 460, geo: [49.905, 4.51, 40, 5], relief: 0.3, biome: 'green', sky: 'sunrise', hours: [4.6, 7], skies: [{ h: 4.6, sky: 'sunrise', k: 1.4 }, { h: 5.4, sky: 'sunrise', k: 1.1 }, { h: 6.3, sky: 'sunrise' }], wind: 0.3, forest: 0.6, forestKind: ['oak', 'birch', 'beech'], bushes: 3, rocks: 0.2,
     edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.85 }, { t: 'ridge', pts: [[-160, -66], [0, -60], [160, -70]], w: 50, h: 4 }, { t: 'ridge', pts: [[-160, 86], [0, 80], [160, 90]], w: 50, h: 4 }],
     paint: [
       { t: 'marsh', poly: [[110, -40], [200, -50], [210, 60], [130, 50]] }, { t: 'wood', poly: [[-140, -90], [-220, -110], [-220, 110], [-160, 100], [-130, 40], [-126, -20]], n: 36, kind: 'oak' }, { t: 'wood', poly: [[150, -220], [220, -220], [220, -90], [170, -100]], n: 34, kind: 'birch' }, { t: 'road', pts: [[-40, -230], [-20, -80], [10, 40], [0, 230]], w: 5 }, { t: 'crop', poly: [[-90, 116], [40, 110], [44, 170], [-96, 176]], crop: 'wheat' },
@@ -448,7 +448,7 @@ export const trenton: Battle = {
 export const cowpens: Battle = {
   id: 'cowpens', name: 'Cowpens', date: '17 January 1781', day: [1, 17], year: 1781, place: 'Cowpens, South Carolina', era: 'American Revolution', men: 2,
   field: {
-    size: 380, geo: [35.1365, -81.818, 150, 1.6], relief: 0.4, biome: 'prairie', sky: 'sunrise', hours: [7.1, 8.3], wind: 0.2, forest: 0.4, forestKind: ['bare', 'pine'], bushes: 2, rocks: 0.1,
+    size: 380, geo: [35.1365, -81.818, 150, 1.6], relief: 0.4, biome: 'prairie', sky: 'sunrise', hours: [7.1, 8.3], skies: [{ h: 7.1, sky: 'sunrise', k: 1.35 }, { h: 7.8, sky: 'sunrise' }], wind: 0.2, forest: 0.4, forestKind: ['bare', 'pine'], bushes: 2, rocks: 0.1,
     edits: [{ t: 'level', at: [0, 0], r: 200, k: 0.8 }, { t: 'ridge', pts: [[-140, -66], [0, -62], [140, -68]], w: 44, h: 4.5 }, { t: 'ridge', pts: [[-140, -140], [0, -136], [140, -142]], w: 44, h: 5 }],
     paint: [
       { t: 'road', pts: [[6, -190], [0, -60], [-6, 60], [4, 190]], w: 4 }, { t: 'trees', at: [[-60, -30], [40, -20], [80, -44], [-100, 20], [110, 30], [-30, 46], [60, 60], [-80, -90], [90, -100], [-140, -10], [140, -30], [24, 100], [-50, 110], [-20, -100]], kind: 'bare' }, { t: 'trees', at: [[-120, 60], [130, 80], [-150, -60], [150, 0]], kind: 'pine' }, { t: 'wood', poly: [[-190, 120], [190, 126], [190, 190], [-190, 190]], n: 40, kind: 'bare' }, { t: 'marsh', poly: [[120, -120], [180, -124], [186, -40], [130, -44]] },
@@ -732,7 +732,7 @@ export const chacabuco: Battle = {
 export const alamo: Battle = {
   id: 'alamo', name: 'The Alamo', date: '6 March 1836', day: [3, 6], year: 1836, place: 'San Antonio de Béxar, Texas', era: 'Texas Revolution', men: 1,
   field: {
-    size: 340, geo: [29.4258, -98.4861, 0, 1], relief: 0.1, biome: 'prairie', sky: 'dawn', hours: [5.3, 6.75], skies: [{ h: 5.3, sky: 'moon', k: 1.2, moon: [255, 28] }, { h: 5.75, sky: 'moon', k: 1.5, low: 0.3, moon: [258, 24] }, { h: 6.25, sky: 'dawn', k: 0.5 }, { h: 6.75, sky: 'dawn' }], wind: 0.25, forest: 0.12, forestKind: ['poplar', 'oak'], bushes: 4, rocks: 0.5,
+    size: 340, geo: [29.4258, -98.4861, 0, 1], relief: 0.1, biome: 'prairie', sky: 'dawn', hours: [5.3, 6.75], skies: [{ h: 5.3, sky: 'moon', k: 1.7, moon: [255, 28] }, { h: 5.75, sky: 'moon', k: 1.9, low: 0.3, moon: [258, 24] }, { h: 6.25, sky: 'dawn', k: 0.5 }, { h: 6.75, sky: 'dawn' }], wind: 0.25, forest: 0.12, forestKind: ['poplar', 'oak'], bushes: 4, rocks: 0.5,
     edits: [{ t: 'level', at: [0, 0], r: 200, k: 0.95 }],
     paint: [
       // north, west and south walls, the log palisade, then the yard behind the long barracks

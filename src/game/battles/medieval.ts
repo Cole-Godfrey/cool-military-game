@@ -295,7 +295,7 @@ export const hakata: Battle = {
 export const mohi: Battle = {
   id: 'mohi', name: 'Mohi', date: '11 April 1241', day: [4, 11], year: 1241, place: 'Sajó River, Hungary', era: 'Mongol Invasions', men: 25,
   field: {
-    size: 460, geo: [47.985, 20.93, 270, 5], relief: 0.2, biome: 'meadow', sky: 'sunrise', hours: [5.5, 8], skies: [{ h: 5.5, sky: 'dawn', k: 0.55 }, { h: 6.4, sky: 'sunrise' }], wind: 0.4, forest: 0.18, forestKind: ['poplar', 'willow', 'oak'], bushes: 3, rocks: 0.2,
+    size: 460, geo: [47.985, 20.93, 270, 5], relief: 0.2, biome: 'meadow', sky: 'sunrise', hours: [5.5, 8], skies: [{ h: 5.5, sky: 'dawn', k: 0.9 }, { h: 6.4, sky: 'sunrise' }], wind: 0.4, forest: 0.18, forestKind: ['poplar', 'willow', 'oak'], bushes: 3, rocks: 0.2,
     edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.9 }],
     paint: [
       { t: 'river', pts: [[-240, -10], [-150, -22], [-60, -6], [0, -14], [70, -4], [150, -20], [240, -8]], w: 17, d: 2.4, fords: [[140, -18, 13]] }, { t: 'road', pts: [[4, -230], [0, -60], [0, 20], [-6, 110], [4, 230]], w: 6 }, { t: 'bridge', from: [0, -28], to: [0, 0], w: 8, style: 'wood' },
@@ -439,7 +439,7 @@ export const bannockburn: Battle = {
 export const agincourt: Battle = {
   id: 'agincourt', name: 'Agincourt', date: '25 October 1415', day: [10, 25], year: 1415, place: 'Azincourt, France', era: 'Hundred Years\' War', men: 9,
   field: {
-    size: 420, geo: [50.463, 2.141, 330, 3], relief: 0.3, biome: 'autumn', sky: 'grey', hours: [11, 13.5], wind: 0.4, forest: 0.6, forestKind: ['autumn', 'oak'], bushes: 1.5, rocks: 0.1,
+    size: 420, geo: [50.463, 2.141, 330, 3], relief: 0.3, biome: 'autumn', sky: 'grey', hours: [11, 13.5], skies: [{ h: 11, sky: 'grey', k: 1.25 }], wind: 0.4, forest: 0.6, forestKind: ['autumn', 'oak'], bushes: 1.5, rocks: 0.1,
     edits: [{ t: 'level', at: [0, 0], r: 230, k: 0.85 }],
     paint: [
       { t: 'crop', poly: [[-96, -90], [96, -90], [106, 120], [-106, 120]], crop: 'plough' }, { t: 'mud', poly: [[-90, -34], [-20, -40], [40, -34], [92, -38], [96, 60], [30, 68], [-40, 62], [-94, 66]] }, { t: 'road', pts: [[-40, -210], [-30, -100], [-120, -60], [-210, -50]], w: 4 },

@@ -293,7 +293,7 @@ export const zama: Battle = {
 export const jingxing: Battle = {
   id: 'jingxing', name: 'Jingxing', date: 'November 205 BC', day: [11, 14], year: -205, place: 'Jingxing Pass, Hebei, China', era: 'Chu and Han', men: 40,
   field: {
-    size: 440, geo: [38.07, 114.1, 90, 4], relief: 0.3, biome: 'autumn', sky: 'dawn', hours: [7.2, 9.5], wind: 0.5, forest: 0.4, forestKind: ['autumn', 'pine', 'oak'], bushes: 4, rocks: 2,
+    size: 440, geo: [38.07, 114.1, 90, 4], relief: 0.3, biome: 'autumn', sky: 'dawn', hours: [7.2, 9.5], skies: [{ h: 7.2, sky: 'dawn', k: 1.35 }, { h: 8, sky: 'dawn', k: 1.1 }, { h: 9.5, sky: 'clear' }], wind: 0.5, forest: 0.4, forestKind: ['autumn', 'pine', 'oak'], bushes: 4, rocks: 2,
     edits: [{ t: 'level', at: [0, 0], r: 230, k: 0.8 }, { t: 'ridge', pts: [[150, -90], [164, 20], [150, 120]], w: 60, h: 16 }, { t: 'hill', at: [0, 160], r: 90, h: 6, flat: 0.6 }],
     paint: [
       { t: 'river', pts: [[-230, -152], [-110, -146], [0, -152], [120, -146], [230, -156]], w: 24, d: 2.2 }, { t: 'road', pts: [[4, -138], [-6, -60], [4, 40], [0, 128]], w: 5 }, { t: 'road', pts: [[150, -128], [166, -60], [164, 60], [128, 142], [68, 168]], w: 9 }, { t: 'wood', poly: [[112, -100], [206, -110], [210, 130], [128, 126], [118, 20]], n: 34, kind: 'pine' }, { t: 'wood', poly: [[-210, 10], [-164, 0], [-160, 120], [-210, 130]], n: 26, kind: 'autumn' },
@@ -398,7 +398,7 @@ export const alesia: Battle = {
 export const teutoburg: Battle = {
   id: 'teutoburg', name: 'Teutoburg Forest', date: 'September AD 9', day: [9, 11], year: 9, place: 'Kalkriese, Germany', era: 'Early Roman Empire', men: 18,
   field: {
-    size: 460, geo: [52.408, 8.129, 350, 4], relief: 0.4, biome: 'forest', sky: 'storm', hours: [11, 14], wind: 0.9, weather: 'rain', forest: 0.7, forestKind: ['beech', 'oak'], bushes: 5, rocks: 0.6,
+    size: 460, geo: [52.408, 8.129, 350, 4], relief: 0.4, biome: 'forest', sky: 'storm', hours: [11, 14], skies: [{ h: 11, sky: 'storm', k: 1.35 }], wind: 0.9, weather: 'rain', forest: 0.7, forestKind: ['beech', 'oak'], bushes: 5, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 40], r: 250, k: 0.7 }, { t: 'tilt', dir: 180, from: 24, to: 150, h: 17 }],
     paint: [
       { t: 'road', pts: [[-230, 34], [-120, 26], [-20, 34], [90, 24], [230, 32]], w: 7 }, { t: 'marsh', poly: [[-230, 66], [-90, 60], [40, 66], [230, 58], [230, 230], [-230, 230]] }, { t: 'mud', poly: [[-230, 44], [0, 48], [230, 42], [230, 58], [40, 66], [-90, 60], [-230, 66]] },
