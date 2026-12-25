@@ -21,4 +21,4 @@ export class Pool {
   run(j: Job) { return new Promise<Out>(ok => { this.queue.push({ j, ok }); this.pump(); }); }
 }
 export const args = () => { const a = process.argv.slice(2); return { a, opt: (k: string, d: string) => { const i = a.indexOf(k); return i < 0 ? d : a.splice(i, 2)[1]; }, flag: (k: string) => a.includes(k) && !!a.splice(a.indexOf(k), 1) }; };
-export const chosen = (a: string[]) => BATTLES.flatMap(b => b.sides.map((s, i) => ({ b, i, s, key: b.id + ':' + i }))).filter(q => q.s.play && (!a.length || a.includes(q.b.id) || a.includes(q.key)));
+export const chosen = (a: string[]) => BATTLES.flatMap(b => b.sides.map((s, i) => ({ b, i, s, key: b.id + ':' + i }))).filter(q => q.s.play && (!a.length || a.includes(q.b.id) || a.includes(q.key))).sort((x, y) => a.findIndex(k => k === x.key || k === x.b.id) - a.findIndex(k => k === y.key || k === y.b.id)); // in the order they were asked for

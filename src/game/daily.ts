@@ -16,8 +16,8 @@ const plans = new Map<number, Map<number, Pick>>();
 function year(y: number): Map<number, Pick> {
   const got = plans.get(y); if (got) return got; const out = new Map<number, Pick>(), d0 = dayNo(new Date(y, 0, 1)), n = dayNo(new Date(y + 1, 0, 1)) - d0, B = BATTLES, main = (id: string) => { const b = B.find(q => q.id === id)!; const sides = b.sides.map((s, i) => (s.play ? i : -1)).filter(i => i >= 0); return sides[y % sides.length]; };
   for (const b of B) if (b.day) { const k = dayNo(new Date(y, b.day[0] - 1, b.day[1])); if (!out.has(k)) out.set(k, { battle: b.id, side: main(b.id) }); }
-  const fixed = [...out.entries()], near = (id: string, k: number, gap: number) => fixed.some(([q, p]) => p.battle === id && Math.abs(q - k) < gap) || [...Array(gap).keys()].some(j => out.get(k - j - 1)?.battle === id);
-  let bag: Pick[] = [], round = 0; const gap = Math.max(1, Math.min(10, B.length - 2)); for (let k = d0; k < d0 + n; k++) { if (out.has(k)) continue; if (bag.length < 6) bag = bag.concat(shuffle(slots(), y * 131 + round++ * 17)); let i = bag.findIndex(p => !near(p.battle, k, gap)); if (i < 0) i = 0; out.set(k, bag.splice(i, 1)[0]); }
+  const fixed = [...out.entries()], near = (id: string, k: number, gap: number) => fixed.some(([q, p]) => p.battle === id && Math.abs(q - k) < gap) || [...Array(gap).keys()].some(j => (out.get(k - j - 1) ?? (y > FIRST[0] && k - j - 1 < d0 ? year(y - 1).get(k - j - 1) : undefined))?.battle === id);
+  let bag: Pick[] = [], round = 0; const gap = Math.max(1, Math.min(21, B.length >> 1)); for (let k = d0; k < d0 + n; k++) { if (out.has(k)) continue; if (bag.length < 6) bag = bag.concat(shuffle(slots(), y * 131 + round++ * 17)); let i = bag.findIndex(p => !near(p.battle, k, gap)); if (i < 0) i = 0; out.set(k, bag.splice(i, 1)[0]); }
   plans.set(y, out); return out;
 }
 export const pickFor = (n: number): Pick => year(dateOf(n).getFullYear()).get(n) ?? slots()[0];
