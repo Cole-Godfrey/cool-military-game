@@ -37,7 +37,7 @@ vec3 shade(vec3 alb, vec3 n, vec3 v, float rough, float metal, float ao, float s
   vec3 f0 = mix(vec3(.04 * gSpec), alb, metal), dif = alb * (1. - metal); float a = max(rough * rough, .01), d = nh * nh * (a * a - 1.) + 1., D = a * a / (PI * d * d), g = .5 / max(mix(2. * l * nv, l + nv, a), 1e-4); vec3 F = f0 + (1. - f0) * pow(1. - vh, 5.);
   vec3 c = (dif + min(D * g, 40.) * F * PI) * l * sh * uSunCol * mix(1., ao, .35);
   c += skyLight(n) * dif * ao; vec3 r = reflect(-v, n); vec3 Fa = f0 + (max(vec3(1. - rough), f0) - f0) * pow(1. - nv, 5.); float so = clamp(pow(nv + ao, rough * 4. + .3) - 1. + ao, 0., 1.);
-  c += mix(skyMap(normalize(mix(r, n, rough * rough)), rough * 5.), skyLight(r), rough * rough) * Fa * so * mix(.55, 1., sh); return c;
+  c += (rough > .9 ? skyLight(r) : mix(skyMap(normalize(mix(r, n, rough * rough)), rough * 5.), skyLight(r), rough * rough)) * Fa * so * mix(.55, 1., sh); return c;
 }
 vec3 fogged(vec3 c, vec3 wp){
   vec3 d = wp - uCam; float L = length(d); d /= max(L, 1e-3); L = max(L - 45., 0.); float hb = max(abs(d.y), 1e-3) * sign(d.y + 1e-6); float t = uFog.x * exp(-uFog.y * max(uCam.y - uFog.z, 0.)) * (1. - exp(-uFog.y * L * hb)) / (uFog.y * hb); float f = (1. - exp(-max(t, 0.))) * uFog.w; if (f < .004) return c;
@@ -53,6 +53,7 @@ float groundH(vec2 p){ return max(abs(p.x), abs(p.y)) < uHS.x * .4985 ? hs(uH, p
 `;
 export const NOISE = `
 float vh(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
-float vnoise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return mix(mix(vh(i), vh(i + vec2(1, 0)), f.x), mix(vh(i + vec2(0, 1)), vh(i + vec2(1, 1)), f.x), f.y); }
-vec3 vnd(vec2 p){ vec2 i = floor(p), f = p - i, u = f * f * (3. - 2. * f), d = 6. * f * (1. - f); float a = vh(i), b = vh(i + vec2(1, 0)), c = vh(i + vec2(0, 1)), e = vh(i + vec2(1, 1)); return vec3(mix(mix(a, b, u.x), mix(c, e, u.x), u.y), d.x * mix(b - a, e - c, u.y), d.y * mix(c - a, e - b, u.x)); } // value and slope
+uniform sampler2D uNoise; // each texel holds the random values at the four corners of its cell
+float vnoise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); vec4 q = texelFetch(uNoise, ivec2(i) & 255, 0); return mix(mix(q.x, q.y, f.x), mix(q.z, q.w, f.x), f.y); }
+vec3 vnd(vec2 p){ vec2 i = floor(p), f = p - i, u = f * f * (3. - 2. * f), d = 6. * f * (1. - f); vec4 q = texelFetch(uNoise, ivec2(i) & 255, 0); float a = q.x, b = q.y, c = q.z, e = q.w; return vec3(mix(mix(a, b, u.x), mix(c, e, u.x), u.y), d.x * mix(b - a, e - c, u.y), d.y * mix(c - a, e - b, u.x)); } // value and slope
 `;

@@ -29,6 +29,10 @@ export const ui = {
 };
 export const play = (): Play => ui.battle.value.sides[ui.me.value].play!;
 
+// how long the screen takes between two pictures, watched while the loading screen is up
+const beats: number[] = []; if (typeof requestAnimationFrame === 'function') { let last = 0; const beat = (t: number) => { if (last) beats.push((t - last) / 1000); last = t; if (beats.length < 60) requestAnimationFrame(beat); }; requestAnimationFrame(beat); }
+const refresh = () => (beats.length < 8 ? 1 / 60 : beats.slice().sort((a, b) => a - b)[beats.length >> 2]);
+
 const wrap = (a: number) => a - 6.283185307 * Math.floor(a / 6.283185307 + 0.5), deg = 180 / Math.PI;
 export class Session {
   world!: World; rig!: Rig; marks!: MarksT; field!: Field; ground!: Ground; sides: SideSpec[] = []; specs: { spec: UnitSpec; side: number; first: number; n: number }[] = []; private worker!: Worker; private queue: Tick[] = []; private back: Float32Array[] = []; private flying = 0; private run = 0; private acc = 0; private raf = 0; private last = 0; private dead = false; private sim0!: Sim; private snap0!: Float32Array; private lineId = 0; private uiT = 0; private overAt = 0; private slow = 0; private fast = 0; director!: Director; onTags: ((s: Session) => void) | null = null; onEvents: ((ev: Float32Array, t: Tick) => void) | null = null; onPhase: ((p: Phase) => void) | null = null; onFrame: ((dt: number) => void) | null = null;
@@ -129,8 +133,15 @@ export class Session {
   private centre(dt: number) { const c = this.cover, k = dt > 0.5 ? 1 : 1 - Math.exp(-dt * 7), x = (c[2] - c[0]) / 2, y = (c[3] - c[1]) / 2, a = this.aim; if (Math.abs(x - a[0]) + Math.abs(y - a[1]) < 0.4) { if (a[0] !== x || a[1] !== y) this.world.frame.aim((a[0] = x), (a[1] = y)); return; } a[0] += (x - a[0]) * k; a[1] += (y - a[1]) * k; this.world.frame.aim(a[0], a[1]); }
   // bring a unit into the part of the screen that isn't covered
   show(u: { x: number; z: number } | null) { if (!u) return; const p = this.screen(u.x, u.z, 1), [w, h] = this.size, c = this.cover, ax = (c[2] - c[0]) / 2 - this.aim[0], ay = (c[3] - c[1]) / 2 - this.aim[1]; if (p && p[0] - ax > c[0] + 40 && p[0] - ax < w - c[2] - 40 && p[1] - ay > c[1] + 50 && p[1] - ay < h - c[3] - 26) return; this.rig.stiff = 5; this.rig.set({ x: u.x, z: u.z }); }
-  // drop the resolution a little when the machine can't keep up, and bring it back when it can
-  private pace(dt: number) { this.fast += (dt - this.fast) * 0.05; if (this.fast > 0.0205) this.slow += dt; else if (this.fast < 0.0172) this.slow -= dt * 0.25; ui.fps.value = Math.round(1 / Math.max(0.001, this.fast)); const f = this.world.frame; if (this.slow > 1.2 && f.scale > 0.62) { f.scale = Math.max(0.6, f.scale * 0.88); this.slow = 0; this.fit(); } else if (this.slow < -5 && f.scale < 1) { f.scale = Math.min(1, f.scale * 1.1); this.slow = 0; this.fit(); } this.slow = Math.max(-6, this.slow); }
+  // trade a little sharpness for smooth motion. first aim for every refresh of the screen, and if that is out of reach settle for sixty a second
+  private goal = 0; private wait = 0; private failed = 9;
+  private pace(dt: number) {
+    const f = this.world.frame, best = save.value.quality === 1; this.fast += (dt - this.fast) * 0.05; ui.fps.value = Math.round(1 / Math.max(0.001, this.fast)); if (!this.goal) this.goal = Math.max(1 / 125, Math.min(1 / 58, refresh())); const quick = this.goal < 1 / 80, floor = best ? 0.86 : quick ? 0.8 : 0.6;
+    this.slow = this.fast > this.goal * 1.2 ? Math.max(0, this.slow) + dt : this.fast < this.goal * 1.05 ? Math.min(0, this.slow) - dt : this.slow * 0.98; let to = f.scale;
+    if (this.slow > 1.2) { this.slow = 0; this.failed = f.scale; if (f.scale > floor + 0.01) to = Math.max(floor, f.scale * 0.9); else if (quick) { this.goal = 1 / 58; this.failed = 9; to = 1; } }
+    else if (this.slow < -6 - this.wait && f.scale < 1) { this.slow = 0; const up = Math.min(1, f.scale * 1.08); if (up >= this.failed - 0.01) { this.wait += 25; this.failed = 9; } else to = up; }
+    if (to !== f.scale) { f.scale = to; this.fit(); }
+  }
   mark() { this.redraw = true; }
   private draw() {
     this.redraw = false; this.kDrawn = this.k; const ph = ui.phase.value, m: MarkSet = { blocks: [], routes: [], rings: [], zones: [], dots: [] }, P = play(), g = P.goal; if (g.kind === 'hold' || g.kind === 'take') m.rings.push({ x: g.zone[0], z: g.zone[1], r: g.zone[2], color: '#f4d35e' });
