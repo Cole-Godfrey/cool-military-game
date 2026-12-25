@@ -102,7 +102,7 @@ export type Goal =
   | { kind: 'rout'; share: number }                                  // break this share of the enemy
   | { kind: 'hold'; zone: [number, number, number]; t: number }      // keep a circle until the time is up
   | { kind: 'take'; zone: [number, number, number]; t: number }      // hold a circle for ten seconds before the time is up
-  | { kind: 'kill'; unit: string }
+  | { kind: 'kill'; unit: string; flight?: boolean }                  // flight: running away counts too
   | { kind: 'exit'; edge: 'n' | 's' | 'e' | 'w'; share: number }     // get this share of the army off an edge
   | { kind: 'last'; t: number };                                     // still be fighting when the time is up
 export interface Rule { kind: 'keep'; unit: string } // lose at once if this unit is destroyed

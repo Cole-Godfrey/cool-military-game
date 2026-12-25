@@ -1,6 +1,15 @@
-import type { Battle } from '../battle.ts';
+import type { Battle, Plan } from '../battle.ts';
+import PLANS from '../plans.json' with { type: 'json' };
+import { alesia, cannae, gaugamela, jingxing, leuctra, teutoburg, thermopylae, watling, zama } from './ancient.ts';
 import { hydaspes } from './greek.ts';
 import { marathon } from './marathon.ts';
+import { agincourt, ainjalut, bannockburn, hastings, hattin, mohi, nagashino, otumba, panipat, peipus, sekigahara, stirling, tours } from './medieval.ts';
 import { gettysburg, prokhorovka } from './modern.ts';
 
-export const BATTLES: Battle[] = [marathon, hydaspes, gettysburg, prokhorovka];
+export const BATTLES: Battle[] = [
+  marathon, thermopylae, leuctra, gaugamela, hydaspes, cannae, jingxing, zama, alesia, teutoburg, watling,
+  tours, hastings, hattin, mohi, peipus, ainjalut, stirling, bannockburn, agincourt, otumba, panipat, nagashino, sekigahara,
+  gettysburg, prokhorovka,
+];
+// the historical plans, polished by tools/sim/coach.ts until they work
+for (const b of BATTLES) b.sides.forEach((s, i) => { const p = (PLANS as unknown as Record<string, Plan>)[b.id + ':' + i]; if (p && s.play) s.play.best = p; });

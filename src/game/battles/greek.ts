@@ -44,7 +44,7 @@ export const hydaspes: Battle = {
         { id: 'inf2', name: 'Centre foot', troop: 'indspear', men: 150, x: 0, z: 62, face: 180, files: 30, ai: [{ when: { on: 'near', d: 34 }, do: 'advance' }] },
         { id: 'inf3', name: 'Right foot', troop: 'indspear', men: 150, x: 42, z: 62, face: 180, files: 30, ai: [{ when: { on: 'near', d: 34 }, do: 'advance' }] },
         { id: 'bow1', name: 'Longbowmen', troop: 'indbow', men: 110, x: -22, z: 78, face: 180, files: 36 },
-        { id: 'bow2', name: 'Longbowmen', troop: 'indbow', men: 110, x: 30, z: 78, face: 180, files: 36 },
+        { id: 'bow2', name: 'Hill longbowmen', troop: 'indbow', men: 110, x: 30, z: 78, face: 180, files: 36 },
         { id: 'cavl', name: 'Left horse', troop: 'indcav', men: 80, x: -92, z: 58, face: 180, files: 20, ai: [{ when: { on: 'near', d: 60 }, do: 'charge' }] },
         { id: 'cavr', name: 'Right horse', troop: 'indcav', men: 80, x: 122, z: 58, face: 180, files: 20, ai: [{ when: { on: 'unit', id: 'cavl', what: 'fights' }, do: 'charge', path: [[60, 100], [-60, 104]] }] },
       ],

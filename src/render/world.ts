@@ -52,7 +52,7 @@ export class World {
   reset(snap: Float32Array) { this.army.reset(snap); this.tanks.reset(); this.banners.reset(); this.props.mend(); this.fx.clear(); this.state.fill(0); this.frame.shared.uState.value.needsUpdate = true; }
   update(alpha: number, dt: number) { this.time += dt; this.army.update(alpha, this.time, dt); this.guns.update(this.time); this.tanks.update(this.time, dt, this.fx); this.banners.update(this.time, dt); if (dt > 0.001) { this.wear(dt); this.rattle(dt); } this.fx.update(this.time); }
   clock = 0;
-  draw(dt: number) { this.clock += dt; this.frame.height = Math.max(2, this.frame.cam.position.y - this.height(this.frame.cam.position.x, this.frame.cam.position.z)); this.frame.render(this.clock, dt); }
+  draw(dt: number) { this.clock += dt; const ck = this.frame.shared.uCloudK.value as THREE.Vector4, wd = this.frame.shared.uWind.value as THREE.Vector3; ck.x -= wd.x * dt * 0.013; ck.y -= wd.y * dt * 0.013; this.frame.height = Math.max(2, this.frame.cam.position.y - this.height(this.frame.cam.position.x, this.frame.cam.position.z)); this.frame.render(this.clock, dt); }
 }
 export type { Sim };
 export const look = (cam: THREE.PerspectiveCamera, x: number, y: number, z: number, yaw: number, pitch: number) => { cam.position.set(x, y, z); cam.lookAt(x + Math.sin(yaw) * Math.cos(pitch), y + Math.sin(pitch), z + Math.cos(yaw) * Math.cos(pitch)); };

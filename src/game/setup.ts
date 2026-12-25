@@ -12,8 +12,9 @@ export const applyPlan = (u: UnitSpec, p?: Plan[string]): UnitSpec => (p ? { ...
 // the player's side always comes first
 export const order = (b: Battle, me: number) => [me, ...b.sides.map((_, i) => i).filter(i => i !== me)];
 export function sidesFor(b: Battle, me: number, plan: Plan): SideSpec[] {
-  return order(b, me).map((i, k) => { const s = b.sides[i], start = s.play?.start ?? {}; if (k) { const best = s.play?.best ?? {}; return { ...s, units: s.units.map(u => (u.ai ? u : applyPlan(applyPlan(u, start[u.id]), best[u.id]))) }; } // left to itself a side does what it really did
-    return { ...s, units: s.units.map(u => { const q = applyPlan(applyPlan(u, start[u.id]), plan[u.id]); return u.fixed ? q : { ...q, ai: undefined }; }) }; });
+  const seat = order(b, me), turn = (u: UnitSpec): UnitSpec => (u.ai?.some(s => s.side !== undefined) ? { ...u, ai: u.ai.map(s => (s.side === undefined ? s : { ...s, side: seat.indexOf(s.side) })) } : u); // a traitor's new side has to follow the seating
+  return seat.map((i, k) => { const s = b.sides[i], start = s.play?.start ?? {}; if (k) { const best = s.play?.best ?? {}; return { ...s, units: s.units.map(u => (u.ai ? turn(u) : applyPlan(applyPlan(u, start[u.id]), best[u.id]))) }; } // left to itself a side does what it really did
+    return { ...s, units: s.units.map(u => { const q = applyPlan(applyPlan(u, start[u.id]), plan[u.id]); return u.fixed ? turn(q) : { ...q, ai: undefined }; }) }; });
 }
 export const groundOf = (f: Field) => { // the sim only needs the playable square out of the wider height map
   const step = f.span / (f.n - 1), n = Math.round(f.size / step) + 1, h = new Float32Array(n * n), s = f.size / (n - 1); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = Math.min(f.n - 1.001, (i * s - f.size / 2 + f.span / 2) / step), z = Math.min(f.n - 1.001, (j * s - f.size / 2 + f.span / 2) / step), a = x | 0, b = z | 0, u = x - a, v = z - b, p = a + b * f.n; h[i + j * n] = (f.h[p] * (1 - u) + f.h[p + 1] * u) * (1 - v) + (f.h[p + f.n] * (1 - u) + f.h[p + f.n + 1] * u) * v; if (f.bridges.length) h[i + j * n] = Math.max(h[i + j * n], onDeck(f.bridges, i * s - f.size / 2, j * s - f.size / 2)); } return new Ground({ size: f.size, n, h, kn: f.kn, kind: f.kind }); };

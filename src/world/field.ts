@@ -41,8 +41,8 @@ export interface Field {
   size: number; span: number; n: number; h: Float32Array; kn: number; kind: Uint8Array;
   far: Float32Array; farN: number; farSpan: number;
   splat: Uint8Array; sn: number;           // rgba: worn earth, crop or second cover, mud, wet or water edge
-  grass: Uint8Array;                       // rg: height of cover, type
-  trees: Tree[]; walls: Wall[]; water: { y: number; kind: 'river' | 'sea' | 'ice'; pts?: P2[]; w?: number }[]; roads: { pts: P2[]; w: number }[]; houses: Extract<Paint, { t: 'house' }>[]; props: { x: number; z: number; y: number; kind: string; rot: number; s: number }[]; bridges: Bridge[]; bed: (x: number, z: number) => number;
+  grass: Uint8Array;                       // height of cover, type, which way the rows run, and wild growth: above 128 scrub, below it lush
+  trees: Tree[]; walls: Wall[]; water: { y: number; kind: 'river' | 'sea' | 'ice'; pts?: P2[]; w?: number }[]; roads: { pts: P2[]; w: number }[]; houses: Extract<Paint, { t: 'house' }>[]; props: { x: number; z: number; y: number; kind: string; rot: number; s: number }[]; bridges: Bridge[];
 }
 // height of a bridge's deck, t from 0 to 1 along it
 export const deckOf = (b: Bridge) => (t: number) => mix(b.ya, b.yb, t) + sin(t * PI) * b.rise;
@@ -72,7 +72,7 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
   const edits = (spec.edits ?? []).map(e => ('pts' in e ? { ...e, pts: curve(e.pts) } : e)) as Edit[], paint = (spec.paint ?? []).map(p => ('pts' in p && (p.t === 'river' || p.t === 'road' || p.t === 'trench') ? { ...p, pts: curve(p.pts) } : p)) as Paint[]; const rivers = paint.filter(p => p.t === 'river') as Extract<Paint, { t: 'river' }>[], seas = paint.filter(p => p.t === 'sea') as Extract<Paint, { t: 'sea' }>[], trenches = paint.filter(p => p.t === 'trench') as Extract<Paint, { t: 'trench' }>[];
   const seaD = (s: Extract<Paint, { t: 'sea' }>, x: number, z: number) => { const e = s.edge, u = e === 'n' || e === 's' ? x : z, v = e === 'n' ? z : e === 's' ? -z : e === 'e' ? -x : x; return v - s.at - fbm(u / 60, 3.3, 3, 5) * (s.wob ?? 10); }; // positive = out at sea
   const raw = (x: number, z: number) => { // real relief, thinned out on the field itself
-    const e = Math.max(Math.abs(x), Math.abs(z)), k = mix(relief, 1, sm(half * 0.95, span / 2, e)); let y = (near(x, z) - base) * k; y += fbm(x / 42, z / 42, 4, seed) * 0.75 * bumps + noise(x / 7, z / 7, seed + 3) * 0.05 * bumps; return y; };
+    const e = Math.max(Math.abs(x), Math.abs(z)), k = mix(relief, 1, sm(half * 0.95, span / 2, e)); return (near(x, z) - base) * k; };
   const shape = (x: number, z: number): number => {
     let y = raw(x, z); for (const e of edits) {
       if (e.t === 'hill') { let dx = x - e.at[0], dz = z - e.at[1]; if (e.rot) { const a = (e.rot * PI) / 180, c = cos(a), s = sin(a); [dx, dz] = [dx * c - dz * s, dx * s + dz * c]; } const d = len(dx / e.r, dz / (e.rz ?? e.r)); y += e.h * (1 - sm(e.flat ?? 0, 1, d)); }
@@ -80,12 +80,12 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
       else if (e.t === 'cut') { const [d] = lineD(x, z, e.pts); y -= e.d * (1 - sm(e.w / 2, e.w / 2 + (e.soft ?? 1.5), d)); }
       else if (e.t === 'level') { const d = len(x - e.at[0], z - e.at[1]); y = mix(y, e.y ?? 0, (e.k ?? 1) * (1 - sm(e.r * 0.6, e.r, d))); }
       else if (e.t === 'tilt') { const a = (e.dir * PI) / 180, v = x * sin(a) + z * cos(a); y += e.h * sm(e.from, e.to, v); }
-      else { const [d, , s] = lineD(x, z, e.pts); y += e.h * sm(-e.w, e.w, s > 0 ? d : -d); } }
-    return y; };
+      else { const [d, , s] = lineD(x, z, e.pts); y += e.h * sm(-e.w, e.w, s > 0 ? d : -d); if (d < e.w * 1.3) { const r = 1 - Math.abs(noise(x / 13, z / 13, seed + 21)), q = 1 - Math.abs(noise(x / 5.5, z / 5.5, seed + 22)); y += (r * r * 0.7 + q * q * 0.22 - 0.42) * e.h * 0.2 * (1 - sm(e.w * 0.7, e.w * 1.3, d)); } } } // crags
+    return y + (fbm(x / 118, z / 118, 2, seed + 6) * 1.5 + fbm(x / 42, z / 42, 4, seed) * 0.7 + noise(x / 7, z / 7, seed + 3) * 0.05) * bumps; }; // gentle waves that no plain is without
   // water sits at the lowest point of its bed, so carve afterwards
   const water: Field['water'] = []; const pre = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) pre[i + j * n] = shape(i * step - span / 2, j * step - span / 2);
   const P = (x: number, z: number) => { const i = clamp(Math.round((x + span / 2) / step), 0, n - 1), j = clamp(Math.round((z + span / 2) / step), 0, n - 1); return pre[i + j * n]; };
-  const lvl = rivers.map(r => { const v = r.pts.filter(p => Math.abs(p[0]) < span / 2 && Math.abs(p[1]) < span / 2).map(p => P(p[0], p[1])).sort((a, b) => a - b); return (v[Math.floor(v.length * 0.3)] ?? 0) - 0.55; }), slvl = seas.map(() => { let a = 0, k = 0; for (let t = -half; t < half; t += 10) { a += P(t, t); k++; } return a / k - 2.2; });
+  const lvl = rivers.map(r => { const v = r.pts.filter(p => Math.abs(p[0]) < span / 2 && Math.abs(p[1]) < span / 2).map(p => P(p[0], p[1])).sort((a, b) => a - b); return (v[Math.floor(v.length * 0.3)] ?? 0) - 0.55; }), slvl = seas.map(s => { const v: number[] = []; for (let t = -half * 0.95; t < half * 0.95; t += 8) { const q = s.at - 26; v.push(s.edge === 'n' ? P(t, q) : s.edge === 's' ? P(t, -q) : s.edge === 'e' ? P(-q, t) : P(q, t)); } v.sort((a, b) => a - b); return v[Math.floor(v.length * 0.3)] - 1.7; });
   rivers.forEach((r, i) => water.push({ y: lvl[i], kind: r.frozen ? 'ice' : 'river', pts: r.pts, w: r.w })); seas.forEach((_, i) => water.push({ y: slvl[i], kind: 'sea' }));
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = i * step - span / 2, z = j * step - span / 2; let y = pre[i + j * n];
@@ -102,7 +102,7 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i * step - span / 2, z = j * step - span / 2, e = Math.max(Math.abs(x), Math.abs(z)); const k = sm(span * 0.4, span * 0.495, e); if (k > 0) h[i + j * n] = mix(h[i + j * n], F(x, z), k); }
 
   // ---------- footing and cover
-  const kn = Math.round(size / 1.25), kind = new Uint8Array(kn * kn), sn = 512, splat = new Uint8Array(sn * sn * 4), grass = new Uint8Array(sn * sn * 2), trees: Tree[] = [], walls: Wall[] = []; const crops = ['', 'wheat', 'plough', 'stubble', 'reeds', 'scrub', 'heather', 'flowers', 'bare', 'snow'];
+  const kn = Math.round(size / 1.25), kind = new Uint8Array(kn * kn), sn = 512, splat = new Uint8Array(sn * sn * 4), grass = new Uint8Array(sn * sn * 4), trees: Tree[] = [], walls: Wall[] = []; const crops = ['', 'wheat', 'plough', 'stubble', 'reeds', 'scrub', 'heather', 'flowers', 'bare', 'snow'];
   const cell = (x: number, z: number, k: number) => { const i = Math.floor((x / size + 0.5) * kn), j = Math.floor((z / size + 0.5) * kn); if (i >= 0 && j >= 0 && i < kn && j < kn) kind[i + j * kn] = k; };
   const gapAt = (g: [number, number, number][] | undefined, x: number, z: number) => (g ?? []).some(q => len(x - q[0], z - q[1]) < q[2]);
   const rules = [...paint.filter(p => p.t !== 'bridge'), ...paint.filter(p => p.t === 'bridge')].filter(p => p.t !== 'house' && p.t !== 'prop' && p.t !== 'trees'); for (let j = 0; j < kn; j++) for (let i = 0; i < kn; i++) {
@@ -118,7 +118,7 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
       else if (p.t === 'trench') { if (lineD(x, z, p.pts)[0] < (p.w ?? 2) / 2 + 0.3) k = G.trench; }
       else if (p.t === 'bridge') { if (segD(x, z, p.from, p.to)[0] < p.w / 2) k = G.road; }
       else if ((p.t === 'wall' || p.t === 'hedge' || p.t === 'fence' || p.t === 'stakes' || p.t === 'wire' || p.t === 'wagons' || p.t === 'breastwork') && !gapAt(p.gaps, x, z)) { const d = lineD(x, z, p.pts)[0]; if (d < (p.t === 'wagons' ? 1.5 : p.t === 'stakes' ? 1.3 : 0.75)) k = p.t === 'stakes' || p.t === 'wire' ? G.stakes : p.t === 'wagons' ? G.block : G.ditch; else if ((p.t === 'wall' || p.t === 'breastwork') && d < 2.2 && k === G.open) k = G.trench; } }
-    for (const e of edits) if (e.t === 'cut' && lineD(x, z, e.pts)[0] < e.w / 2 && e.d > 1.1) k = G.ditch; kind[i + j * kn] = k; }
+    for (const e of edits) if (e.t === 'cut' && lineD(x, z, e.pts)[0] < e.w / 2 && e.d > 1.1) k = G.ditch; if (k === G.open || k === G.rough || k === G.wood) { const sx = Y(x + 4, z) - Y(x - 4, z), sz = Y(x, z + 4) - Y(x, z - 4); if (sx * sx + sz * sz > 42) k = G.block; } kind[i + j * kn] = k; } // too steep to climb
   const put = (x: number, z: number, r: number) => { for (let a = -r; a <= r; a += 0.8) for (let b = -r; b <= r; b += 0.8) if (a * a + b * b <= r * r) cell(x + a, z + b, G.block); };
   const houses = paint.filter(p => p.t === 'house') as Extract<Paint, { t: 'house' }>[]; for (const b of houses) { const a = ((b.rot ?? 0) * PI) / 180, c = cos(a), s = sin(a); for (let u = -b.w / 2; u <= b.w / 2; u += 0.6) for (let v = -b.l / 2; v <= b.l / 2; v += 0.6) cell(b.at[0] + u * c + v * s, b.at[1] - u * s + v * c, G.block); }
   const props: Field['props'] = []; for (const p of paint) if (p.t === 'prop') { props.push({ x: p.at[0], z: p.at[1], y: Y(p.at[0], p.at[1]), kind: p.kind, rot: ((p.rot ?? R.range(0, 360)) * PI) / 180, s: p.s ?? 1 }); const r = p.r ?? (SOLID[p.kind] ?? 0) * (p.s ?? 1), l = LONG[p.kind], a = props[props.length - 1].rot; if (l) for (let q = -l; q <= l; q += 1.5) put(p.at[0] + cos(a) * q, p.at[1] - sin(a) * q, r); else if (r) put(p.at[0], p.at[1], r); }
@@ -133,21 +133,25 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
   for (let k = 0; k < (spec.bushes ?? 0) * (size / 100) * (size / 100); k++) { const a = R.range(-half * 1.25, half * 1.25), b = R.range(-half * 1.25, half * 1.25); if ((K(a, b) === G.open || K(a, b) === G.wood) && fbm(a / 50, b / 50, 2, 77) > -0.12 && !wet(a, b, 1e9)) trees.push({ x: a, z: b, kind: 'bush', s: R.range(0.5, 1.15), rot: R.range(0, 6.283), solid: false }); }
   for (let k = 0; k < (spec.rocks ?? 0) * (size / 100) * (size / 100); k++) { const a = R.range(-half * 1.3, half * 1.3), b = R.range(-half * 1.3, half * 1.3); if (K(a, b) === G.open || K(a, b) === G.rough) props.push({ x: a, z: b, y: Y(a, b), kind: 'rock', rot: R.range(0, 6.283), s: R.range(0.25, 1) * R.range(0.5, 1.3) }); }
 
+  // field edges grow bushes and the odd tree
+  if (!/snow|sand|desert|mire/.test(spec.biome)) for (const p of paint) if (p.t === 'crop' && p.crop !== 'snow' && p.crop !== 'heather') for (let i = 0; i < p.poly.length; i++) { const a = p.poly[i], b = p.poly[(i + 1) % p.poly.length], l = len(b[0] - a[0], b[1] - a[1]); for (let d = R.range(2, 14); d < l; d += R.range(4, 26)) { const x = mix(a[0], b[0], d / l) + R.range(-1.6, 1.6), z = mix(a[1], b[1], d / l) + R.range(-1.6, 1.6); if (K(x, z) === G.open && !wet(x, z, 1e9)) trees.push({ x, z, kind: 'bush', s: R.range(0.45, 1.0), rot: R.range(0, 6.283), solid: false }); } if (Math.abs(a[0]) > 105 && K(a[0], a[1]) === G.open && !wet(a[0], a[1], 1e9) && R.chance(0.6)) { trees.push({ x: a[0], z: a[1], kind: kinds[Math.floor(R.next() * kinds.length)], s: R.range(0.8, 1.15), rot: R.range(0, 6.283), solid: true }); cell(a[0], a[1], G.block); } }
+  const wild = !/snow|sand|mire|forest|desert/.test(spec.biome), rowsOf = paint.map(p => { if (p.t !== 'crop') return 0; let best = 0, an = 0; for (let i = 0; i < p.poly.length; i++) { const a = p.poly[i], b = p.poly[(i + 1) % p.poly.length], l = len(b[0] - a[0], b[1] - a[1]); if (l > best) { best = l; an = Math.atan2(b[1] - a[1], b[0] - a[0]); } } return Math.round(((((an % PI) + PI) % PI) / PI) * 254); }); // which way each field was worked
+
   // ---------- what the ground looks like, over the detailed part
   for (let j = 0; j < sn; j++) for (let i = 0; i < sn; i++) {
-    const x = ((i + 0.5) / sn - 0.5) * span, z = ((j + 0.5) / sn - 0.5) * span, o = (i + j * sn) * 4, w1 = fbm(x / 5, z / 5, 3, 41); let worn = 0, alt = 0, mud = 0, wetK = 0, gh = 1, gt = 0;
-    for (const p of paint) {
+    const x = ((i + 0.5) / sn - 0.5) * span, z = ((j + 0.5) / sn - 0.5) * span, o = (i + j * sn) * 4, w1 = fbm(x / 5, z / 5, 3, 41); let worn = 0, alt = 0, mud = 0, wetK = 0, gh = 1, gt = 0, row = 0, mix2 = 0; if (wild) { const q = fbm(x / 26, z / 26, 3, 61); mix2 = sm(0.04, 0.34, q) - sm(0.1, 0.4, -q); }
+    for (let pi = 0; pi < paint.length; pi++) { const p = paint[pi];
       if (p.t === 'road') { const [d] = lineD(x, z, p.pts), w = (p.w ?? 4) / 2, e = 1 - sm(w * 0.72, w * 1.25, d + w1 * 0.9); worn = Math.max(worn, e); gh = Math.min(gh, 1 - e); }
       else if (p.t === 'river') { const d = lineD(x, z, p.pts)[0] + fbm(x / 9, z / 9, 2, 9) * 1.6, w = p.w / 2; wetK = Math.max(wetK, 1 - sm(w + 1, w + 6, d)); mud = Math.max(mud, (1 - sm(w, w + 4.5, d + w1 * 2)) * 0.9); gh = Math.min(gh, sm(w + 0.5, w + 3, d)); if (d < w + 7 && d > w + 0.5 && noise(x / 11, z / 11, 88) > 0.05) { gt = 4; gh = Math.max(gh, 0.9); } }
       else if (p.t === 'sea') { const d = seaD(p, x, z); worn = Math.max(worn, sm(-34, -16, d + w1 * 8)); wetK = Math.max(wetK, sm(-3, 6, d)); gh = Math.min(gh, 1 - sm(-32, -20, d + w1 * 8)); }
       else if (p.t === 'mud' || p.t === 'marsh') { const d = polyD(x, z, p.poly) + fbm(x / 12, z / 12, 2, 4) * 5, e = 1 - sm(-3, 3, d); mud = Math.max(mud, e * (0.72 + w1 * 0.8)); wetK = Math.max(wetK, e * (p.t === 'marsh' ? 0.75 : 0.4)); if (p.t === 'marsh' && d < 0) { gt = 4; gh = noise(x / 9, z / 9, 21) > 0.25 ? 0.2 : 0.9; } else gh = Math.min(gh, 1 - e * 0.85); }
-      else if (p.t === 'crop') { const d = polyD(x, z, p.poly) + w1 * 0.8; if (d < 0.6) { alt = 1 - sm(-0.6, 0.6, d); gt = crops.indexOf(p.crop); gh = p.crop === 'plough' || p.crop === 'bare' ? 0 : p.crop === 'snow' ? 0.05 : 1; } }
+      else if (p.t === 'crop') { const d = polyD(x, z, p.poly) + w1 * 0.8 + noise(x / 21, z / 21, 51) * 1.5; if (d < 0.6) { alt = 1 - sm(-0.6, 0.6, d); gt = crops.indexOf(p.crop); row = rowsOf[pi]; gh = p.crop === 'plough' || p.crop === 'bare' ? 0 : p.crop === 'snow' ? 0.05 : 1; } else if (d < 4 && wild) mix2 += (1 - sm(1.6, 4, d)) * (w1 > -0.1 ? 1 : -1); }
       else if (p.t === 'wood') { const d = polyD(x, z, p.poly) + fbm(x / 14, z / 14, 2, 6) * 6, e = 1 - sm(-5, 3, d); worn = Math.max(worn, e * 0.35); gh = Math.min(gh, 1 - e * 0.6); }
       else if (p.t === 'trench') { const d = lineD(x, z, p.pts)[0]; const e = 1 - sm(2.5, 6, d + w1 * 1.5); mud = Math.max(mud, e); gh = Math.min(gh, 1 - e); }
       else if (p.t === 'breastwork' && BANK[p.style ?? '']) { const d = lineD(x, z, p.pts)[0]; if (d < 9) { const e = 1 - sm(3.5, 7.5, d + w1 * 1.5); worn = Math.max(worn, e * 0.9); gh = Math.min(gh, 1 - e * 0.9); } }
       else if (p.t === 'house') { const d = len(x - p.at[0], z - p.at[1]) - Math.max(p.w, p.l) * 0.6; const e = 1 - sm(0, 6, d + w1 * 3); worn = Math.max(worn, e * 0.8); gh = Math.min(gh, 1 - e); }
       else if (p.t === 'rough') { if (polyD(x, z, p.poly) < 0) worn = Math.max(worn, 0.35 + w1 * 0.6); } }
     for (const e of edits) if (e.t === 'cut') { const q = 1 - sm(e.w / 2, e.w / 2 + 2, lineD(x, z, e.pts)[0]); worn = Math.max(worn, q * 0.8); gh = Math.min(gh, 1 - q * 0.8); }
-    splat[o] = clamp(worn, 0, 1) * 255; splat[o + 1] = clamp(alt, 0, 1) * 255; splat[o + 2] = clamp(mud, 0, 1) * 255; splat[o + 3] = clamp(wetK, 0, 1) * 255; grass[(i + j * sn) * 2] = clamp(gh, 0, 1) * 255; grass[(i + j * sn) * 2 + 1] = gt; }
-  return { size, span, n, h, kn, kind, far, farN, farSpan, splat, sn, grass, trees, walls, water, roads: paint.filter(p => p.t === 'road').map(p => ({ pts: (p as any).pts, w: (p as any).w ?? 4 })), houses, props, bridges: (paint.filter(p => p.t === 'bridge') as Extract<Paint, { t: 'bridge' }>[]).map(b => ({ from: b.from, to: b.to, w: b.w, style: b.style, rise: b.rise ?? (b.style === 'stone' ? 0.9 : 0.15), ya: Y(...b.from) + 0.06, yb: Y(...b.to) + 0.06 })), bed: Y };
+    splat[o] = clamp(worn, 0, 1) * 255; splat[o + 1] = clamp(alt, 0, 1) * 255; splat[o + 2] = clamp(mud, 0, 1) * 255; splat[o + 3] = clamp(wetK, 0, 1) * 255; const go = (i + j * sn) * 4; grass[go] = clamp(gh, 0, 1) * 255; grass[go + 1] = gt; grass[go + 2] = row; grass[go + 3] = 128 + clamp(mix2, -1, 1) * 127; }
+  return { size, span, n, h, kn, kind, far, farN, farSpan, splat, sn, grass, trees, walls, water, roads: paint.filter(p => p.t === 'road').map(p => ({ pts: (p as any).pts, w: (p as any).w ?? 4 })), houses, props, bridges: (paint.filter(p => p.t === 'bridge') as Extract<Paint, { t: 'bridge' }>[]).map(b => ({ from: b.from, to: b.to, w: b.w, style: b.style, rise: b.rise ?? (b.style === 'stone' ? 0.9 : 0.15), ya: Y(...b.from) + 0.06, yb: Y(...b.to) + 0.06 })) };
 }
