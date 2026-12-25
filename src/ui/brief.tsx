@@ -1,0 +1,33 @@
+import { dateOf, dayNo, recOf } from '../game/daily.ts';
+import { play, ui } from '../game/session.ts';
+import { TROOPS } from '../game/troops.ts';
+import { longDate, longest, session, sheet } from './app.tsx';
+import { Btn, num, round, span, Sym } from './bits.tsx';
+
+export function Head() {
+  const day = ui.day.value; return (
+    <header class="head">
+      <p class="mark">Muster</p>
+      <nav><button type="button" class="link" onClick={() => (sheet.value = 'battles')}>Battles</button><button type="button" class="link" onClick={() => (sheet.value = 'help')}>How to play</button><button type="button" class="link" onClick={() => (sheet.value = 'settings')}>Settings</button></nav>
+      <span class="when">{day ? (day === dayNo() ? longDate(new Date()) : longDate(dateOf(day))) : 'Free play'}</span>
+    </header>);
+}
+const groups = (i: number) => { const s = ui.battle.value.sides[i], g = new Map<string, { kind: any; shot: boolean; n: number; late: boolean; name: string }>(); for (const u of s.units) { const T = TROOPS[u.troop], shot = !!T.shot && !T.shot.close && T.kind === 'foot', name = T.kind === 'crew' ? 'Artillery' : T.kind === 'horse' ? 'Cavalry' : T.kind === 'elephant' ? 'Elephants' : T.kind === 'tank' ? 'Tanks' : shot ? 'Shooters' : 'Foot', k = name + (u.arrive ? 1 : 0), o = g.get(k) ?? { kind: T.kind, shot, n: 0, late: !!u.arrive, name }; o.n += u.men + (u.leader ? 1 : 0); if (!(u.hidden && i !== ui.me.value)) g.set(k, o); } return [...g.values()]; };
+export function Forces() {
+  const b = ui.battle.value, me = ui.me.value, order = [me, ...b.sides.map((_, i) => i).filter(i => i !== me)]; return (
+    <div class="forces">{order.map(i => { const s = b.sides[i], g = groups(i); return (
+      <section key={i}><h3>{s.name}</h3><ul>{g.map(q => <li key={q.name + q.late}><Sym kind={q.kind} shot={q.shot} color={s.color} /><b>{q.kind === 'tank' || q.kind === 'elephant' ? num(q.n) : num(round(q.n * b.men))}</b> <span>{q.name.toLowerCase()}{q.late ? ', on the way' : ''}</span></li>)}</ul></section>); })}</div>);
+}
+export function Brief() {
+  const b = ui.battle.value, p = play(), rec = recOf(ui.day.value, { battle: b.id, side: ui.me.value }), n = rec.tries.length; return (
+    <main class="panel brief">
+      <Head />
+      <h1 class="title" style={{ '--len': longest(b.name) }}>{b.name}</h1>
+      <p class="where">{b.date}. {b.place}.</p>
+      <div class="task"><p>You command {p.who}.</p><h2>{p.task}</h2><p>{p.goal.kind === 'hold' || p.goal.kind === 'last' ? `Hold on for ${span(p.goal.t)}.` : `You have ${span(p.time)}.`}</p></div>
+      <p class="text">{p.brief}</p>
+      <Forces />
+      <p class="note">{b.men > 1 ? `Each figure on the field stands for about ${b.men} soldiers.` : 'Every figure on the field is one soldier.'}</p>
+      <div class="foot"><Btn class="main" onClick={() => session.value!.toPlan()}>{rec.won ? 'Fight it again' : n ? 'Back to your line' : 'Set up your line'}</Btn>{n > 0 && <p>{rec.won ? `Won on attempt ${rec.won}.` : `${n} ${n === 1 ? 'attempt' : 'attempts'} so far.`}</p>}</div>
+    </main>);
+}

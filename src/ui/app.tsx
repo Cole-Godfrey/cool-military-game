@@ -1,0 +1,55 @@
+import { effect, signal } from '@preact/signals';
+import { useEffect, useRef } from 'preact/hooks';
+import { dayNo, dateOf, keep, type Pick, pickFor, save } from '../game/daily.ts';
+import { Input } from '../game/input.ts';
+import { Session, ui } from '../game/session.ts';
+import { Battles } from './battles.tsx';
+import { Brief } from './brief.tsx';
+import { Fight } from './fight.tsx';
+import { Help, Settings } from './help.tsx';
+import { Plan } from './plan.tsx';
+import { Result } from './result.tsx';
+import { Tags } from './tags.tsx';
+
+export const route = signal<{ pick: Pick; day: number | null; n: number }>(first());
+export const sheet = signal<'' | 'battles' | 'help' | 'settings'>('');
+export const session = signal<Session | null>(null);
+export const longDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+function first() { const q = new URLSearchParams(location.search), b = q.get('battle'), t = dayNo(), d = q.get('day'); if (b) return { pick: { battle: b, side: +(q.get('side') ?? 0) }, day: null, n: 0 }; const day = d ? Math.max(1, Math.min(t, +d)) : t; return { pick: pickFor(day), day, n: 0 }; }
+export const go = (pick: Pick, day: number | null) => { sheet.value = ''; route.value = { pick, day, n: route.value.n + 1 }; };
+
+export function App() {
+  const r = route.value, b = ui.battle.value, color = b.sides[ui.me.value]?.color ?? '#c9372c', ph = ui.phase.value;
+  return (
+    <div class="app" style={{ '--army': color }}>
+      <Field key={r.n} />
+      {ph === 'load' && <Loading />}
+      {ph !== 'load' && <Tags />}
+      {ph === 'brief' && <Brief />}
+      {ph === 'plan' && <Plan />}
+      {(ph === 'fight' || ph === 'over') && <Fight />}
+      {ph === 'over' && ui.shown.value && <Result />}
+      {sheet.value === 'battles' && <Battles />}
+      {sheet.value === 'help' && <Help />}
+      {sheet.value === 'settings' && <Settings />}
+    </div>
+  );
+}
+function Field() {
+  const el = useRef<HTMLCanvasElement>(null);
+  useEffect(() => { const s = new Session(el.current!), i = new Input(s, el.current!); session.value = s; (window as any).__s = s; s.open(route.value.pick, route.value.day).then(() => { (window as any).__ready = true; }, e => { ui.error.value = String(e?.message ?? e); console.error(e); }); const stop = effect(() => { const v = ui.sel.value; void v; s.mark(); }); return () => { stop(); i.close(); s.close(); session.value = null; }; }, []);
+  return <canvas class="field" ref={el} />;
+}
+function Loading() {
+  const b = ui.battle.value, day = ui.day.value; return (
+    <div class="load">
+      <div>
+        <h1 class="title" style={{ '--len': longest(b.name) }}>{b.name}</h1>
+        <p>{b.date}. {b.place}.</p>
+        {ui.error.value ? <p class="err">This battle could not be loaded. Your browser needs WebGL 2. <button type="button" class="link" onClick={() => location.reload()}>Try again</button></p> : <div class="bar" role="progressbar" aria-label="Loading" aria-valuenow={Math.round(ui.load.value * 100)}><i style={{ width: `${ui.load.value * 100}%` }} /></div>}
+      </div>
+      <p class="mark">Muster{day ? `, ${longDate(dateOf(day))}` : ''}</p>
+    </div>);
+}
+export const longest = (s: string) => Math.max(...s.split(' ').map(w => w.length), Math.ceil(s.length / 2) - 1);
+if (!save.value.seen) { sheet.value = ''; } void keep;

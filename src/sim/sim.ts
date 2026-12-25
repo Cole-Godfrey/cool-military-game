@@ -9,7 +9,7 @@ export const S = { form: 0, fight: 1, flee: 2, down: 3, dead: 4, gone: 5, stray:
 export const A = { none: 0, ready: 1, hit1: 2, hit2: 3, hit3: 4, block: 5, draw: 6, aim: 7, fire: 8, load: 9, cheer: 10, flee: 11, down: 12, up: 13, brace: 14, throw: 15, rear: 16, serve: 17, light: 18 } as const;
 export const E = { death: 1, arrow: 2, stick: 3, shot: 4, blood: 5, clang: 6, gun: 7, bounce: 8, boom: 9, unit: 10, crash: 11, splash: 12, tank: 13, flat: 14 } as const;
 export const U = { breaks: 1, rallies: 2, fights: 3, gone: 4, arrives: 5, leader: 6, moves: 7, volley: 8 } as const;
-export const ESTRIDE = 9, SNAP = 7;
+export const ESTRIDE = 9, SNAP = 7, USTATE = 15, GSTATE = 6;
 export const PROJ = { arrow: 0, bolt: 1, javelin: 2, stone: 3, ball: 4, shell: 5 } as const;
 
 export interface GunType { name: string; ball: number; can: number; reload: number; range: number; canister: number; shell?: boolean; crew: number; bolt?: boolean; spread: number; rapid?: number }
@@ -427,6 +427,9 @@ export class Sim {
     const left = mine + this.exited[0] / Math.max(1, this.men0[0]); if (left < 0.1) return end(false, 'army'); if (t >= this.setup.time) return end(false, 'time');
   }
 
+  // one row per unit for the screens: alive, ready, fleeing, kills, morale, flags, centre x and z, facing, half width, half depth, gap to the enemy, share in contact, ammunition left, killed
+  unitState(out: Float32Array) { let o = 0; for (const u of this.units) { const L = u.leader; out[o] = u.alive; out[o + 1] = u.ready; out[o + 2] = u.fleeing; out[o + 3] = u.kills; out[o + 4] = u.mor; out[o + 5] = (u.broken ? 1 : 0) + (this.st[u.first] === S.wait ? 2 : 0) + (u.speed > 0.3 ? 4 : 0) + (u.charging ? 8 : 0) + (L >= 0 && this.st[L] < S.dead ? 16 : 0) + u.side * 32; out[o + 6] = u.cx; out[o + 7] = u.cz; out[o + 8] = u.face; out[o + 9] = u.hw; out[o + 10] = u.hd; out[o + 11] = u.near; out[o + 12] = u.contact; out[o + 13] = u.T.shot ? u.ammo / (u.T.shot.ammo * u.n0) : 0; out[o + 14] = u.lost; o += USTATE; } }
+  gunState(out: Float32Array) { let o = 0; for (const g of this.guns) { out[o] = g.x; out[o + 1] = g.z; out[o + 2] = g.yaw; out[o + 3] = g.fired; out[o + 4] = g.live ? 1 : 0; out[o + 5] = this.units[g.unit].i; o += GSTATE; } }
   // position, heading and pose of everyone, ready to hand to the renderer
   snapshot(out: Float32Array) { for (let i = 0, o = 0; i < this.n; i++, o += SNAP) { out[o] = this.x[i]; out[o + 1] = this.z[i]; out[o + 2] = this.yaw[i]; out[o + 3] = this.st[i] + this.act[i] * 8 + this.mounted[i] * 256 + this.wpn[i] * 1024 + this.sd[i] * 2048 + (this.ammo[i] > 0 ? 16384 : 0) + (this.slot[i] >= 0 && this.slot[i] < this.units[this.un[i]].files ? 32768 : 0); out[o + 4] = this.actT[i]; out[o + 5] = this.hp[i]; out[o + 6] = this.aim[i]; } }
 }

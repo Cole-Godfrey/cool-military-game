@@ -12,7 +12,7 @@ import { biomeOf, groundTextures, groundUniforms, hillShade, lin, rgba8, Sky, Te
 import { Forest, Grass } from './plants.ts';
 
 export class World {
-  frame: Frame; army!: Army; terrain!: Terrain; sky!: Sky; grass!: Grass; forest!: Forest; fx!: Fx; time = 0; private dirty = false; private dirtyT = 0; private state!: Uint8Array;
+  frame: Frame; army!: Army; terrain!: Terrain; sky!: Sky; grass!: Grass; forest!: Forest; fx!: Fx; guns: { set(g: Float32Array, reset: boolean): void } | null = null; time = 0; private dirty = false; private dirtyT = 0; private state!: Uint8Array;
   constructor(canvas: HTMLCanvasElement, public battle: Battle, public field: Field, public quality = 1) { this.frame = new Frame(canvas, quality); }
   height = (x: number, z: number): number => { const f = this.field, e = f.span / 2 - 0.01; if (x < e && x > -e && z < e && z > -e) { const s = (f.n - 1) / f.span, u = (x + f.span / 2) * s, v = (z + f.span / 2) * s, i = Math.min(f.n - 2, u | 0), j = Math.min(f.n - 2, v | 0), a = u - i, b = v - j, p = i + j * f.n, h = f.h; return (h[p] * (1 - a) + h[p + 1] * a) * (1 - b) + (h[p + f.n] * (1 - a) + h[p + f.n + 1] * a) * b; } const N = f.farN, u = Math.max(0, Math.min(N - 1.01, (x / f.farSpan + 0.5) * (N - 1))), v = Math.max(0, Math.min(N - 1.01, (z / f.farSpan + 0.5) * (N - 1))), i = u | 0, j = v | 0, p = i + j * N, k = f.far; return (k[p] * (1 - u + i) + k[p + 1] * (u - i)) * (1 - v + j) + (k[p + N] * (1 - u + i) + k[p + N + 1] * (u - i)) * (v - j); };
   async load(sides: SideSpec[], tick: (f: number) => void = () => {}) {
@@ -40,7 +40,8 @@ export class World {
     for (const d of y.fallen.down) { f.pool(d.x, d.z, 0.3 + f.r() * 0.45); this.stain(d.x, d.z, 0.9, 1, 60); } y.fallen.down.length = 0; this.dirtyT += dt; if (this.dirty && this.dirtyT > 0.25) { this.dirty = false; this.dirtyT = 0; this.frame.shared.uState.value.needsUpdate = true; } }
   reset(snap: Float32Array) { this.army.reset(snap); this.fx.clear(); this.state.fill(0); this.frame.shared.uState.value.needsUpdate = true; }
   update(alpha: number, dt: number) { this.time += dt; this.army.update(alpha, this.time, dt); if (dt > 0.001) this.wear(dt); this.fx.update(this.time); }
-  draw(dt: number) { this.frame.height = Math.max(2, this.frame.cam.position.y - this.height(this.frame.cam.position.x, this.frame.cam.position.z)); this.frame.render(this.time, dt); }
+  clock = 0;
+  draw(dt: number) { this.clock += dt; this.frame.height = Math.max(2, this.frame.cam.position.y - this.height(this.frame.cam.position.x, this.frame.cam.position.z)); this.frame.render(this.clock, dt); }
 }
 export type { Sim };
 export const look = (cam: THREE.PerspectiveCamera, x: number, y: number, z: number, yaw: number, pitch: number) => { cam.position.set(x, y, z); cam.lookAt(x + Math.sin(yaw) * Math.cos(pitch), y + Math.sin(pitch), z + Math.cos(yaw) * Math.cos(pitch)); };
