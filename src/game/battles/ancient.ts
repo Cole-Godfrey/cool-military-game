@@ -123,7 +123,7 @@ export const leuctra: Battle = {
 export const gaugamela: Battle = {
   id: 'gaugamela', name: 'Gaugamela', date: '1 October 331 BC', day: [10, 1], year: -331, place: 'Near Erbil, Iraq', era: 'Wars of Alexander', men: 35,
   field: {
-    size: 520, geo: [36.56, 43.44, 150, 9], relief: 0.12, biome: 'steppe', sky: 'bright', sun: 60, wind: 0.7, weather: 'dust', forest: 0.03, bushes: 1.6, rocks: 0.8,
+    size: 520, geo: [36.56, 43.44, 150, 9], relief: 0.12, biome: 'levant', sky: 'bright', sun: 60, wind: 0.7, weather: 'dust', forest: 0.03, bushes: 1.6, rocks: 0.8,
     edits: [{ t: 'level', at: [0, 20], r: 300, k: 0.8 }, { t: 'tilt', dir: 180, from: 150, to: 260, h: 10 }],
     paint: [
       { t: 'crop', poly: [[-90, 26], [110, 20], [120, 60], [-96, 64]], crop: 'bare' }, { t: 'road', pts: [[-40, -260], [-10, -90], [6, 40], [30, 260]], w: 5 }, { t: 'rough', poly: [[-240, -60], [-190, -70], [-184, 40], [-236, 60]] }, { t: 'rough', poly: [[190, 60], [236, 40], [240, 150], [196, 140]] },

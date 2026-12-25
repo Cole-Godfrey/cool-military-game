@@ -101,7 +101,7 @@ export const hastings: Battle = {
 export const hattin: Battle = {
   id: 'hattin', name: 'Hattin', date: '4 July 1187', day: [7, 4], year: 1187, place: 'Horns of Hattin, Galilee', era: 'The Crusades', men: 18,
   field: {
-    size: 460, geo: [32.799, 35.46, 75, 5], relief: 0.3, biome: 'steppe', sky: 'hot', sun: 40, wind: 0.7, weather: 'ash', forest: 0.05, forestKind: ['olive'], bushes: 4, rocks: 5,
+    size: 460, geo: [32.799, 35.46, 75, 5], relief: 0.3, biome: 'levant', sky: 'hot', sun: 40, wind: 0.7, weather: 'ash', forest: 0.05, forestKind: ['olive'], bushes: 4, rocks: 5,
     edits: [{ t: 'level', at: [0, 20], r: 250, k: 0.8 }, { t: 'hill', at: [70, -30], r: 40, h: 13, flat: 0.2 }, { t: 'hill', at: [118, -50], r: 38, h: 15, flat: 0.2 }, { t: 'tilt', dir: 0, from: 110, to: 230, h: -14 }],
     paint: [
       { t: 'road', pts: [[-20, -230], [-10, -90], [-24, 30], [-10, 230]], w: 5 }, { t: 'rough', poly: [[40, -60], [150, -90], [160, -10], [50, 4]] }, { t: 'crop', poly: [[-170, -80], [-60, -90], [-56, 10], [-180, 20]], crop: 'bare' }, { t: 'crop', poly: [[-150, 60], [-50, 56], [-44, 130], [-160, 136]], crop: 'stubble' }, { t: 'trees', at: [[-190, -150], [-176, 60], [150, 120], [180, 40]], kind: 'olive' },
@@ -197,7 +197,7 @@ export const peipus: Battle = {
 export const ainjalut: Battle = {
   id: 'ainjalut', name: 'Ain Jalut', date: '3 September 1260', day: [9, 3], year: 1260, place: 'Jezreel Valley, Galilee', era: 'Mongol Invasions', men: 18,
   field: {
-    size: 460, geo: [32.55, 35.357, 100, 5], relief: 0.35, biome: 'steppe', sky: 'gold', sun: 60, wind: 0.5, forest: 0.12, forestKind: ['olive', 'cypress'], bushes: 4, rocks: 2.4,
+    size: 460, geo: [32.55, 35.357, 100, 5], relief: 0.35, biome: 'levant', sky: 'gold', sun: 60, wind: 0.5, forest: 0.12, forestKind: ['olive', 'cypress'], bushes: 4, rocks: 2.4,
     edits: [{ t: 'level', at: [0, 20], r: 240, k: 0.8 }, { t: 'ridge', pts: [[118, -210], [106, -110], [118, -10]], w: 56, h: 15 }, { t: 'ridge', pts: [[-118, -210], [-106, -110], [-118, -10]], w: 56, h: 15 }],
     paint: [
       { t: 'river', pts: [[80, -230], [66, -140], [68, -40], [86, 60], [80, 230]], w: 3.4, d: 0.5, shallow: true }, { t: 'road', pts: [[20, -230], [24, -100], [-14, 20], [-20, 230]], w: 5 }, { t: 'wood', poly: [[70, -150], [96, -156], [98, -60], [74, -56]], n: 40, kind: 'olive' }, { t: 'wood', poly: [[-70, -150], [-96, -156], [-98, -60], [-74, -56]], n: 40, kind: 'olive' }, { t: 'crop', poly: [[-90, 30], [-26, 26], [-24, 110], [-100, 116]], crop: 'stubble' },
