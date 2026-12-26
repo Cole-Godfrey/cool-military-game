@@ -198,7 +198,7 @@ export const cannae: Battle = {
   },
   sides: [
     {
-      name: 'Carthage', short: 'Carthage', color: '#6d3f8c', flag: 'carthage', music: 'persia',
+      name: 'Carthage', short: 'Carthage', color: '#6d3f8c', flag: 'carthage', banners: { gaul1: 'gaul', gaul2: 'gaul', num: 'numidia' }, music: 'persia',
       units: [
         mine('iber', 'Iberians', 'iberian', 140, 0, -52, 28, { leader: { name: 'Hannibal', look: 'hannibal' }, note: 'White tunics edged with purple. Hannibal stands among them.' }),
         mine('gaul1', 'Gauls of the Boii', 'gaul', 125, 34, -52, 25), mine('gaul2', 'Gauls of the Insubres', 'gaul', 125, -34, -52, 25),
@@ -249,7 +249,7 @@ export const zama: Battle = {
   },
   sides: [
     {
-      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'rome', music: 'rome',
+      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'rome', banners: { masi: 'numidia' }, music: 'rome',
       units: [
         ...[-52, 0, 52].flatMap((x, i) => [mine('h' + (i + 1), ['Hastati, right', 'Hastati, centre', 'Hastati, left'][i], 'hastatus', 90, x, -50, 18), mine('p' + (i + 1), ['Principes, right', 'Principes, centre', 'Principes, left'][i], 'princeps', 90, x + 26, -70, 18, i === 1 ? { leader: { name: 'Scipio', look: 'centurion' } } : {})]),
         mine('t1', 'Triarii, right', 'triarius', 60, -34, -96, 20), mine('t2', 'Triarii, left', 'triarius', 60, 34, -96, 20),
@@ -267,7 +267,7 @@ export const zama: Battle = {
       },
     },
     {
-      name: 'Carthage', short: 'Carthage', color: '#6d3f8c', flag: 'carthage', music: 'persia',
+      name: 'Carthage', short: 'Carthage', color: '#6d3f8c', flag: 'carthage', banners: { merc2: 'gaul', num: 'numidia' }, music: 'persia',
       units: [
         theirs('el1', 'First elephants', 'elephantpunic', 4, -58, 40, 4, charge(at(5), [-26, -110])), theirs('el2', 'Second elephants', 'elephantpunic', 4, -20, 40, 4, charge(at(5), [-26, -110])), theirs('el3', 'Third elephants', 'elephantpunic', 4, 20, 40, 4, charge(at(5), [26, -110])), theirs('el4', 'Fourth elephants', 'elephantpunic', 4, 58, 40, 4, charge(at(5), [26, -110])),
         theirs('merc1', 'Ligurian mercenaries', 'iberian', 110, -28, 60, 28, advance(at(24))), theirs('merc2', 'Gallic mercenaries', 'gaul', 110, 28, 60, 28, advance(at(24))),
@@ -356,7 +356,7 @@ export const alesia: Battle = {
   },
   sides: [
     {
-      name: 'Caesar\'s legions', short: 'Rome', color: '#a8322c', flag: 'legion', music: 'rome',
+      name: 'Caesar\'s legions', short: 'Rome', color: '#a8322c', flag: 'legion', banners: { x: 'legion:X', l7: 'legion:VII', l9: 'legion:IX', l11: 'legion:XI', l12: 'legion:XII', l13: 'legion:XIII', germ: 'germania', aux: 'rome' }, music: 'rome',
       units: [
         mine('x', 'Tenth Legion', 'legion', 100, 0, -4, 25, { leader: { name: 'Caesar', look: 'centurion' }, note: 'He wears a red cloak so everyone can see where he is.' }),
         mine('l7', 'Seventh Legion', 'legion', 95, -90, 30, 32), mine('l9', 'Ninth Legion', 'legion', 95, 0, 30, 32), mine('l11', 'Eleventh Legion', 'legion', 95, 90, 28, 32),
@@ -426,7 +426,7 @@ export const teutoburg: Battle = {
       },
     },
     {
-      name: 'Legions of Varus', short: 'Rome', color: '#a8322c', flag: 'legion', music: 'rome',
+      name: 'Legions of Varus', short: 'Rome', color: '#a8322c', flag: 'legion', banners: { l17: 'legion:XVII', l18: 'legion:XVIII', l19: 'legion:XIX', aux: 'rome' }, music: 'rome',
       units: [
         theirs('cav', 'Cavalry scouts', 'eques', 40, 118, 28, 8, { face: 90 }, hold(at(1), [206, 32])), theirs('l17', 'Seventeenth Legion', 'legion', 110, 84, 27, 8, { face: 90 }, advance(at(1), [200, 32])), theirs('l18', 'Eighteenth Legion', 'legion', 110, 30, 32, 8, { face: 90, leader: { name: 'Varus', look: 'centurion' } }, advance(at(1), [200, 32])),
         theirs('l19', 'Nineteenth Legion', 'legion', 110, -50, 32, 8, { face: 90 }, advance(at(1), [200, 32])), theirs('aux', 'Gallic auxiliaries', 'auxilia', 100, -104, 27, 8, { face: 90 }, advance(at(1), [200, 32])), theirs('rear', 'Rearguard', 'legion', 90, -156, 31, 8, { face: 90 }, advance(at(1), [200, 32])),
@@ -458,7 +458,7 @@ export const watling: Battle = {
   },
   sides: [
     {
-      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'legion', music: 'rome',
+      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'legion', banners: { l1: 'legion:XIV', l2: 'legion:XIV', l3: 'legion:XX', l4: 'legion:XX', a1: 'rome', a2: 'rome' }, music: 'rome',
       units: [
         mine('l1', 'First Cohort', 'legion', 100, 0, -20, 25, { leader: { name: 'Suetonius', look: 'centurion' } }), mine('l2', 'Fourteenth Legion', 'legion', 100, 34, -20, 25), mine('l3', 'Twentieth Legion', 'legion', 100, -34, -20, 25), mine('l4', 'Veterans of the Twentieth', 'legion', 90, 0, -60, 23),
         mine('a1', 'Batavians', 'auxilia', 85, 70, -20, 22), mine('a2', 'Thracian foot', 'auxilia', 85, -70, -20, 22), mine('c1', 'Gallic horse', 'eques', 50, 104, -12, 13), mine('c2', 'Spanish horse', 'eques', 50, -104, -12, 13),
@@ -510,7 +510,7 @@ export const trasimene: Battle = {
   },
   sides: [
     {
-      name: 'Carthage', short: 'Carthage', color: '#6d3f8c', flag: 'carthage', music: 'persia',
+      name: 'Carthage', short: 'Carthage', color: '#6d3f8c', flag: 'carthage', banners: { g1: 'gaul', g2: 'gaul', g3: 'gaul', num: 'numidia', hh: 'gaul' }, music: 'persia',
       units: [
         mine('afr', 'African veterans', 'libyan', 140, 196, 56, 28, { face: 270, note: 'They wear the armour of the last two Roman armies.' }),
         mine('ib', 'Iberians', 'iberian', 140, 136, -34, 28, { leader: { name: 'Hannibal', look: 'hannibal' }, note: 'Hannibal lost the sight of one eye crossing the marshes this spring. He rode the last elephant.' }),
@@ -583,7 +583,7 @@ export const carrhae: Battle = {
       },
     },
     {
-      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'rome', music: 'rome',
+      name: 'Rome', short: 'Rome', color: '#a8322c', flag: 'rome', banners: { pub: 'gaul' }, music: 'rome',
       units: [
         theirs('f1', 'Front of the square, left', 'legionmail', 150, 34, 38, 34, hold()), theirs('f2', 'Front of the square, right', 'legionmail', 150, -34, 38, 34, { leader: { name: 'Marcus Licinius Crassus', look: 'centurion' }, note: 'He is sixty-two and has wanted a triumph for twenty years.' }, hold()),
         theirs('s1', 'Left side of the square', 'legionmail', 150, 76, 80, 34, { face: 90 }, hold()), theirs('s2', 'Right side of the square', 'legionmail', 150, -76, 80, 34, { face: 270 }, hold()),

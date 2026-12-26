@@ -14,7 +14,7 @@ export interface Play {
   best?: Plan;                 // how it was really won, used for testing and the replay
   past?: Plan;                 // the same before any tuning, which the other side keeps to
 }
-export interface BattleSide extends SideSpec { play?: Play; flag: string; music?: string }
+export interface BattleSide extends SideSpec { play?: Play; flag: string; banners?: Record<string, string>; music?: string } // banners: units with colours of their own
 export interface Battle {
   id: string; name: string; date: string; day?: [number, number]; year: number; place: string;
   men: number;                 // soldiers each figure stands for

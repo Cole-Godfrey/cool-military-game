@@ -83,7 +83,6 @@ export interface UnitSpec {
   leader?: { name: string; look: string; horse?: string };
   fixed?: boolean;      // player may not move it
   arrive?: number;      // comes onto the field after this many seconds
-  flag?: string;
   note?: string;
   ai?: Script[];
   hidden?: boolean;     // not shown to the player during setup

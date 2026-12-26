@@ -284,3 +284,10 @@ const tank = (name: string, hull: string, o: Partial<Troop>): Troop => ({ name, 
 Object.assign(TROOPS, {
   mark4: tank('Mark IV tanks', 'v_mark4', { main: 'tank57', hp: 1100, walk: 1.5, run: 1.9 }), t34: tank('T-34 tanks', 'v_t34', { hp: 1000, walk: 4, run: 7.5 }), panzer4: tank('Panzer IV tanks', 'v_pz4', { hp: 950, walk: 3.6, run: 6 }), tiger: tank('Tiger tanks', 'v_tiger', { main: 'tank88', hp: 1700, armour: 0.95, walk: 3, run: 5, skill: 0.8 }), sherman: tank('Sherman tanks', 'v_sherman', { hp: 950, walk: 3.8, run: 6.5 }),
 });
+// contingents that fight like others but dress differently
+const like = (as: string, name: string, looks: string, o: Partial<Troop> = {}): Troop => ({ ...TROOPS[as], name, looks: looks.split(' '), ...o });
+Object.assign(TROOPS, {
+  dutch15: like('british', 'Dutch and Belgian infantry', 'dutch15'), saxon83: like('imperial', 'Saxon infantry', 'saxon83'), bavar83: like('imperial', 'Bavarian infantry', 'bavar83'), bavarian57: like('austrian', 'Bavarian infantry', 'bavarian57'), wurttem57: like('austrian', 'Württemberg infantry', 'wurttem57'),
+  ecossais46: like('jacobite', 'Royal Écossais', 'ecossais46'), piquet46: like('jacobite', 'Irish Piquets', 'piquet46'), greenleg76: like('british76', 'British Legion infantry', 'greenleg76'), fraser76: like('british76', '71st Highlanders', 'fraser76'),
+  legion76: like('legion76', 'British Legion dragoons', 'lightdrag76', { tint: [0x071108] }), ld17: like('legion76', '17th Light Dragoons', 'lightdrag76', { tint: [0x490403] }), dragoon76: like('dragoon76', 'Continental light dragoons', 'conti76', { tint: undefined }), baratgun: like('usgun12', 'Baratarian gunners', 'barat12'),
+});

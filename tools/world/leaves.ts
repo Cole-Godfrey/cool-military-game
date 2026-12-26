@@ -74,3 +74,12 @@ export function frond(col: string[], side: number, R: Rand): Buffer {
   for (const e of set) { const [x, y] = rib(e.t), L = S * 0.43 * Math.sin(Math.PI * Math.min(1, e.t * 0.8 + 0.2)) ** 0.7 * R.r(0.9, 1.04), a0 = e.q * (66 - e.t * 44 + R.r(-5, 5)) * D, bend = e.q * R.r(0.12, 0.42), old = Math.max(0, Math.min(1, (0.16 - e.t) * 6 + R.r(-0.3, 0.25))), k = (0.66 + 0.5 * e.z) * R.r(0.9, 1.1), c0 = cols[Math.floor(R.n() ** 1.6 * cols.length)], c = c0.map((v, i) => (v * (1 - old) + dry[i] * old) * k); let px = x, py = y, a = a0; const N = 7; for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N, w = (t: number) => Math.max(1, S * 0.0125 * Math.min(1, t * 6 + 0.35) * (1 - t) ** 0.55), nx = px + (Math.sin(a) * L) / N, ny = py - (Math.cos(a) * L) / N, tip = i === N - 1 && old < 0.4 ? 0.9 : 1; cv.line(px, py, nx, ny, w(t0), w(t1), c.map((v, q) => (tip < 1 ? v * 0.7 + dry[q] * 0.3 : v)), 0.17); px = nx; py = ny; a += bend / N; } }
   for (let i = 0; i < 30; i++) { const [x, y] = rib(i / 30), [X, Y] = rib((i + 1) / 30), w = (t: number) => S * (0.013 - 0.0105 * t); cv.line(x, y, X, Y, w(i / 30), w((i + 1) / 30), hex('#9a9458').map(v => v * 0.95), 0.12); } return half(cv, side);
 }
+// leafless winter twigs: crooked, forking and thin, with a bud now and then
+export function twigs(col: string[], metres: number, side: number, R: Rand): Buffer {
+  const S = side * 2, cv = new Canvas(S), px = S / metres, D = Math.PI / 180, cols = col.map(hex), jobs: { z: number; f: () => void }[] = [];
+  const go = (x: number, y: number, a: number, L: number, w: number, lv: number) => {
+    const n = Math.max(3, Math.round(L / (0.055 * px))), z = R.n() * 0.5 + (lv ? 0 : 0.5), c = cols[Math.floor(R.n() * cols.length)].map(v => v * (0.72 + 0.4 * z) * R.r(0.88, 1.12)); let at = a, q = R.n() < 0.5 ? 1 : -1;
+    for (let i = 0; i < n; i++) { at += R.r(-13, 13) * D - at * 0.05; const x0 = x, y0 = y, x1 = x + (Math.sin(at) * L) / n, y1 = y - (Math.cos(at) * L) / n, w0 = w * (1 - (i / n) * 0.6), w1 = w * (1 - ((i + 1) / n) * 0.6); jobs.push({ z, f: () => cv.line(x0, y0, x1, y1, Math.max(2.4, w0), Math.max(2.2, w1), c, 0.22) }); x = x1; y = y1; if (lv < 3 && i + 1 < n && (i > 1 || lv) && R.n() < [0.62, 0.5, 0.36][lv]) { go(x, y, at + q * R.r(24, 52) * D, L * R.r(0.42, 0.7) * (1 - (i / n) * 0.4), w * 0.6, lv + 1); q = -q; } }
+  };
+  go(S / 2, S * 0.99, R.r(-6, 6) * D, S * 0.74, 0.017 * px, 0); jobs.sort((a, b) => a.z - b.z); for (const j of jobs) j.f(); return half(cv, side);
+}

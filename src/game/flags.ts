@@ -2,7 +2,7 @@
 export type FlagStyle = 'square' | 'vexillum' | 'gonfalon' | 'nobori' | 'tug' | 'guidon' | 'none';
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 interface Pen { g: Ctx; w: number }
-interface Flag { style: FlagStyle; draw: (p: Pen) => void }
+interface Flag { style: FlagStyle; draw: (p: Pen, a: string[]) => void } // a: what follows the name, as in "legion:XIX"
 const TAU = Math.PI * 2;
 export const CLOTH: Record<FlagStyle, [number, number]> = { square: [1.45, 1.2], vexillum: [0.72, 0.8], gonfalon: [1.35, 1.0], nobori: [0.58, 1.95], tug: [0.5, 0.95], guidon: [1.1, 0.72], none: [1.4, 1] }; // metres
 
@@ -45,6 +45,19 @@ const crown = (c: string) => (p: Pen) => { poly(p, c, [[14, 74], [8, 34], [28, 5
 const hair = (c: string, d: string) => (p: Pen) => { p.g.clearRect(0, 0, p.w, 100); let s = 7; const R = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 150; i++) { const x = p.w * (0.34 + R() * 0.32), e = p.w * (0.08 + R() * 0.84), l = 62 + R() * 36; line(p, R() < 0.6 ? c : d, 1.6 + R() * 1.4, `M${x} 6 C${x} 34 ${e} 40 ${e + (R() - 0.5) * 10} ${l}`); } box(p, '#b8923e', p.w * 0.26, 0, p.w * 0.48, 7); };
 const feathers = (cs: string[]) => (p: Pen) => { p.g.clearRect(0, 0, p.w, 100); cs.forEach((c, i) => { const y = 6 + i * (90 / cs.length); p.g.save(); p.g.translate(p.w * 0.12, y); p.g.rotate(0.32 + (i % 3) * 0.1); disc(p, c, p.w * 0.38, 0, p.w * 0.38, 5.4); line(p, '#2a221c', 1, `M0 0 L${p.w * 0.76} 0`); disc(p, '#2a221c', p.w * 0.68, 0, p.w * 0.08, 4.6); p.g.restore(); }); };
 
+const horse = (c: string) => (p: Pen) => { disc(p, c, 54, 46, 25, 12); poly(p, c, [[36, 38], [22, 20], [30, 16], [46, 36], [44, 52]]); poly(p, c, [[31, 14], [8, 26], [10, 33], [28, 28]]); poly(p, c, [[27, 17], [30, 7], [33, 16]]); line(p, c, 6, 'M36 54 L22 62 L16 76 M42 56 L36 72 L26 80 M72 54 L82 66 L94 72 M66 56 L72 72 L84 82'); line(p, c, 5, 'M78 42 C90 38 96 46 98 58'); };
+const inbox = (p: Pen, x: number, y: number, w: number, h: number, f: (q: Pen) => void) => { p.g.save(); p.g.beginPath(); p.g.rect(x, y, w, h); p.g.clip(); p.g.translate(x, y); p.g.scale(h / 100, h / 100); f({ g: p.g, w: (w * 100) / h }); p.g.restore(); };
+const company = (p: Pen) => { for (let i = 0; i < 13; i++) box(p, i & 1 ? '#ece6d8' : '#a92b34', 0, (i * 100) / 13, p.w, 100 / 13 + 0.4); inbox(p, 0, 0, p.w * 0.45, 53.8, q => jack(q, false)); };
+const ragged = (p: Pen, ground: string) => { fill(p, ground); saltire(p, '#b02c28', 11); p.g.lineCap = 'butt'; for (let t = 0.12; t < 0.95; t += 0.115) for (const s of [1, -1]) { const x = p.w * (s > 0 ? t : 1 - t), y = 100 * t; line(p, '#b02c28', 5, `M${x - 6 * s} ${y + 8} L${x + 6 * s} ${y - 8}`); } };
+const lilies = (p: Pen, c = '#e8bd46') => { fill(p, '#2c4a8e'); for (const [x, y] of [[0.26, 30], [0.74, 30], [0.5, 72]]) at(p, p.w * x, y, 0.4, lis(c)); };
+const label = (p: Pen, c: string, h = 100, w = p.w) => { box(p, c, 0, h * 0.09, w, h * 0.06); for (const x of [0.2, 0.5, 0.8]) box(p, c, w * x - h * 0.045, h * 0.09, h * 0.09, h * 0.21); };
+const quarters = (p: Pen, a: string, b: string) => { const w = p.w / 2; box(p, a, 0, 0, w, 50); box(p, b, w, 0, w + 1, 50); box(p, b, 0, 50, w, 50); box(p, a, w, 50, w + 1, 50); };
+const royal = (p: Pen) => { quarters(p, '#2c4a8e', '#ab2526'); const w = p.w / 2; for (const [X, Y] of [[0, 0], [w, 50]]) for (const [x, y] of [[0.3, 0.3], [0.7, 0.3], [0.5, 0.72]]) at(p, X + w * x, Y + 50 * y, 0.19, lis('#e8bd46')); for (const [X, Y] of [[w, 0], [0, 50]]) for (const y of [10, 25, 40]) at(p, X + w / 2, Y + y, 0.15, q => { q.g.scale(1.5, 1); q.g.translate(-17, 0); lion('#e8bd46')(q); }); };
+const eyes = (p: Pen, c: string, g: string, x: number, y: number, r: number) => { for (const [a, b] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const X = x + a * r * 1.1, Y = y + b * r * 0.95, d = (k: number, f: string) => poly(p, f, [[X, Y - k * 0.87], [X + k, Y], [X, Y + k * 0.87], [X - k, Y]]); d(r, c); d(r * 0.37, g); } };
+const zigzag = (p: Pen, c: string, x: number, w: number, n = 9) => { let d = `M${x - w} -4`; for (let i = 0; i <= n; i++) d += ` L${x + (i & 1 ? -w : w)} ${(i + 0.5) * (104 / n) - 2}`; p.g.save(); p.g.lineJoin = 'miter'; p.g.strokeStyle = c; p.g.lineWidth = 4.6; p.g.stroke(new Path2D(d)); p.g.restore(); };
+const plum = (p: Pen, c: string, x: number, y: number, r: number) => { for (let i = 0; i < 5; i++) disc(p, c, x + Math.sin((i * TAU) / 5) * r * 0.62, y - Math.cos((i * TAU) / 5) * r * 0.62, r * 0.36); disc(p, c, x, y, r * 0.2); };
+const W = '#efe9db', K = '#22201f';
+
 export const FLAGS: Record<string, Flag> = {
   // ----- ancient
   athens: { style: 'vexillum', draw: p => { fill(p, '#2f5fae'); at(p, p.w / 2, 50, 0.72, owl('#f0ead9', '#2f5fae')); } },
@@ -54,7 +67,8 @@ export const FLAGS: Record<string, Flag> = {
   macedon: { style: 'vexillum', draw: p => { fill(p, '#5b2d6e'); star(p, '#e8c25e', p.w / 2, 50, 38, 16, 0.42); disc(p, '#5b2d6e', p.w / 2, 50, 13); disc(p, '#e8c25e', p.w / 2, 50, 10); } },
   porus: { style: 'gonfalon', draw: p => { fill(p, '#c97f28'); border(p, '#7a2418', 7); at(p, p.w / 2, 52, 0.76, elephant('#5e1f16', '#f0e2c0')); } },
   rome: { style: 'vexillum', draw: p => { fill(p, '#97211f'); border(p, '#dfb654', 5); text(p, '#e8c25e', 'SPQR', p.w / 2, 52, 34, undefined, 700, p.w * 0.78); } },
-  legion: { style: 'vexillum', draw: p => { fill(p, '#97211f'); border(p, '#dfb654', 5); at(p, p.w / 2, 38, 0.52, eagle('#e8c25e')); text(p, '#e8c25e', 'LEG X', p.w / 2, 78, 22, undefined, 700, p.w * 0.7); } },
+  legion: { style: 'vexillum', draw: (p, a) => { fill(p, '#97211f'); border(p, '#dfb654', 5); at(p, p.w / 2, a[0] ? 38 : 50, a[0] ? 0.52 : 0.72, eagle('#e8c25e')); if (a[0]) text(p, '#e8c25e', `LEG ${a[0]}`, p.w / 2, 79, 20, undefined, 700, p.w * 0.74); } },
+  numidia: { style: 'gonfalon', draw: p => { fill(p, '#c9a46a'); at(p, p.w / 2, 50, 0.86, horse('#3a2a20')); } },
   carthage: { style: 'vexillum', draw: p => { fill(p, '#efe5cf'); border(p, '#6d2a5e', 6); poly(p, '#6d2a5e', [[p.w / 2, 40], [p.w * 0.76, 84], [p.w * 0.24, 84]]); box(p, '#6d2a5e', p.w * 0.2, 37, p.w * 0.6, 6); line(p, '#6d2a5e', 5, `M${p.w * 0.21} 40 L${p.w * 0.21} 30 M${p.w * 0.79} 40 L${p.w * 0.79} 30`); disc(p, '#6d2a5e', p.w / 2, 24, 10); } },
   parthia: { style: 'gonfalon', draw: p => { fill(p, '#7a1f45'); border(p, '#dcb55a', 6); star(p, '#e8c464', p.w / 2, 40, 24, 8, 0.42); crescent(p, '#e8c464', p.w / 2, 66, 21, Math.PI / 2, 0.8, 0.36); } },
   han: { style: 'nobori', draw: p => { fill(p, '#a2261f'); border(p, '#1e1a1a', 4); text(p, '#f1e3c0', '漢', p.w / 2, 30, 27, HAN, 700); } },
@@ -77,9 +91,57 @@ export const FLAGS: Record<string, Flag> = {
   scotland: { style: 'gonfalon', draw: p => { fill(p, '#2a5c9e'); saltire(p, '#f0ecdf', 18); } },
   bruce: { style: 'gonfalon', draw: p => { fill(p, '#e2b340'); border(p, '#b02a26', 4); at(p, p.w / 2, 54, 0.8, lion('#b02a26'), 0.95); } },
   england: { style: 'gonfalon', draw: p => { fill(p, '#ab2526'); for (const y of [20, 50, 80]) at(p, p.w / 2, y, 0.33, q => { q.g.scale(1.5, 1); q.g.translate(-17, 0); lion('#e8bd46')(q); }); } },
-  henry: { style: 'gonfalon', draw: p => { const w = p.w / 2; box(p, '#2c4a8e', 0, 0, w, 50); box(p, '#ab2526', w, 0, w, 50); box(p, '#ab2526', 0, 50, w, 50); box(p, '#2c4a8e', w, 50, w, 50); for (const [X, Y] of [[0, 0], [w, 50]]) for (const [x, y] of [[0.3, 0.3], [0.7, 0.3], [0.5, 0.72]]) at(p, X + w * x, Y + 50 * y, 0.19, lis('#e8bd46')); for (const [X, Y] of [[w, 0], [0, 50]]) for (const y of [10, 25, 40]) at(p, X + w / 2, Y + y, 0.17, q => { q.g.scale(1.8, 1); q.g.translate(-22, 0); lion('#e8bd46')(q); }); } },
-  france: { style: 'gonfalon', draw: p => { fill(p, '#2c4a8e'); for (const [x, y] of [[0.26, 30], [0.74, 30], [0.5, 72]]) at(p, p.w * x, y, 0.4, lis('#e8bd46')); } },
-  // ----- japan, india, mexico
+  henry: { style: 'gonfalon', draw: royal },
+  france: { style: 'gonfalon', draw: p => lilies(p) },
+  hungary: { style: 'gonfalon', draw: p => { fill(p, '#a3271f'); const x = p.w / 2; box(p, W, x - 4.5, 10, 9, 80); box(p, W, x - 16, 22, 32, 9); box(p, W, x - 25, 44, 50, 9); } },
+  templar: { style: 'gonfalon', draw: p => rows(p, ['#1f1d1e', '#f1ecdf']) },
+  hospital: { style: 'gonfalon', draw: p => { fill(p, '#a3231f'); cross(p, '#f1ecdf', 17); } },
+  tripoli: { style: 'gonfalon', draw: p => { fill(p, '#a3231f'); at(p, p.w / 2, 50, 0.84, q => { const c = '#e2b03c'; for (let i = 0; i < 4; i++) { q.g.save(); q.g.translate(50, 50); q.g.rotate((i * TAU) / 4); poly(q, c, [[-4, 0], [-5, -22], [-15, -32], [0, -44], [15, -32], [5, -22], [4, 0]]); poly(q, '#a3231f', [[0, -10], [-1.5, -24], [-8, -32], [0, -38], [8, -32], [1.5, -24]]); for (const [x, y] of [[-17, -33], [0, -47], [17, -33]]) disc(q, c, x, y, 3.4); q.g.restore(); } }); } },
+  georgia: { style: 'gonfalon', draw: p => { fill(p, W); cross(p, '#b0262a', 17); } },
+  moray: { style: 'gonfalon', draw: p => { fill(p, '#2a4f94'); for (const [x, y] of [[0.27, 30], [0.73, 30], [0.5, 72]]) star(p, W, p.w * x, y, 17); } },
+  warenne: { style: 'gonfalon', draw: p => { fill(p, '#e2b340'); const n = 6, w = p.w / n; for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) if ((i + j) & 1) box(p, '#2c4a8e', i * w, j * 20, w + 0.4, 20.4); } },
+  annandale: { style: 'gonfalon', draw: p => { fill(p, '#e2b340'); saltire(p, '#b02a26', 19); box(p, '#b02a26', 0, 0, p.w, 27); } },
+  randolph: { style: 'gonfalon', draw: p => { fill(p, W); const c = '#b02a26'; for (const t of [6, 12]) { p.g.strokeStyle = c; p.g.lineWidth = 2; p.g.strokeRect(t, t, p.w - 2 * t, 100 - 2 * t); } for (const [x, y] of [[0.33, 36], [0.67, 36], [0.5, 68]]) { const X = p.w * x; poly(p, c, [[X - 13, y - 11], [X, y - 7], [X + 13, y - 11], [X + 9, y], [X + 13, y + 11], [X, y + 7], [X - 13, y + 11], [X - 9, y]]); } } },
+  douglas: { style: 'gonfalon', draw: p => { fill(p, W); box(p, '#2a4f94', 0, 0, p.w, 36); for (const x of [0.22, 0.5, 0.78]) star(p, W, p.w * x, 19, 13); } },
+  keith: { style: 'gonfalon', draw: p => { fill(p, W); const w = p.w / 6; for (let i = 0; i < 6; i++) box(p, i & 1 ? '#b02a26' : '#e2b340', i * w, 0, w + 0.5, 36); } },
+  clare: { style: 'gonfalon', draw: p => { fill(p, '#e2b340'); p.g.lineJoin = 'miter'; for (const y of [34, 62, 90]) { p.g.strokeStyle = '#b02a26'; p.g.lineWidth = 12; p.g.beginPath(); p.g.moveTo(-6, y + 14); p.g.lineTo(p.w / 2, y - 22); p.g.lineTo(p.w + 6, y + 14); p.g.stroke(); } } },
+  bohun: { style: 'gonfalon', draw: p => { fill(p, '#2a4f94'); p.g.lineCap = 'butt'; for (const [c, t, o] of [['#e2b340', 3, -15], [W, 13, 0], ['#e2b340', 3, 15]] as [string, number, number][]) { p.g.strokeStyle = c; p.g.lineWidth = t; p.g.beginPath(); p.g.moveTo(-8 + o * 0.6, -8 - o * 0.8); p.g.lineTo(p.w + 8 + o * 0.6, 108 - o * 0.8); p.g.stroke(); } for (const [x, y] of [[0.52, 14], [0.84, 22], [0.84, 52], [0.16, 50], [0.18, 80], [0.5, 88]]) at(p, p.w * x, y, 0.19, lion('#e2b340')); } },
+  york: { style: 'gonfalon', draw: p => { royal(p); label(p, W); } },
+  camoys: { style: 'gonfalon', draw: p => { fill(p, '#e2b340'); box(p, '#ab2526', 0, 0, p.w, 36); for (const x of [0.2, 0.5, 0.8]) disc(p, W, p.w * x, 18, 11); } },
+  erpingham: { style: 'gonfalon', draw: p => { fill(p, '#2f6a42'); shape(p, W, `M${p.w / 2 - 17} 30 h34 v18 q0 18 -17 26 q-17 -8 -17 -26 Z`); for (let i = 0; i < 8; i++) { const a = (i * TAU) / 8, x = p.w / 2 + Math.cos(a) * p.w * 0.38, y = 50 + Math.sin(a) * 38; disc(p, W, x, y, 5, 2.8); disc(p, W, x + 4.6, y - 2.6, 2.2); poly(p, W, [[x - 3, y - 1], [x - 10, y - 2.6], [x - 9, y + 1.6], [x - 2, y + 2]]); poly(p, W, [[x + 2, y - 1], [x - 6, y - 8], [x - 3, y]]); } } },
+  albret: { style: 'gonfalon', draw: p => { quarters(p, '#2c4a8e', '#ab2526'); const w = p.w / 2; for (const [X, Y] of [[0, 0], [w, 50]]) for (const [x, y] of [[0.3, 0.3], [0.7, 0.3], [0.5, 0.72]]) at(p, X + w * x, Y + 50 * y, 0.19, lis('#e8bd46')); } },
+  orleans: { style: 'gonfalon', draw: p => { lilies(p); label(p, W); } },
+  bourbon: { style: 'gonfalon', draw: p => { lilies(p); p.g.strokeStyle = '#b02a26'; p.g.lineWidth = 9; p.g.beginPath(); p.g.moveTo(-6, -6); p.g.lineTo(p.w + 6, 106); p.g.stroke(); } },
+  alencon: { style: 'gonfalon', draw: p => { lilies(p); border(p, '#ab2526', 11); for (let i = 0; i < 5; i++) for (const y of [5.5, 94.5]) disc(p, W, 6 + (i * (p.w - 12)) / 4, y, 3.4); for (const y of [35, 65]) for (const x of [5.5, p.w - 5.5]) disc(p, W, x, y, 3.4); } },
+  bar: { style: 'gonfalon', draw: p => { fill(p, '#2c4a8e'); const c = '#e8bd46'; for (const q of [-1, 1]) { const x = p.w / 2 + q * 9; line(p, c, 9, `M${x} 14 C${x + q * 26} 32 ${x + q * 26} 66 ${x} 84`); poly(p, c, [[x, 82], [x - q * 4, 97], [x + q * 13, 92]]); disc(p, '#2c4a8e', x + q * 3, 18, 1.8); } for (const [x, y] of [[0.1, 18], [0.9, 18], [0.1, 84], [0.9, 84], [0.5, 50]]) { box(p, c, p.w * x - 1.6, y - 7, 3.2, 15); box(p, c, p.w * x - 5, y - 3.4, 10, 3.2); } } },
+  genoa: { style: 'gonfalon', draw: p => { fill(p, W); cross(p, '#b0262a', 15); } },
+  // ----- japan, korea, india, mexico
+  takezaki: { style: 'nobori', draw: p => { fill(p, W); for (const [x, y] of [[0.5, 14], [0.3, 27], [0.7, 27]]) { const X = p.w * x; box(p, K, X - 5.4, y - 5.4, 10.8, 10.8); box(p, W, X - 2, y - 2, 4, 4); } text(p, K, '吉', p.w / 2, 47, 19, HAN, 700); } },
+  kikuchi: { style: 'nobori', draw: p => { fill(p, W); for (const q of [-1, 1]) { const x = p.w / 2 + q * 5.6; shape(p, K, `M${x} 14 C${x + 6} 22 ${x + 5} 44 ${x + 1} 52 L${x + 0.6} 60 L${x - 0.6} 60 L${x - 1} 52 C${x - 5} 44 ${x - 6} 22 ${x} 14 Z`); line(p, W, 0.8, `M${x} 18 L${x} 54`); for (const y of [27, 36, 45]) line(p, W, 1.6, `M${x - 6} ${y + 2} L${x} ${y} L${x + 6} ${y + 2}`); } } },
+  otomo: { style: 'nobori', draw: p => { fill(p, W); const x = p.w / 2; for (const y of [24, 60]) for (const q of [-1, 1]) { shape(p, K, `M${x + q * 1} ${y + 12} C${x + q * 15} ${y + 9} ${x + q * 14} ${y - 11} ${x + q * 3} ${y - 13} C${x + q * 8} ${y - 6} ${x + q * 7} ${y + 4} ${x + q * 1} ${y + 7} Z`); disc(p, K, x + q * 2.6, y - 4, 2); } } },
+  fukushima: { style: 'nobori', draw: p => { fill(p, '#1f1c1d'); zigzag(p, W, p.w * 0.3, p.w * 0.13); zigzag(p, W, p.w * 0.72, p.w * 0.13); } },
+  kuroda: { style: 'nobori', draw: p => rows(p, ['#1f1c1d', W, '#1f1c1d']) },
+  todo: { style: 'nobori', draw: p => { fill(p, '#22345e'); for (const y of [18, 48, 78]) disc(p, W, p.w / 2, y, 11.5); } },
+  ii: { style: 'nobori', draw: p => { fill(p, '#a3201c'); const x = p.w / 2, c = '#e3b84c'; for (const q of [-4.4, 4.4]) { box(p, c, x + q - 1.6, 12, 3.2, 26); box(p, c, x - 12, 25 + q - 1.6, 24, 3.2); } } },
+  hosokawa: { style: 'nobori', draw: p => { fill(p, W); for (const y of [22, 60]) { disc(p, K, p.w / 2, y, 5.4); for (let i = 0; i < 8; i++) disc(p, K, p.w / 2 + Math.cos((i * TAU) / 8) * 9.8, y + Math.sin((i * TAU) / 8) * 9.8, 3); } } },
+  kobayakawa: { style: 'nobori', draw: p => { fill(p, W); const x = p.w / 2; for (const y of [26, 66]) for (const q of [-1, 1]) { line(p, K, 2.4, `M${x - q * 9} ${y + 15} L${x + q * 5} ${y - 9}`); shape(p, K, `M${x + q * 3} ${y - 9} C${x + q * 2} ${y - 20} ${x - q * 9} ${y - 18} ${x - q * 12} ${y - 7} C${x - q * 7} ${y - 13} ${x - q * 2} ${y - 13} ${x + q * 6} ${y - 6} Z`); } } },
+  ukita: { style: 'nobori', draw: p => { fill(p, '#2b4a86'); text(p, W, '兒', p.w / 2, 28, 26, HAN, 700); } },
+  akashi: { style: 'nobori', draw: p => { fill(p, W); for (const y of [24, 62]) { box(p, K, p.w / 2 - 2.6, y - 12, 5.2, 24); box(p, K, p.w / 2 - 10, y - 2.6, 20, 5.2); } } },
+  konishi: { style: 'nobori', draw: p => { fill(p, W); for (const y of [26, 64]) for (let i = 0; i < 4; i++) { p.g.save(); p.g.translate(p.w / 2, y); p.g.rotate((i * TAU) / 4); shape(p, K, 'M-1.4 -1.4 L-2 -7 C-6 -8 -5 -13 0 -12 C5 -13 6 -8 2 -7 L1.4 -1.4 Z'); p.g.restore(); } } },
+  mori: { style: 'nobori', draw: p => { fill(p, '#a3231f'); disc(p, W, p.w / 2, 26, 11.5); } },
+  otani: { style: 'nobori', draw: p => { fill(p, '#2b3f6e'); const x = p.w / 2; for (const y of [26, 62]) for (const q of [-1, 1]) { shape(p, W, `M${x + q * 1.4} ${y + 8} C${x + q * 2} ${y - 4} ${x + q * 5} ${y - 14} ${x + q * 12} ${y - 12} C${x + q * 13} ${y - 5} ${x + q * 9} ${y} ${x + q * 5} ${y + 1} C${x + q * 11} ${y + 3} ${x + q * 9} ${y + 11} ${x + q * 1.4} ${y + 8} Z`); line(p, W, 0.9, `M${x + q * 1.6} ${y + 1} C${x + q * 1} ${y - 6} ${x + q * 2} ${y - 10} ${x + q * 3.4} ${y - 12}`); } } },
+  shimazu: { style: 'nobori', draw: p => { fill(p, W); poly(p, '#1f1c1d', [[p.w, 44], [p.w, 100], [0, 100], [0, 74]]); const x = p.w / 2, y = 24; ring(p, K, x, y, 10.4, 2.2); box(p, K, x - 1.9, y - 9.6, 3.8, 19.2); box(p, K, x - 9.6, y - 1.9, 19.2, 3.8); } },
+  shibata: { style: 'nobori', draw: p => { fill(p, W); const x = p.w / 2; for (const y of [18, 32, 58, 72]) line(p, K, 3.2, `M${x - 11} ${y - 2} C${x - 8} ${y - 8} ${x - 3} ${y - 7} ${x} ${y} C${x + 3} ${y - 7} ${x + 8} ${y - 8} ${x + 11} ${y - 2} M${x} ${y} L${x - 2.6} ${y + 4}`); } },
+  niwa: { style: 'nobori', draw: p => { fill(p, W); const x = p.w / 2; for (const y of [24, 62]) line(p, K, 5, `M${x - 8} ${y - 11} L${x + 8} ${y + 11} M${x + 8} ${y - 11} L${x - 8} ${y + 11}`); } },
+  hashiba: { style: 'nobori', draw: p => { fill(p, '#a3231f'); const x = p.w / 2, c = '#e3b84c'; for (const y of [26, 66]) { disc(p, c, x, y + 6, 8.4); disc(p, c, x, y - 7, 5.2); box(p, c, x - 1.3, y - 16, 2.6, 6); } } },
+  sassa: { style: 'nobori', draw: p => { fill(p, W); eyes(p, K, W, p.w / 2, 26, 6.6); } },
+  maeda: { style: 'nobori', draw: p => { fill(p, W); for (const y of [18, 48, 78]) plum(p, K, p.w / 2, y, 11.5); } },
+  yamagata: { style: 'nobori', draw: p => { fill(p, '#1f1c1d'); for (const y of [24, 62]) { star(p, W, p.w / 2, y, 12, 5, 0.62); star(p, '#1f1c1d', p.w / 2, y, 4.4, 5, 0.4); } } },
+  naito: { style: 'nobori', draw: p => rows(p, [W, '#a3231f', W]) },
+  baba: { style: 'nobori', draw: p => { fill(p, W); zigzag(p, K, p.w * 0.3, p.w * 0.13); zigzag(p, K, p.w * 0.72, p.w * 0.13); } },
+  sanada: { style: 'nobori', draw: p => { fill(p, '#1f1c1d'); for (const x of [0.29, 0.71]) for (const y of [16, 32, 48]) { disc(p, W, p.w * x, y, 5.4); box(p, '#1f1c1d', p.w * x - 1.8, y - 1.8, 3.6, 3.6); } } },
+  yuan: { style: 'gonfalon', draw: p => { fill(p, '#efe3c4'); border(p, '#a2352a', 8); text(p, '#22201f', '元', p.w / 2, 52, 62, HAN, 700); } },
+  goryeo: { style: 'gonfalon', draw: p => { fill(p, '#d9b24c'); border(p, '#2f5f80', 8); text(p, '#22201f', '高麗', p.w / 2, 52, 44, HAN, 700); } },
   shoni: { style: 'nobori', draw: p => { fill(p, '#efe9db'); box(p, '#22201f', 0, 6, p.w, 3.4); box(p, '#22201f', 0, 12, p.w, 3.4); const x = p.w / 2; for (const y0 of [34, 70]) for (const [a, b] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const X = x + a * 6.8, Y = y0 + b * 5.9, d = (r: number, c: string) => poly(p, c, [[X, Y - r * 0.87], [X + r, Y], [X, Y + r * 0.87], [X - r, Y]]); d(6.2, '#22201f'); d(2.3, '#efe9db'); } } },
   oda: { style: 'nobori', draw: p => { fill(p, '#dcae32'); for (const y of [16, 44, 72]) { disc(p, '#1f1b19', p.w / 2, y, 11); box(p, '#dcae32', p.w / 2 - 3.6, y - 3.6, 7.2, 7.2); ring(p, '#dcae32', p.w / 2, y, 8.4, 1); } } },
   takeda: { style: 'nobori', draw: p => { fill(p, '#a8231f'); const x = p.w / 2, d = 6.4; for (const y0 of [22, 62]) for (const [a, b] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const X = x + a * d * 1.12, Y = y0 + b * d * 0.92; poly(p, '#f0e6cc', [[X, Y - d * 0.82], [X + d, Y], [X, Y + d * 0.82], [X - d, Y]]); } } },
@@ -87,18 +149,34 @@ export const FLAGS: Record<string, Flag> = {
   ishida: { style: 'nobori', draw: p => { fill(p, '#efe9db'); [...'大一大万大吉'].forEach((c, i) => text(p, '#22201f', c, p.w * (i & 1 ? 0.3 : 0.7), 14 + (i >> 1) * 15, 13, HAN, 700)); } },
   mughal: { style: 'gonfalon', draw: p => { fill(p, '#2f6a45'); border(p, '#d9b04e', 5); star(p, '#e2b850', p.w * 0.62, 40, 21, 14, 0.62); at(p, p.w * 0.46, 58, 0.6, lion('#f0dfae')); } },
   lodi: { style: 'gonfalon', draw: p => { rows(p, ['#26282c', '#2f6a45']); crescent(p, '#efe6cc', p.w / 2 + 3, 50, 25, -0.4); } },
-  spain: { style: 'square', draw: p => { fill(p, '#efe8d8'); saltire(p, '#b02c28', 11); p.g.lineCap = 'butt'; for (let t = 0.12; t < 0.95; t += 0.115) for (const s of [1, -1]) { const x = p.w * (s > 0 ? t : 1 - t), y = 100 * t; line(p, '#b02c28', 5, `M${x - 6 * s} ${y + 8} L${x + 6 * s} ${y - 8}`); } } },
+  spain: { style: 'square', draw: (p, a) => ragged(p, a[0] ?? '#efe8d8') },
+  cortes: { style: 'square', draw: p => { fill(p, '#efe8d8'); for (const y of [8, 41, 74]) { p.g.fillStyle = '#3a62a0'; p.g.beginPath(); p.g.moveTo(0, y); for (let i = 0; i <= 16; i++) p.g.lineTo((i * p.w) / 16, y + Math.sin(i * 0.98) * 4); for (let i = 16; i >= 0; i--) p.g.lineTo((i * p.w) / 16, y + 16 + Math.sin(i * 0.98) * 4); p.g.closePath(); p.g.fill(); } at(p, p.w / 2, 50, 0.82, q => { box(q, '#b02a26', 42, 4, 16, 92); box(q, '#b02a26', 4, 42, 92, 16); }); } },
+  tlaxcala: { style: 'tug', draw: feathers([W, W, '#b8322c', W, W, '#b8322c', W, W]) },
   mexica: { style: 'tug', draw: feathers(['#2f7a5c', '#3f8f68', '#c0392b', '#2f7a5c', '#e0b34a', '#3f8f68', '#2f7a5c', '#c0392b']) },
   // ----- pike, shot and line
   parliament: { style: 'square', draw: p => { fill(p, '#2f5596'); canton(p); for (const x of [0.52, 0.68, 0.84]) disc(p, '#efebe0', p.w * x, 22, 7); } },
   royalist: { style: 'square', draw: p => { fill(p, '#a12a2c'); canton(p); at(p, p.w * 0.66, 30, 0.34, crown('#e6bd4a')); at(p, p.w * 0.62, 70, 0.5, lion('#e6bd4a')); } },
-  sweden: { style: 'square', draw: p => { fill(p, '#2a5490'); at(p, p.w / 2, 52, 0.8, lion('#e6bd4a'), 0.9); } },
+  sweden: { style: 'square', draw: (p, a) => { fill(p, a[0] ?? '#2a5490'); at(p, p.w / 2, 52, 0.8, lion(a[1] ?? '#e6bd4a'), 0.9); } },
+  saxony: { style: 'square', draw: p => { rows(p, Array.from({ length: 10 }, (_, i) => (i & 1 ? '#1f1c1d' : '#e0b23c'))); line(p, '#3f7a42', 11, `M${p.w * 0.08} 4 C${p.w * 0.42} 26 ${p.w * 0.62} 58 ${p.w * 0.94} 97`); for (let i = 0; i < 5; i++) { const t = 0.14 + i * 0.18, x = p.w * (0.08 + 0.86 * t), y = 4 + 93 * t; disc(p, '#3f7a42', x + 7, y - 9, 5); } } },
+  bavaria: { style: 'square', draw: p => { fill(p, '#efebe0'); const w = p.w / 9, h = 20; for (let i = -6; i < 16; i++) for (let j = 0; j < 5; j++) if ((i + j) & 1) { const x = i * w + j * w * 0.8 - 6, y = j * h; poly(p, '#4f86bd', [[x, y], [x + w, y], [x + w * 1.8, y + h], [x + w * 0.8, y + h]]); } } },
+  wurttemberg: { style: 'square', draw: p => { fill(p, '#e0b23c'); for (const y of [24, 52, 80]) { line(p, '#1f1c1d', 5, `M${p.w * 0.14} ${y + 4} C${p.w * 0.36} ${y + 10} ${p.w * 0.66} ${y + 8} ${p.w * 0.88} ${y - 2}`); for (const x of [0.26, 0.44, 0.62, 0.78]) line(p, '#1f1c1d', 4, `M${p.w * x} ${y + 6} C${p.w * x + 1} ${y - 2} ${p.w * x + 4} ${y - 8} ${p.w * x + 8} ${y - 11}`); } } },
+  lorraine: { style: 'square', draw: p => { fill(p, '#e0b23c'); p.g.strokeStyle = '#a9252a'; p.g.lineWidth = 26; p.g.beginPath(); p.g.moveTo(-10, -8); p.g.lineTo(p.w + 10, 108); p.g.stroke(); for (const t of [0.22, 0.5, 0.78]) at(p, p.w * t, 100 * t, 0.2, eagle('#efebe0'), 0.7); } },
+  whitecross: { style: 'square', draw: (p, a) => { quarters(p, a[0] ?? '#a9252a', a[1] ?? a[0] ?? '#a9252a'); cross(p, '#efebe0', 20); if (a[2]) for (const x of [0.22, 0.78]) for (const y of [20, 80]) at(p, p.w * x, y, 0.22, lis('#e6bd4a')); } },
+  swiss: { style: 'square', draw: p => { const c = ['#a9252a', '#e0b23c', '#2c4a8e']; for (let i = 0; i < 24; i++) { const a = (i * TAU) / 24, b = ((i + 1) * TAU) / 24; poly(p, c[i % 3], [[p.w / 2, 50], [p.w / 2 + Math.cos(a) * 99, 50 + Math.sin(a) * 99], [p.w / 2 + Math.cos(b) * 99, 50 + Math.sin(b) * 99]]); } cross(p, '#efebe0', 20); } },
+  irish: { style: 'square', draw: p => { quarters(p, '#1f1c1d', '#a9252a'); cross(p, '#efebe0', 28); cross(p, '#a9252a', 17); } },
+  appin: { style: 'square', draw: p => { fill(p, '#5d8cc0'); saltire(p, '#e3c04a', 16); } },
+  foot: { style: 'square', draw: (p, a) => { fill(p, a[1]); inbox(p, 0, 0, p.w * 0.36, 36, q => jack(q, !!a[2])); const x = p.w * 0.56, y = 56, dark = ['#efebe0', '#e3c04a', '#d9c08a'].includes(a[1]); for (let i = 0; i < 26; i++) { const t = -1.9 + (i / 25) * (Math.PI * 2 - 2.5) - Math.PI / 2 + 2.45 + Math.PI; disc(p, i % 5 === 2 ? '#b8453a' : '#4f7f44', x + Math.cos(t) * 27, y + Math.sin(t) * 26, 4.4, 3.2); } text(p, dark ? '#6b2c22' : '#ecd9a0', a[0], x, y + 1, 24, undefined, 700, Math.min(42, a[0].length * 14)); } },
+  guards: { style: 'square', draw: p => { fill(p, '#8e1f2e'); at(p, p.w / 2, 30, 0.42, crown('#e6bd4a')); text(p, '#e6bd4a', 'GR', p.w / 2, 68, 34, undefined, 700, p.w * 0.36); } },
+  netherlands: { style: 'square', draw: p => rows(p, ['#b02a30', '#efebe0', '#2c4a8e']) },
+  tricolor: { style: 'square', draw: p => cols(p, ['#26407e', '#efebe0', '#b02a30']) },
+  aigle: { style: 'square', draw: (p, a) => { FLAGS.tricolore.draw({ g: p.g, w: p.w }, ['bare']); ['L’EMPEREUR', 'DES FRANÇAIS', ...a].forEach((t, i, l) => text(p, '#b98a28', t, p.w / 2, 50 + (i - (l.length - 1) / 2) * 11, 10.5, undefined, 700, p.w * [0.34, 0.5, 0.62, 0.46][i])); } },
   empire: { style: 'square', draw: p => { fill(p, '#e0b23c'); at(p, p.w / 2, 51, 0.86, eagle('#1f1c1d', '#a8231f', true)); } },
   poland: { style: 'square', draw: p => { fill(p, '#b02a30'); at(p, p.w / 2, 51, 0.84, eagle('#f0ece0', '#e0b23c')); } },
   ottoman: { style: 'square', draw: p => { fill(p, '#a3241f'); border(p, '#d9b04e', 3.5); crescent(p, '#f0e9d6', p.w * 0.46, 50, 26); star(p, '#f0e9d6', p.w * 0.69, 50, 9, 6, 0.5); } },
   britain: { style: 'square', draw: p => jack(p, false) },
   britain1801: { style: 'square', draw: p => jack(p, true) },
-  eic: { style: 'square', draw: p => { for (let i = 0; i < 13; i++) box(p, i & 1 ? '#ece6d8' : '#a92b34', 0, (i * 100) / 13, p.w, 100 / 13 + 0.4); p.g.save(); p.g.beginPath(); p.g.rect(0, 0, p.w * 0.45, 53.8); p.g.clip(); p.g.scale(0.538, 0.538); jack({ g: p.g, w: (p.w * 0.45) / 0.538 }, false); p.g.restore(); } },
+  eic: { style: 'square', draw: company },
+  grandunion: { style: 'square', draw: company }, // what washington's army flew before the stars
   bengal: { style: 'square', draw: p => { fill(p, '#2a6b48'); border(p, '#d9b04e', 5); crescent(p, '#efe6cc', p.w / 2 - 4, 52, 25, -0.5); star(p, '#efe6cc', p.w / 2 + 17, 38, 8, 8, 0.5); } },
   jacobite: { style: 'square', draw: p => { fill(p, '#a9252a'); box(p, '#f0ece0', p.w * 0.28, 24, p.w * 0.44, 52); } },
   prussia: { style: 'square', draw: p => { fill(p, '#efebe0'); for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) poly(p, '#1f1d1f', [[p.w * x, 100 * y], [p.w * (x ? 0.72 : 0.28), 100 * y], [p.w / 2, 50], [p.w * x, y ? 72 : 28]]); disc(p, '#e08a2c', p.w / 2, 50, 26); at(p, p.w / 2, 51, 0.44, eagle('#1f1d1f')); } },
@@ -106,7 +184,7 @@ export const FLAGS: Record<string, Flag> = {
   newengland: { style: 'square', draw: p => { fill(p, '#a9252a'); box(p, '#efebe0', 0, 0, p.w * 0.46, 50); cross({ g: p.g, w: p.w * 0.46 }, '#a9252a', 0.01); box(p, '#a9252a', p.w * 0.2, 0, p.w * 0.06, 50); box(p, '#a9252a', 0, 22, p.w * 0.46, 7); at(p, p.w * 0.1, 11, 0.2, pine('#2f6a45', '#5a4028')); } },
   continental: { style: 'square', draw: p => stripes(p, 13, (q, w, h) => { for (let i = 0; i < 13; i++) star(q, '#f2ecdc', w / 2 + Math.sin((i * TAU) / 13) * w * 0.34, h / 2 - Math.cos((i * TAU) / 13) * h * 0.36, 4.4); }) },
   hessian: { style: 'square', draw: p => { fill(p, '#e9e4d6'); for (let i = 0; i < 8; i++) { const a = (i * TAU) / 8 + 0.2; poly(p, i & 1 ? '#2f5a98' : '#2f5a98', [[p.w / 2, 50], [p.w / 2 + Math.cos(a) * 99, 50 + Math.sin(a) * 99], [p.w / 2 + Math.cos(a + 0.4) * 99, 50 + Math.sin(a + 0.4) * 99]]); } disc(p, '#dcb44c', p.w / 2, 50, 24); disc(p, '#efebe0', p.w / 2, 50, 20); at(p, p.w / 2, 51, 0.34, lion('#a9252a'), 0.9); } },
-  tricolore: { style: 'square', draw: p => { fill(p, '#efebe0'); poly(p, '#26407e', [[0, 0], [p.w / 2, 0], [0, 50]]); poly(p, '#b02a30', [[p.w, 0], [p.w, 50], [p.w / 2, 0]]); poly(p, '#b02a30', [[0, 100], [0, 50], [p.w / 2, 100]]); poly(p, '#26407e', [[p.w, 100], [p.w / 2, 100], [p.w, 50]]); at(p, p.w / 2, 51, 0.42, eagle('#c79a34')); } },
+  tricolore: { style: 'square', draw: (p, a) => { fill(p, '#efebe0'); poly(p, '#26407e', [[0, 0], [p.w / 2, 0], [0, 50]]); poly(p, '#b02a30', [[p.w, 0], [p.w, 50], [p.w / 2, 0]]); poly(p, '#b02a30', [[0, 100], [0, 50], [p.w / 2, 100]]); poly(p, '#26407e', [[p.w, 100], [p.w / 2, 100], [p.w, 50]]); if (!a[0]) at(p, p.w / 2, 51, 0.42, eagle('#c79a34')); } },
   france1815: { style: 'square', draw: p => { cols(p, ['#26407e', '#efebe0', '#b02a30']); text(p, '#b98a28', 'N', p.w / 2, 52, 44); } },
   russia: { style: 'square', draw: p => { fill(p, '#efebe0'); saltire(p, '#3f7a4a', 24); disc(p, '#e08a2c', p.w / 2, 50, 25); at(p, p.w / 2, 51, 0.44, eagle('#1f1d1f', '#a9252a', true)); } },
   andes: { style: 'square', draw: p => { const x = p.w / 2; box(p, '#efebe0', 0, 0, x, 100); box(p, '#86b6da', x, 0, x + 1, 100); for (let i = 0; i < 16; i++) { const a = (i / 15 - 0.5) * 5 + Math.PI / 2; disc(p, '#3f7a4a', x + Math.cos(a) * 25, 55 + Math.sin(a) * 33, 5, 5); } star(p, '#e2ab38', x, 19, 12, 16, 0.6); p.g.save(); p.g.beginPath(); p.g.ellipse(x, 55, 18, 25, 0, 0, TAU); p.g.clip(); box(p, '#6fa6d2', 0, 0, p.w, 55); box(p, '#f4f0e6', 0, 55, p.w, 45); poly(p, '#7d6a58', [[x - 18, 80], [x - 9, 66], [x - 3, 74], [x + 6, 63], [x + 18, 80]]); p.g.restore(); line(p, '#8a5a3a', 2.4, `M${x} 72 L${x} 40`); disc(p, '#b02a30', x, 38, 5, 6); line(p, '#c99a7a', 4, `M${x - 13} 58 L${x + 13} 58`); } },
@@ -131,8 +209,9 @@ export const FLAGS: Record<string, Flag> = {
   china: { style: 'none', draw: p => { fill(p, '#b0281f'); star(p, '#e8c25e', p.w * 0.3, 36, 21); text(p, '#e8c25e', '八一', p.w * 0.66, 38, 25, HAN, 700); } },
   usa44: { style: 'none', draw: p => { fill(p, '#55603c'); ring(p, '#ece8de', p.w / 2, 50, 38, 6); star(p, '#ece8de', p.w / 2, 51, 34); } },
 };
-export const aspect = (name: string) => { const [w, h] = CLOTH[(FLAGS[name] ?? FLAGS.rome).style]; return w / h; };
-export function drawFlag(g: Ctx, name: string, x: number, y: number, h: number, w = h * aspect(name)) { const f = FLAGS[name] ?? FLAGS.rome; g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.scale(h / 100, h / 100); f.draw({ g, w: (w / h) * 100 }); g.restore(); }
+export const flagOf = (name: string): Flag | undefined => FLAGS[name.split(':')[0]];
+export const aspect = (name: string) => { const [w, h] = CLOTH[(flagOf(name) ?? FLAGS.rome).style]; return w / h; };
+export function drawFlag(g: Ctx, name: string, x: number, y: number, h: number, w = h * aspect(name)) { const f = flagOf(name) ?? FLAGS.rome; g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.scale(h / 100, h / 100); f.draw({ g, w: (w / h) * 100 }, name.split(':').slice(1)); g.restore(); }
 const made = new Map<string, string>();
 // a picture of a flag for the screens
 export function flagUrl(name: string, h = 96): string { const k = name + h; if (!made.has(k)) { const c = document.createElement('canvas'), w = Math.round(h * Math.max(0.8, Math.min(1.45, aspect(name)))); c.width = w; c.height = h; drawFlag(c.getContext('2d')!, name, 0, 0, h, w); made.set(k, c.toDataURL()); } return made.get(k)!; }
