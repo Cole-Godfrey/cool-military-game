@@ -104,7 +104,8 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 26px; border: 0; bord
 
 /* signs over the units */
 .tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
-.tag { position: absolute; left: 0; top: 0; padding: 0; width: 0; height: 0; pointer-events: auto; }
+.tag { position: absolute; left: 0; top: 0; padding: 0; width: 0; height: 0; pointer-events: auto; touch-action: none; user-select: none; -webkit-touch-callout: none; }
+@media (pointer: coarse) { .tag::before { content: ''; position: absolute; left: -19px; top: -25px; width: 38px; height: 32px; } }
 .tag .sym { position: absolute; left: -13px; top: -18px; width: 26px; height: 17.4px; filter: none; }
 .tag i { position: absolute; left: -13px; top: 1px; height: 4px; background: #fff; max-width: 26px; transform-origin: 0 0; }
 .tag i { width: 26px; }
@@ -226,8 +227,10 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 26px; border: 0; bord
   .card { max-height: 44dvh; padding: 13px 14px; } .pick { flex-wrap: wrap; } .pick button { padding: 0 11px; }
   .play { gap: 4px; bottom: calc(var(--gap) + env(safe-area-inset-bottom)); width: calc(100vw - 20px); flex-wrap: wrap; justify-content: center; } .play .btn, .play .pick button { height: 40px; padding: 0 10px; font-size: 14px; } .pause { width: 44px; }
   .feed { bottom: calc(var(--gap) + 100px); } .feed li { font-size: 14px; }
-  .app:has(.result) .score { left: 50%; width: calc(100vw - 20px); }
+  .score { width: calc(100vw - 20px); grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .app:has(.result) .score { left: 50%; width: calc(100vw - 20px); }
+  .score > div { grid-template-columns: 1fr auto; gap: 4px 8px; } .score > div span { grid-row: 2; font-size: 13px; } .score b { grid-area: 1 / 1 / 2 / -1; white-space: nowrap; } .score .us i { grid-area: 2 / 1; } .score .them { grid-template-columns: auto 1fr; } .score .them b { justify-content: flex-end; } .score .them i { grid-area: 2 / 2; }
   .score > div { padding: 7px 10px 8px; font-size: 14px; } .clock { padding: 6px 10px; min-width: 70px; } .clock b { font-size: 18px; }
   .sheet > div { padding: 16px; }
 }
+@media (min-width: 640px) and (max-height: 480px) { .feed { bottom: calc(var(--gap) + 54px); } }
 @media (prefers-reduced-motion: reduce) { .panel, .card, .feed li { animation: none; } * { transition: none !important; } }
