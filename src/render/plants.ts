@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { unpackz } from '../shared/pack.ts';
 import type { Field, Tree } from '../world/field.ts';
 import type { Biome } from './biomes.ts';
-import type { Shared } from './crowd.ts';
+import { once, type Shared } from './crowd.ts';
 import type { Frame } from './frame.ts';
 import { GROUND, HEAD, LIGHT, LIGHT_UNIFORMS, NOISE } from './glsl.ts';
 import { GROUND_LOOK, lin } from './land.ts';
@@ -49,7 +49,7 @@ function tufts(snow: boolean): THREE.Texture {
       if (row === 2 && i % 9 === 0) { g.strokeStyle = 'rgb(74,46,28)'; g.lineWidth = 4.4; g.beginPath(); g.moveTo(tx - lean * 0.05, ty + 27); g.lineTo(tx, ty + 6); g.stroke(); }
       else if (row === 2 && i % 3 === 0) for (let q = 0; q < 34; q++) { const t = R.n(), s = (R.n() - 0.5) * 2; g.strokeStyle = L(tone * (0.8 + R.n() * 0.4), 0.9); g.lineWidth = 1 + R.n(); g.beginPath(); g.moveTo(tx - lean * 0.08 * t, ty + 6 + 38 * t); g.lineTo(tx - lean * 0.08 * t + s * (1.5 + 6 * Math.sin(3 * t)) + lean * 0.06, ty + 38 * t - 7 - R.n() * 7); g.stroke(); }
       if (row === 3) for (let q = 0; q < 9; q++) { const t = 0.35 + R.n() * 0.65; g.fillStyle = L(tone * (0.8 + R.n() * 0.6)); g.beginPath(); g.ellipse(x + lean * t * t + (R.n() - 0.5) * 24, y - h * t, 3 + R.n() * 3, 5 + R.n() * 5, R.n() * 3, 0, 7); g.fill(); } } g.restore(); }
-  const d = g.getImageData(0, 0, S, S), a = new Uint8Array(d.data.buffer.slice(0)); for (let i = 0; i < a.length; i += 4) if (a[i + 3] < 8) { a[i] = 118; a[i + 1] = 118; a[i + 2] = 100; } const t = new THREE.DataTexture(a, S, S, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  const d = g.getImageData(0, 0, S, S), a = new Uint8Array(d.data.buffer.slice(0)); for (let i = 0; i < a.length; i += 4) if (a[i + 3] < 8) { a[i] = 118; a[i + 1] = 118; a[i + 2] = 100; } const t = new THREE.DataTexture(a, S, S, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return once(t);
 }
 
 export class Grass {
@@ -100,7 +100,7 @@ export class Forest {
     const by = new Map<string, Tree[]>(); for (const t of trees) { if (!by.has(t.kind)) by.set(t.kind, []); by.get(t.kind)!.push(t); } this.near = quality > 0.6 ? 42 : 22; this.mid = quality > 0.6 ? 120 : 70;
     await Promise.all([...by].map(async ([kind, list]) => {
       const { meta, a } = await unpackz(await (await fetch(asset(`tree/${kind}.bin`))).arrayBuffer()); const S = 1024, bmp = await createImageBitmap(new Blob([a.img], { type: 'image/avif' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), cv = new OffscreenCanvas(S, S * 2.5), cx = cv.getContext('2d', { willReadFrequently: true })!; cx.drawImage(bmp, 0, 0); bmp.close(); const d = cx.getImageData(0, 0, S, S * 2.5).data, L = new Uint8Array(S * S * 4), n = S * S * 4; for (let i = 0; i < n; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2], y = r * 0.3 + g * 0.59 + b * 0.11, k = g > r ? 0.3 : 0.08; L[i] = r + (y * 1.02 - r) * k; L[i + 1] = (g + (y - g) * k) * 0.96; L[i + 2] = b + (y * 0.86 - b) * k; L[i + 3] = d[n + i]; } // greens a little duller than they were painted
-      const mk = (q: Uint8Array | Uint8ClampedArray, w: number, h: number, wrap: boolean) => { const t = new THREE.DataTexture(q as Uint8Array, w, h, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t; }; const leaf = mk(L, S, S, false), bark = mk(new Uint8Array(d.buffer, n * 2, (S * S * 4) / 2), S, S / 2, true);
+      const mk = (q: Uint8Array | Uint8ClampedArray, w: number, h: number, wrap: boolean) => { const t = new THREE.DataTexture(q as Uint8Array, w, h, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return once(t); }; const leaf = mk(L, S, S, false), bark = mk(new Uint8Array(d.buffer, n * 2, (S * S * 4) / 2), S, S / 2, true);
       const sp: Species = { kind, trees: list, y: Float32Array.from(list, t => this.height(t.x, t.z) - 0.05), top: meta.top, r: meta.r, parts: [] }, bush = meta.h < 2, sh = this.frame.shared;
       const inst = (g: THREE.InstancedBufferGeometry, cap: number) => { g.boundingSphere = big; const t = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), u = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2); t.setUsage(THREE.DynamicDrawUsage); u.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aT', t); g.setAttribute('aU', u); return { t, u }; };
       const face = meta.cross ? new THREE.Vector3(0.12, 0.6, Math.sqrt(new THREE.Color().setRGB(...(meta.mean.map((v: number) => v / 255) as [number, number, number]), THREE.SRGBColorSpace).toArray().reduce((s: number, v: number, q: number) => s + v * [0.3, 0.6, 0.1][q], 0))) : new THREE.Vector3(0.05, 0.3, 0), snow = new THREE.Vector4(this.snow, kind === 'snowpine' ? 0 : this.snow, kind === 'bare' ? 1 : 0, kind === 'snowpine' ? 1 : 0);

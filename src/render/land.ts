@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { Field } from '../world/field.ts';
 import { BIOMES, type Biome } from './biomes.ts';
-import type { Shared } from './crowd.ts';
+import { once, type Shared } from './crowd.ts';
 import { GROUND, HEAD, LIGHT, LIGHT_UNIFORMS, NOISE } from './glsl.ts';
 import { asset } from '../shared/asset.ts';
 
@@ -17,7 +17,7 @@ export async function groundTextures(b: Biome, aniso: number): Promise<[THREE.Da
     for (let i = 0; i < N; i += 4) { A[o + i] = d[i]; A[o + i + 1] = d[i + 1]; A[o + i + 2] = d[i + 2]; A[o + i + 3] = d[N + i + 2]; B[o + i] = d[N + i]; B[o + i + 1] = d[N + i + 1]; B[o + i + 2] = d[N * 2 + i + 1]; B[o + i + 3] = d[N * 2 + i]; }
     const m = [0, 0, 0]; let c = 0; for (let i = 0; i < N; i += 4 * 37) { m[0] += G[d[i]]; m[1] += G[d[i + 1]]; m[2] += G[d[i + 2]]; c++; } mean[k] = m.map(v => v / c);
   }));
-  const mk = (d: Uint8Array, srgb: boolean, aniso: number) => { const t = new THREE.DataArrayTexture(d, S, S, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t; }; return [mk(A, true, aniso), mk(B, false, aniso / 2), mean];
+  const mk = (d: Uint8Array, srgb: boolean, aniso: number) => { const t = new THREE.DataArrayTexture(d, S, S, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return once(t); }; return [mk(A, true, aniso), mk(B, false, aniso / 2), mean];
 }
 // short grass seen from straight above, light on the tips and dark in the gaps
 let turfTex: THREE.Texture | undefined;

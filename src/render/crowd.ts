@@ -87,10 +87,11 @@ function decode(url: string): Promise<{ meta: any; lods: RawLod[] }> {
   return new Promise((ok, no) => { const id = ++asked; open.set(id, [ok, no]); desks[turn++ % desks.length].postMessage({ id, url: new URL(url, location.href).href }); });
 }
 // once a texture or a mesh is on the graphics card, the page does not need its own copy
+export const once = <T extends THREE.Texture>(t: T): T => { t.onUpdate = () => { (t.image as any).data = null; }; return t; };
 const forget = (b: THREE.BufferAttribute) => { b.onUpload(function (this: any) { this.array = null; }); return b; };
 export async function loadModel(url: string, aniso = 4): Promise<{ meta: any; lods: LodMesh[] }> {
   const { meta, lods } = await decode(url); return { meta, lods: lods.map(l => {
-    const tex = (d: Uint8Array, srgb: boolean) => { const t = new THREE.DataTexture(d, l.size, l.size, THREE.RGBAFormat); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; t.onUpdate = () => { (t.image as any).data = null; }; return t; };
+    const tex = (d: Uint8Array, srgb: boolean) => { const t = new THREE.DataTexture(d, l.size, l.size, THREE.RGBAFormat); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return once(t); };
     const g = new THREE.BufferGeometry(); g.setAttribute('position', forget(new THREE.BufferAttribute(l.pos, 3))); g.setAttribute('uv', forget(new THREE.BufferAttribute(l.uv, 2, true))); g.setAttribute('bi', forget(new THREE.BufferAttribute(l.bi, 4))); g.setAttribute('bw', forget(new THREE.BufferAttribute(l.bw, 4, true))); g.setAttribute('vis', forget(new THREE.BufferAttribute(l.vis, 1))); g.setIndex(new THREE.BufferAttribute(l.idx, 1)); return { geo: g, tris: l.tris, map: tex(l.colour, true), nrm: tex(l.normal, false) }; }) };
 }
 
