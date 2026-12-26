@@ -616,7 +616,7 @@ export const panipat: Battle = {
     {
       name: 'Sultanate of Delhi', short: 'Delhi', color: '#8c3a5c', flag: 'lodi', music: 'india',
       units: [
-        theirs('el1', 'First elephants', 'elephantlodi', 4, 0, 54, 4, charge(at(10))), theirs('el2', 'Second elephants', 'elephantlodi', 4, 46, 54, 4, charge(at(12))), theirs('el3', 'Third elephants', 'elephantlodi', 4, -46, 54, 4, charge(at(12))), theirs('ibr', 'Sultan Ibrahim Lodi', 'lodicav', 100, 0, 124, 25, { leader: { name: 'Ibrahim Lodi', look: 'lodicav' }, note: 'He is mean with money and his nobles hate him.' }, charge(at(60))), theirs('c1', 'Lohani Afghans', 'lodicav', 110, 96, 72, 28, charge(at(8))), theirs('c2', 'Farmuli Afghans', 'lodicav', 110, -96, 72, 28, charge(at(8))),
+        theirs('el1', 'First elephants', 'elephantlodi', 4, 0, 54, 4, charge(at(10))), theirs('el2', 'Second elephants', 'elephantlodi', 4, 46, 54, 4, charge(at(12))), theirs('el3', 'Third elephants', 'elephantlodi', 4, -46, 54, 4, charge(at(12))), theirs('ibr', 'Sultan Ibrahim Lodi', 'lodicav', 100, 0, 124, 25, { leader: { name: 'Ibrahim Lodi', look: 'lodicav' }, note: 'He is mean with money and his nobles hate him.' }, charge(at(60))), theirs('ec1', 'Lohani Afghans', 'lodicav', 110, 96, 72, 28, charge(at(8))), theirs('ec2', 'Farmuli Afghans', 'lodicav', 110, -96, 72, 28, charge(at(8))),
         theirs('f1', 'Foot of Delhi', 'lodifoot', 170, 0, 78, 34, advance(at(8))), theirs('f2', 'Foot of Agra', 'lodifoot', 170, 44, 80, 34, advance(at(10))), theirs('f3', 'Foot of Gwalior', 'lodifoot', 170, -44, 80, 34, advance(at(10))), theirs('f4', 'Foot of Mewat', 'lodifoot', 170, 0, 100, 42, advance(at(16))),
       ],
       play: {
@@ -625,8 +625,8 @@ export const panipat: Battle = {
         brief: 'A small army from Kabul has shut itself in between a town and a ditch and is hiding behind carts. You have waited a week and your soldiers are eating the countryside bare. Your elephants have never faced gunpowder, and nobody has told you what it sounds like.',
         tip: 'Do not push everyone at the carts. They only cover the middle.',
         zone: [[-150, 24, 150, 170]],
-        start: { el1: plan(hold()), el2: plan(hold()), el3: plan(hold()), ibr: plan(hold()), c1: plan(hold()), c2: plan(hold()), f1: plan(hold()), f2: plan(hold()), f3: plan(hold()), f4: plan(hold()) },
-        best: { el1: plan(charge(at(40)), 88, 60, 4), el2: plan(charge(at(40)), 110, 60, 4), el3: plan(charge(at(40)), -88, 60, 4), ibr: plan(charge(at(80)), 0, 130, 25), c1: plan(charge(at(30)), 116, 44, 28), c2: plan(charge(at(30)), -116, 44, 28), f1: plan(advance(), 0, 40, 60), f2: plan(advance(), 64, 44, 34), f3: plan(advance(), -64, 44, 34), f4: plan(advance(at(20)), 90, 80, 34) },
+        start: { el1: plan(hold()), el2: plan(hold()), el3: plan(hold()), ibr: plan(hold()), ec1: plan(hold()), ec2: plan(hold()), f1: plan(hold()), f2: plan(hold()), f3: plan(hold()), f4: plan(hold()) },
+        best: { el1: plan(charge(at(40)), 88, 60, 4), el2: plan(charge(at(40)), 110, 60, 4), el3: plan(charge(at(40)), -88, 60, 4), ibr: plan(charge(at(80)), 0, 130, 25), ec1: plan(charge(at(30)), 116, 44, 28), ec2: plan(charge(at(30)), -116, 44, 28), f1: plan(advance(), 0, 40, 60), f2: plan(advance(), 64, 44, 34), f3: plan(advance(), -64, 44, 34), f4: plan(advance(at(20)), 90, 80, 34) },
       },
     },
   ],

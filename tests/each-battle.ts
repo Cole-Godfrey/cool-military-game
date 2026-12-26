@@ -16,8 +16,8 @@ export const checkBattles = (part: number) => BATTLES.filter((_, i) => i % 6 ===
   it('uses troops, looks and flags that exist', () => {
     const bad: string[] = []; for (const s of b.sides) { if (!(s.flag in FLAGS)) bad.push('flag ' + s.flag); for (const u of s.units) { if (!(u.troop in TROOPS)) bad.push('troop ' + u.troop); if (u.leader && !looks.includes(u.leader.look)) bad.push('look ' + u.leader.look); } } expect(bad).toEqual([]);
   });
-  it('gives every unit of an army its own name', () => {
-    const bad: string[] = []; for (const s of b.sides) { const n = s.units.map(u => u.name), d = s.units.map(u => u.id); bad.push(...n.filter((x, i) => n.indexOf(x) !== i), ...d.filter((x, i) => d.indexOf(x) !== i)); } expect(bad).toEqual([]);
+  it('gives every unit its own name and id', () => {
+    const bad: string[] = [], d = b.sides.flatMap(s => s.units.map(u => u.id)); for (const s of b.sides) { const n = s.units.map(u => u.name); bad.push(...n.filter((x, i) => n.indexOf(x) !== i)); } expect([...bad, ...d.filter((x, i) => d.indexOf(x) !== i)]).toEqual([]);
   });
   it('has goals and plans that point at real units and allowed ground', () => {
     const bad: string[] = [], all = b.sides.flatMap(s => s.units.map(u => u.id)); for (const s of b.sides) { const p = s.play; if (!p) continue; const own = s.units.map(u => u.id); if (p.goal.kind === 'kill' && (!all.includes(p.goal.unit) || own.includes(p.goal.unit))) bad.push('kill ' + p.goal.unit); for (const r of p.rules ?? []) if (r.kind === 'keep' && !own.includes(r.unit)) bad.push('keep ' + r.unit);
