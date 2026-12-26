@@ -274,8 +274,8 @@ export const plassey: Battle = {
         brief: 'You have 3,000 men in a mango orchard with a mud wall round it. The Nawab of Bengal has 50,000 in a half circle around you. One of his generals, Mir Jafar, has a signed agreement with you to change sides, and has sent word that he will. He has been sending word for weeks. If he does not, you have marched here to be wiped out. It has just started to rain.',
         tip: 'His cavalry has to cross open mud to reach you, and wet powder does not burn. Let them come to the wall first, and go forward when they are gone.',
         zone: [[-78, -190, 112, -56]],
-        start: { f39: plan(hold()), eur: plan(hold()), sp1: plan(hold()), sp2: plan(hold()), sp3: plan(hold()), g1: plan(hold(), 0, -100, 3), g2: plan(hold(), 40, -100, 3) },
-        best: { f39: plan(advance(at(96), [16, 20]), 8, -64, 14), eur: plan(advance(at(96), [36, 20]), 46, -64, 16), sp1: plan(advance(at(104), [60, 30]), 88, -64, 20), sp2: plan(advance(at(100), [-10, 20]), -30, -64, 20), sp3: plan(hold(), -64, -64, 19), g1: plan(hold(), -10, -62, 3), g2: plan(hold(), 66, -62, 3) },
+        start: { f39: plan(hold(), 10, -110, 8), eur: plan(hold(), 44, -110, 8), sp1: plan(hold(), 86, -110, 8), sp2: plan(hold(), -30, -110, 8), sp3: plan(hold(), -64, -110, 8), g1: plan(hold(), 0, -60, 3), g2: plan(hold(), 40, -60, 3) },
+        best: { f39: plan(advance(at(110), [16, 20], [18, 60]), 10, -60, 14), eur: plan(advance(at(110), [36, 20], [24, 60]), 44, -60, 16), sp1: plan(advance(at(110), [60, 30]), 86, -60, 20), sp2: plan(advance(at(110), [-10, 30]), -30, -60, 20), sp3: plan(hold(), -64, -60, 19), g1: plan(hold(), -10, -60, 3), g2: plan(hold(), 64, -60, 3) },
       },
     },
     {
@@ -325,7 +325,7 @@ export const leuthen: Battle = {
         tip: 'An army four miles long can only fight with the end you are standing on. Go and stand on the end.',
         zone: [[-130, -200, 200, -50], [96, -50, 200, 180]],
         start: { gre: plan(hold(), 110, 20, 37, 270), mey: plan(hold(), 110, 60, 37, 270), itz: plan(hold(), 110, 100, 37, 270), gar: plan(hold(), 130, 40, 37, 270), for: plan(hold(), 130, 80, 37, 270), zie: plan(hold(), 120, -20, 25, 270), dri: plan(hold(), 120, 140, 25, 270), hus: plan(hold(), 150, 160, 18, 270), gun: plan(hold(), 100, 80, 6, 270) },
-        best: { gre: plan(advance(), 0, -56, 37), mey: plan(advance(at(8)), 32, -64, 37), itz: plan(advance(at(16)), 62, -76, 37), gar: plan(advance(at(14)), 0, -84, 37), for: plan(advance(at(24)), 36, -96, 37), zie: plan(charge(at(30)), -50, -70, 25), dri: plan(charge(at(110)), 120, -60, 25), hus: plan(charge(at(50)), -80, -90, 18), gun: plan(hold(), 16, -52, 6) },
+        best: { gre: plan(advance(), 0, -56, 37), mey: plan(advance(at(8)), 32, -64, 37), itz: plan(advance(at(16)), 62, -76, 37), gar: plan(advance(at(14)), 0, -84, 37), for: plan(advance(at(24)), 36, -96, 37), zie: plan(charge(at(30)), -50, -70, 25), dri: plan(charge(at(110)), 120, -60, 25), hus: plan(charge(at(50)), -80, -90, 18), gun: plan(hold(), 100, -60, 4, 320) },
       },
     },
     {
@@ -482,7 +482,7 @@ export const cowpens: Battle = {
         tip: 'He has left the flanks open on purpose, or by mistake. Send the horse to find out, and keep the Highlanders in hand.',
         zone: [[-130, 50, 130, 170]],
         start: { leg: plan(hold()), ful: plan(hold()), lig: plan(hold()), hig: plan(hold()), dr1: plan(hold()), dr2: plan(hold()), gun: plan(hold()) },
-        best: { leg: plan(advance(at(8)), 0, 62, 55), ful: plan(advance(at(8)), 48, 62, 45), lig: plan(advance(at(8)), -46, 62, 40), hig: plan(advance(at(40)), 20, 90, 60), dr1: plan(charge(at(24), [120, -20], [70, -90]), 120, 60, 10), dr2: plan(charge(at(24), [-120, -20], [-60, -90]), -118, 60, 14), gun: plan(hold(), 0, 54, 2) },
+        best: { leg: plan(advance(at(8)), 0, 62, 55), ful: plan(advance(at(8)), 48, 62, 45), lig: plan(advance(at(8)), -46, 62, 40), hig: plan(advance(at(40)), 20, 90, 60), dr1: plan(charge(at(24), [120, -20], [70, -90]), 120, 60, 10), dr2: plan(charge(at(24), [-120, -20], [-60, -90]), -118, 60, 14), gun: plan(hold(), 84, 66, 2) },
       },
     },
   ],
