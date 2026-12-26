@@ -83,7 +83,7 @@ export const TROOPS: Record<string, Troop> = {
   hancross: foot('Han crossbowmen', 'hancross', { melee: W.knife, shot: M.handxbow, armour: 0.05, skill: 0.5, nerve: 48, ranks: 4, file: 1.05 }),
   hancav: horse('Han light horse', 'hancav', 'h_east', { melee: W.lance, side: W.sabre, armour: 0.3, skill: 0.64, nerve: 70, cloth: dye('8a2420 2f2826 6e2a1e') }),
   zhao: foot('Zhao infantry', 'zhaospear', { melee: W.long, side: W.sword, armour: 0.34, skill: 0.52, nerve: 58, ranks: 7 }),
-  zhaocross: foot('Zhao crossbowmen', 'hancross zhaospear', { melee: W.knife, shot: M.handxbow, armour: 0.06, skill: 0.46, nerve: 46, ranks: 4, file: 1.05, tint: [0x6078a0, 0x587498] }),
+  zhaocross: foot('Zhao crossbowmen', 'hancross', { melee: W.knife, shot: M.handxbow, armour: 0.06, skill: 0.46, nerve: 46, ranks: 4, file: 1.05, tint: [0x6078a0, 0x587498] }),
   // early and high middle ages
   frank: foot('Frankish heavy infantry', 'frankfoot frank', { melee: W.spear, side: W.sword, armour: 0.4, shield: 0.6, cover: 0.76, skill: 0.66, nerve: 80, ranks: 6, file: 0.84, hp: 108 }),
   franklevy: foot('Frankish levy', 'frankfoot', { melee: W.spear, side: W.knife, shot: { ...M.franc }, armour: 0.12, shield: 0.5, cover: 0.68, skill: 0.46, nerve: 58, ranks: 6, file: 0.88, tint: EARTH }),

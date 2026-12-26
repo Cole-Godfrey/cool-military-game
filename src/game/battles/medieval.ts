@@ -509,7 +509,7 @@ export const nagashino: Battle = {
         brief: 'The Takeda have the finest cavalry in Japan and have beaten everyone who stood in front of it. You have brought three thousand matchlocks and enough timber to build a fence. A gun takes as long to reload as a horse needs to cross the stream and reach you.',
         tip: 'The gunners need the fence in front of them and spears right behind them.',
         zone: [[-140, -110, 140, 6]],
-        start: { t1: plan(hold(), -44, 2, 37), t2: plan(hold(), 0, 2, 37), t3: plan(hold(), 44, 2, 37), a1: plan(hold(), -50, -20, 35), a2: plan(hold(), 0, -56, 35), a3: plan(hold(), 50, -20, 35), nob: plan(hold()), tok: plan(hold(), 100, 0, 23), yum: plan(hold(), -96, 0, 27) },
+        start: { t1: plan(hold(), -44, 2, 37), t2: plan(hold(), 0, 2, 37), t3: plan(hold(), 44, 1, 37), a1: plan(hold(), -50, -20, 35), a2: plan(hold(), 0, -56, 35), a3: plan(hold(), 50, -20, 35), nob: plan(hold()), tok: plan(hold(), 100, 0, 23), yum: plan(hold(), -96, 0, 27) },
         best: { t1: plan(hold(), -46, -31, 40), t2: plan(hold(), 0, -30, 40), t3: plan(hold(), 46, -32, 40), a1: plan(hold(), -60, -40, 36), a2: plan(hold(), 0, -40, 36), a3: plan(hold(), 66, -42, 36), nob: plan(advance(once('a2', 'fights')), 0, -58, 26), tok: plan(advance(once('a3', 'fights')), 96, -46, 23), yum: plan(hold(), -100, -36, 27) },
       },
     },
@@ -549,7 +549,7 @@ export const sekigahara: Battle = {
     {
       name: 'Eastern Army', short: 'East', color: '#3a5a96', flag: 'tokugawa', banners: { fuk: 'fukushima', kur: 'kuroda', tod: 'todo', ii: 'ii', hos: 'hosokawa' }, music: 'japan',
       units: [
-        mine('iey', 'Tokugawa Ieyasu', 'samurai', 110, 0, -150, 28, { leader: { name: 'Tokugawa Ieyasu', look: 'general' }, note: 'He has been writing letters all summer.' }), mine('fuk', 'Fukushima Masanori', 'ashigaru', 150, 36, -66, 30), mine('ii', 'Ii Naomasa, the Red Devils', 'samuraired', 100, 0, -66, 25), mine('hos', 'Hosokawa Tadaoki', 'samurai', 100, -40, -66, 25), mine('kur', 'Kuroda Nagamasa', 'ashigaru', 130, -80, -66, 26), mine('tod', 'Tōdō Takatora', 'ashigaru', 120, 76, -70, 24),
+        mine('iey', 'Tokugawa Ieyasu', 'samurai', 110, 0, -150, 28, { leader: { name: 'Tokugawa Ieyasu', look: 'general' }, note: 'He has been writing letters all summer.' }), mine('fuk', 'Fukushima Masanori', 'ashigaru', 150, 36, -66, 30), mine('ii', 'Ii Naomasa, the Red Devils', 'samuraired', 100, 0, -66, 25), mine('hos', 'Hosokawa Tadaoki', 'samurai', 100, -40, -66, 25), mine('kur', 'Kuroda Nagamasa', 'ashigaru', 130, -80, -66, 26), mine('tod', 'Tōdō Takatora', 'ashigaru', 120, 74, -68, 24),
         mine('tep', 'Gunners', 'teppo', 110, 0, -40, 55), mine('cav', 'Mounted samurai', 'samcav', 70, 110, -76, 18),
       ],
       play: {
@@ -559,14 +559,14 @@ export const sekigahara: Battle = {
         tip: 'Kobayakawa is waiting to be sure of you. Send someone up to the foot of his hill, or put some shots into it.',
         zone: [[-160, -190, 160, -20]],
         start: { iey: plan(hold()), fuk: plan(hold()), ii: plan(hold()), hos: plan(hold()), kur: plan(hold()), tod: plan(hold()), tep: plan(hold()), cav: plan(hold()) },
-        best: { iey: plan(advance(at(70)), 0, -110, 28), fuk: plan(advance(), 44, -50, 30), ii: plan(charge(at(20)), 4, -50, 25), hos: plan(advance(), -40, -50, 25), kur: plan(advance(), -84, -50, 26), tod: plan(advance(start, [92, 26]), 92, -46, 24), tep: plan(advance(), 10, -30, 55), cav: plan(charge(start, [104, 20]), 124, -46, 12) },
+        best: { iey: plan(advance(at(70)), 0, -110, 28), fuk: plan(advance(), 44, -50, 30), ii: plan(charge(at(20)), 4, -50, 25), hos: plan(advance(), -40, -50, 25), kur: plan(advance(), -84, -50, 26), tod: plan(advance(start, [92, 26]), 104, -51, 24), tep: plan(advance(), 10, -30, 55), cav: plan(charge(start, [104, 20]), 124, -46, 12) },
       },
     },
     {
       name: 'Western Army', short: 'West', color: '#a85a2c', flag: 'ishida', banners: { kob: 'kobayakawa', uk1: 'ukita', uk2: 'akashi', kon: 'konishi', mor: 'mori', ota: 'otani', shi: 'shimazu' }, music: 'japan',
       units: [
         theirs('ish', 'Ishida Mitsunari', 'samurai', 110, -100, 104, 28, { leader: { name: 'Ishida Mitsunari', look: 'general' }, note: 'A brilliant administrator. Nobody likes him.' }, hold(start), advance(near(40))), theirs('shi', 'Shimazu Yoshihiro', 'samurai', 80, -56, 96, 20, { note: 'The messenger did not get off his horse, so he is not taking part.' }, hold(start), charge(near(24))), theirs('kon', 'Konishi Yukinaga', 'ashigaru', 130, -20, 78, 26, advance(at(24))), theirs('uk1', 'Ukita Hideie', 'ashigaru', 150, 14, 80, 30, advance(at(14))), theirs('uk2', 'Akashi Takenori', 'ashigaru', 120, 46, 84, 24, advance(at(20))),
-        theirs('ota', 'Ōtani Yoshitsugu', 'ashigaru', 90, 78, 60, 18, { note: 'Blind with leprosy, commanding from a chair. He has never trusted Kobayakawa.' }, hold(start), advance(near(40))), theirs('tew', 'Gunners', 'teppo', 100, -10, 56, 50),
+        theirs('ota', 'Ōtani Yoshitsugu', 'ashigaru', 90, 72, 58, 18, { note: 'Blind with leprosy, commanding from a chair. He has never trusted Kobayakawa.' }, hold(start), advance(near(40))), theirs('tew', 'Gunners', 'teppo', 100, -10, 56, 50),
         theirs('kob', 'Kobayakawa Hideaki', 'ashigaru', 190, 146, 62, 38, { face: 230, fixed: true, leader: { name: 'Kobayakawa Hideaki', look: 'general' }, note: 'Nineteen years old. Everyone is waiting for him.' }, { ...charge(near(66), [90, 60]), side: 0 }, { ...charge(at(150), [90, 60]), side: 0 }),
         theirs('mor', 'Mōri Hidemoto', 'samurai', 100, 60, 200, 25, { fixed: true, note: 'His own vanguard is blocking the road. He says he is having lunch.' }, hold(start)),
       ],

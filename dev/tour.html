@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#222;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas><canvas id="g" style="position:fixed;inset:0;display:none"></canvas>
+<script type="module">
+// one man of every unit asked for, seen from close by. ?b=battle&s=side&t=seconds&units=id,id,...&plan=best&dist=3
+import { BATTLES } from '/src/game/battles/index.ts';
+import { fieldOf, groundOf, newSim, sidesFor, seedOf } from '/src/game/setup.ts';
+import { unpackz } from '/src/shared/pack.ts';
+import { GSTATE, SNAP } from '/src/sim/sim.ts';
+import { look, World } from '/src/render/world.ts';
+const q = new URLSearchParams(location.search), b = BATTLES.find(x => x.id === (q.get('b') || 'marathon')), me = +(q.get('s') || 0), plan = q.get('plan') === 'best' ? b.sides[me].play.best : {}; const t0 = performance.now(), T = s => console.log('#', s, (performance.now() - t0) | 0, 'ms');
+let land = null; const r = await fetch(`/assets/land/${b.id}.bin`); if (r.ok) { const { meta, a } = await unpackz(await r.arrayBuffer()); land = { ...meta, ...a }; }
+const field = fieldOf(b, land); T('field'); const w = new World(document.getElementById('c'), b, field, +(q.get('q') || 1)); await w.load(sidesFor(b, me, plan)); await w.finish(() => false); for (const f of w.frame.later.splice(0)) f(); T('world'); window.__w = w; const sim = newSim(b, me, plan, groundOf(field), +(q.get('seed') || seedOf(b, me)), q.get('odds') ? +q.get('odds') : undefined); const snap = new Float32Array(sim.n * SNAP); sim.snapshot(snap); const guns = new Float32Array(sim.guns.length * GSTATE); sim.gunState(guns); w.guns.set(guns, true); w.reset(snap);
+const ts = (q.get('t') || '0').split(',').map(Number), want = (q.get('units') || '').split(',').filter(Boolean), us = want.length ? want.map(id => sim.units.find(u => u.spec.id === id)).filter(Boolean) : sim.units, D = +(q.get('dist') || 3), side = +(q.get('side') || 24) * Math.PI / 180;
+const n = ts.length * us.length, C = +q.get('cols') || 4, R = Math.ceil(n / C), W = Math.floor(innerWidth / C), Hh = Math.floor(innerHeight / R); w.frame.size(W, Hh, 1); const g = document.getElementById('g'), G = g.getContext('2d'); g.width = innerWidth; g.height = innerHeight; g.style.display = 'block'; let k = 0, tick = 0;
+const line = []; for (const t of ts) { while (tick < t * 30) { tick++; while (line.length < 10) { sim.ev = []; sim.step(); const l = { s: new Float32Array(snap.length), g: new Float32Array(guns.length), ev: sim.ev, n: sim.tick }; sim.snapshot(l.s); sim.gunState(l.g); line.push(l); w.ahead(l.ev, line.length / 30); } const l = line.shift(); w.army.push(l.s, l.n); w.guns.set(l.g, false); w.fx.now = w.time; w.events(l.ev); w.fight = true; w.update(1, 1 / 30); }
+  for (const u of us) { // the man in front who is still in good health, the leader if there is one
+    let i = -1, best = -1e9; for (let j = u.first; j < u.first + u.n0; j++) { if (sim.st[j] > 1 && sim.st[j] !== 7) continue; const f = (sim.x[j] - u.cx) * Math.sin(u.face) + (sim.z[j] - u.cz) * Math.cos(u.face) - Math.abs((sim.x[j] - u.cx) * Math.cos(u.face) - (sim.z[j] - u.cz) * Math.sin(u.face)) * 0.3 + (j === u.first && u.spec.leader ? 1e4 : 0); if (f > best) { best = f; i = j; } }
+    if (i >= 0) { const big = w.army.big[i] ? 3 : u.T.kind === 'horse' ? 1.7 : 1, a = w.army.yaw[i] + side, x0 = w.army.x[i] || sim.x[i], z0 = w.army.z[i] || sim.z[i], X = x0 + Math.sin(a) * D * big, Z = z0 + Math.cos(a) * D * big, y0 = w.height(x0, z0) + (big > 2 ? 1.6 : big > 1 ? 1.5 : 1.05), Y = Math.max(w.height(X, Z) + 0.4, y0 + 0.35 * big); look(w.frame.cam, X, Y, Z, Math.atan2(x0 - X, z0 - Z), Math.atan2(y0 - Y, D * big)); for (let q = 0; q < 2; q++) { w.update(1, 0.0001); w.draw(1 / 60); } G.drawImage(document.getElementById('c'), (k % C) * W, Math.floor(k / C) * Hh); }
+    G.fillStyle = '#fff'; G.font = '13px sans-serif'; G.fillText(`${b.id} ${u.spec.id} ${u.spec.troop} ${t}s${i < 0 ? ' gone' : ''}`, (k % C) * W + 6, Math.floor(k / C) * Hh + 16); k++; } }
+window.w = w; window.sim = sim; window.__ready = true;
+</script>

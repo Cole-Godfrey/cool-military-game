@@ -318,7 +318,7 @@ export const jingxing: Battle = {
         tip: 'When they come out to finish you off, who is left in the camp? The wooded hills on the left reach almost to its gate.',
         zone: [[-140, -134, 200, -40]],
         start: { xin: plan(advance()), h2: plan(advance()), h3: plan(advance()), x1: plan(advance()), x2: plan(advance()), cav: plan(hold()) },
-        best: { xin: plan(hold(), 0, -96, 34), h2: plan(hold(), 36, -100, 26), h3: plan(hold(), -36, -100, 26), x1: plan(hold(), 24, -122, 40), x2: plan(hold(), -24, -122, 40), cav: plan(charge(at(30), [166, -40], [164, 60], [128, 142], [68, 168], [10, 164]), 156, -108, 8) },
+        best: { xin: plan(hold(), 0, -96, 34), h2: plan(hold(), 36, -100, 26), h3: plan(hold(), -36, -100, 26), x1: plan(hold(), 24, -122, 40), x2: plan(hold(), -24, -122, 40), cav: plan(charge(at(30), [166, -40], [164, 60], [128, 142], [68, 168], [10, 164]), 156, -97, 8) },
       },
     },
     {
