@@ -12,7 +12,7 @@ import type { Field } from '../world/field.ts';
 import type { Battle, Plan, Play } from './battle.ts';
 import { BATTLES } from './battles/index.ts';
 import { eye, type Lens, project, Rig, type View } from './camera.ts';
-import { dayNo, type Pick, recOf, record, save, type Rec, type Try } from './daily.ts';
+import { dayNo, draft, type Pick, recOf, record, save, type Rec, type Try } from './daily.ts';
 import { Director } from './director.ts';
 import { fits } from './fit.ts';
 import { applyPlan, groundOf, hash, newSim, sidesFor } from './setup.ts';
@@ -25,7 +25,7 @@ export interface Outcome { won: boolean; why: string; secs: number; mine: Count;
 export interface Count { n: number; dead: number; fled: number; stand: number }
 
 export const ui = {
-  phase: signal<Phase>('load'), load: signal(0), error: signal(''), battle: signal<Battle>(BATTLES[0]), me: signal(0), day: signal<number | null>(null), units: signal<UnitView[]>([]), sel: signal<string | null>(null), plan: signal<Plan>({}), route: signal(false), bad: signal(false),
+  phase: signal<Phase>('load'), load: signal(0), error: signal(''), battle: signal<Battle>(BATTLES[0]), me: signal(0), day: signal<number | null>(null), units: signal<UnitView[]>([]), sel: signal<string | null>(null), plan: signal<Plan>({}), route: signal(false), bad: signal(false), undo: signal(0),
   speed: signal(1), paused: signal(false), time: signal(0), progress: signal(0), feed: signal<Line[]>([]), out: signal<Outcome | null>(null), shown: signal(false), cam: signal<'free' | 'follow' | 'film'>('free'), replay: signal(false), fps: signal(0),
 };
 export const play = (): Play => ui.battle.value.sides[ui.me.value].play!;
@@ -47,7 +47,7 @@ export class Session {
   // ---------- opening
   private opened = dayNo();
   async open(p: Pick, day: number | null) {
-    this.opened = dayNo(); const b = BATTLES.find(q => q.id === p.battle)!, rec = recOf(day, p); batch(() => { ui.phase.value = 'load'; ui.load.value = 0; ui.battle.value = b; ui.me.value = p.side; ui.day.value = day; ui.sel.value = null; ui.plan.value = rec.plan ?? {}; ui.out.value = null; ui.shown.value = false; ui.replay.value = false; ui.error.value = ''; });
+    this.opened = dayNo(); const b = BATTLES.find(q => q.id === p.battle)!, rec = recOf(day, p); batch(() => { ui.phase.value = 'load'; ui.load.value = 0; ui.battle.value = b; ui.me.value = p.side; ui.day.value = day; ui.sel.value = null; ui.plan.value = rec.plan ?? {}; ui.undo.value = 0; ui.out.value = null; ui.shown.value = false; ui.replay.value = false; ui.error.value = ''; });
     this.worker = new Worker(new URL('../sim/worker.ts', import.meta.url), { type: 'module' }); const fieldReady = new Promise<Field>((ok, no) => { this.worker.onmessage = (e: MessageEvent<FromWorker>) => { const m = e.data; if (m.t === 'field') ok(m.field); else if (m.t === 'error') { no(new Error(m.why)); this.fail(m.why); } else this.take(m.run, m.list); }; this.worker.onerror = e => no(new Error(e.message)); }); this.send({ t: 'field', id: b.id }); this.field = await fieldReady; if (this.dead) return; ui.load.value = 0.1;
     this.ground = groundOf(this.field); this.sides = sidesFor(b, p.side, {}); let first = 0; this.specs = this.sides.flatMap((s, side) => s.units.map(spec => { const n = spec.men + (spec.leader ? 1 : 0), o = { spec, side, first, n }; first += n; return o; }));
     this.world = new World(this.canvas, b, this.field, this.quality()); this.fit(); await this.world.load(this.sides, f => (ui.load.value = 0.1 + f * 0.9)); if (this.dead) return this.close();
@@ -72,9 +72,14 @@ export class Session {
   specOf(id: string): UnitSpec { const s = this.sides[0].units.find(u => u.id === id)!; return applyPlan(s, ui.plan.value[id]); }
   view(id: string | null) { return id ? ui.units.value.find(u => u.id === id && u.mine) ?? null : null; }
   // change part of a unit's plan and show it at once
-  set(id: string, p: Plan[string]) { const old = ui.plan.value[id] ?? {}, n = { ...old, ...p, orders: { ...old.orders, ...p.orders } }, plan = { ...ui.plan.value, [id]: n }; this.preview(plan); const ok = this.fits(id); ui.bad.value = !ok; if (ok) ui.plan.value = plan; return ok; }
-  settle() { if (ui.bad.value) { ui.bad.value = false; this.preview(); } } // let go of a unit in a bad place and it goes back
-  clearPlan() { ui.plan.value = {}; ui.bad.value = false; this.preview(); }
+  set(id: string, p: Plan[string]) { const old = ui.plan.value[id] ?? {}, n = { ...old, ...p, orders: { ...old.orders, ...p.orders } }, plan = { ...ui.plan.value, [id]: n }; this.preview(plan); const ok = this.fits(id); ui.bad.value = !ok; if (ok) this.change(plan, [id, ...Object.keys(p), ...Object.keys(p.orders ?? {})].join()); return ok; }
+  // every change is kept and can be taken back. one drag counts as one change
+  private past: Plan[] = []; private what = ''; private when = 0; private saving = 0;
+  private change(plan: Plan, what: string) { const t = performance.now(); if (what !== this.what || t - this.when > 900) this.past = [...this.past.slice(-99), ui.plan.value]; this.what = what; this.when = t; ui.undo.value = this.past.length; ui.plan.value = plan; this.store(); }
+  undo() { const p = this.past.pop(); if (!p) return; this.what = ''; ui.undo.value = this.past.length; ui.plan.value = p; ui.bad.value = false; this.preview(); this.store(); }
+  private store() { const d = ui.day.value, p = { battle: ui.battle.value.id, side: ui.me.value }, plan = ui.plan.value; clearTimeout(this.saving); this.saving = window.setTimeout(() => draft(d, p, plan), 300); }
+  settle() { this.what = ''; if (ui.bad.value) { ui.bad.value = false; this.preview(); } } // let go of a unit in a bad place and it goes back
+  clearPlan() { if (!Object.keys(ui.plan.value).length) return; this.change({}, 'reset'); ui.bad.value = false; this.preview(); }
   private fits(id: string): boolean {
     const own = this.sim0.units.filter((_, i) => !this.specs[i].side), me = own.findIndex(u => u.spec.id === id); return fits(own[me], this.specs[me].spec, own.map((box, i) => ({ box, spec: this.specs[i].spec })), play().zone, (x, z) => this.ground.open(x, z));
   }

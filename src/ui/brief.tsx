@@ -33,6 +33,6 @@ export function Brief() {
       <p class="text">{p.brief}</p>
       <Forces />
       <p class="note">{b.men > 1 ? `Each figure on the field stands for about ${b.men} soldiers.` : 'Every figure on the field is one soldier.'}</p>
-      <div class="foot"><Btn class="main" onClick={() => session.value!.toPlan()}>{rec.won ? 'Fight it again' : n ? 'Back to your line' : 'Set up your line'}</Btn>{n > 0 && <p>{rec.won ? `Won on attempt ${rec.won}.` : `${n} ${n === 1 ? 'attempt' : 'attempts'} so far.`}</p>}</div>
+      <div class="foot"><Btn class="main" onClick={() => session.value!.toPlan()}>{rec.won ? 'Fight it again' : n || Object.keys(rec.plan ?? {}).length ? 'Back to your line' : 'Set up your line'}</Btn>{n > 0 && <p>{rec.won ? `Won on attempt ${rec.won}.` : `${n} ${n === 1 ? 'attempt' : 'attempts'} so far.`}</p>}</div>
     </main>);
 }

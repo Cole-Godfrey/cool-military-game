@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { canWiden, play, ui, type UnitView } from '../game/session.ts';
+import { GUNS } from '../game/guns.ts';
 import { TROOPS } from '../game/troops.ts';
 import type { Order, Orders, Shape, When } from '../sim/types.ts';
 import { session, sheet } from './app.tsx';
@@ -20,7 +21,7 @@ export function Plan() {
     <>
       <div class="top" ref={top}>
         <div class="goal"><h1>{ui.battle.value.name}</h1><p>{p.task}</p></div>
-        <div class="tools"><Btn onClick={() => { session.value!.clearPlan(); }}>Reset<span class="wide"> line</span></Btn><Btn onClick={() => (ui.phase.value = 'brief')}>Briefing</Btn><Btn class="wide" onClick={() => (sheet.value = 'help')}>Help</Btn><Mute /></div>
+        <div class="tools">{ui.undo.value > 0 && <Btn class="icon" aria-label="Undo" title="Undo" onClick={() => session.value!.undo()}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3.500L3.500 8 8 12.500M3.500 8H12a4.500 4.500 0 0 1 0 9H7" stroke="currentColor" stroke-width="1.900" fill="none" /></svg></Btn>}<Btn onClick={() => { session.value!.clearPlan(); }}>Reset<span class="wide"> line</span></Btn><Btn onClick={() => (ui.phase.value = 'brief')}>Briefing</Btn><Btn class="wide" onClick={() => (sheet.value = 'help')}>Help</Btn><Mute c="wide" /></div>
       </div>
       <div class="dock" ref={dock}>
         {sel ? <Card u={sel} /> : <p class="hint">Pick a unit to move it or change its orders. Drag the ground to look around.</p>}
@@ -32,7 +33,7 @@ export function Plan() {
     </>);
 }
 function Card({ u }: { u: UnitView }) {
-  const s = session.value!, sp = s.specOf(u.id), o: Partial<Orders> = sp.orders ?? {}, T = TROOPS[sp.troop], act = o.do ?? 'hold', when: When = o.when ?? { on: 'start' }, set = (q: Partial<Orders>) => s.set(u.id, { orders: q }), shapes = shapesOf(u, sp.shapes), mates = ui.units.value.filter(q => q.mine && q.id !== u.id), shooter = !!T.shot && !T.shot.close, men = ui.battle.value.men, range = T.shot?.range ?? 0;
+  const s = session.value!, sp = s.specOf(u.id), o: Partial<Orders> = sp.orders ?? {}, T = TROOPS[sp.troop], act = o.do ?? 'hold', when: When = o.when ?? { on: 'start' }, set = (q: Partial<Orders>) => s.set(u.id, { orders: q }), shapes = shapesOf(u, sp.shapes), mates = ui.units.value.filter(q => q.mine && q.id !== u.id), shooter = !!T.shot && !T.shot.close, men = ui.battle.value.men, range = Math.round(shooter ? T.shot!.range : T.gun ? GUNS[T.gun].range : 0);
   const same = T.name.toLowerCase() === u.name.toLowerCase(), all = num(round(u.n * men)), strength = T.kind === 'crew' ? `${all} gunners with ${lower(T.name)}` : T.kind === 'tank' || T.kind === 'elephant' ? `${u.n} ${lower(T.name)}` : `${all} ${same ? 'strong' : lower(T.name)}`;
   const orders: Order[] = T.kind === 'crew' ? ['hold'] : shooter ? ['hold', 'advance', 'charge', 'skirmish'] : ['hold', 'advance', 'charge'];
   return (
@@ -45,8 +46,8 @@ function Card({ u }: { u: UnitView }) {
           {when.on === 'time' && <Slide label="Wait" min={5} max={120} step={5} value={when.t} unit="s" set={t => set({ when: { on: 'time', t } })} />}
           {when.on === 'near' && <Slide label="Distance" min={10} max={150} step={5} value={when.d} unit="m" set={d => set({ when: { on: 'near', d } })} />}
           {when.on === 'unit' && <p class="sig">When <select aria-label="Unit" value={when.id} onChange={e => set({ when: { ...when, id: e.currentTarget.value } })}>{mates.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select> <select aria-label="Event" value={when.what} onChange={e => set({ when: { ...when, what: e.currentTarget.value as any } })}><option value="fights">starts fighting</option><option value="moves">moves off</option><option value="arrives">reaches the end of its route</option><option value="breaks">breaks</option></select></p>}</div>}
-        {(shooter || T.gun) && <div class="field-row"><h3>Open fire</h3><Slide label="Open fire at" min={10} max={Math.round(shooter ? range : 400)} step={5} value={o.hold || Math.round(shooter ? range : 400)} unit="m" set={d => set({ hold: d >= (shooter ? range : 400) - 4 ? 0 : d })} />{(T.low ?? 0) >= (T.gun ? 1 : 2) && <p>Until it fires or moves, the enemy cannot see it from more than 70 m away.</p>}</div>}
-        {T.kind !== 'crew' && <div class="field-row"><h3>Route</h3><div class="pick"><button type="button" aria-pressed={ui.route.value} onClick={() => (ui.route.value = !ui.route.value)}>{ui.route.value ? 'Done' : 'Draw a route'}</button>{(o.path ?? []).length > 0 && <button type="button" onClick={() => set({ path: [] })}>Clear</button>}</div><p>{ui.route.value ? 'Click the ground to add points. Click a point to remove it.' : (o.path ?? []).length ? (act === 'hold' ? 'The unit follows the arrow, then stands.' : 'The unit follows the arrow first.') : act === 'hold' ? 'Without one, the unit stays where it is.' : 'Without one, the unit goes straight for the enemy.'}</p></div>}
+        {(shooter || T.gun) && <div class="field-row"><h3>Open fire</h3><Slide label="Open fire at" min={10} max={range} step={5} value={o.hold || range} unit="m" set={d => set({ hold: d > range - 5 ? 0 : d })} />{(T.low ?? 0) >= (T.gun ? 1 : 2) && <p>Until it fires or moves, the enemy cannot see it from more than 70 m away.</p>}</div>}
+        {T.kind !== 'crew' && <div class="field-row"><h3>Route</h3><div class="pick"><button type="button" aria-pressed={ui.route.value} onClick={() => (ui.route.value = !ui.route.value)}>{ui.route.value ? 'Done' : 'Draw a route'}</button>{(o.path ?? []).length > 0 && <button type="button" onClick={() => set({ path: [] })}>Clear</button>}</div><p>{ui.route.value ? <><span class="mouse">Click the ground to add points. Click a point to remove it.</span><span class="touch">Tap the ground to add points. Tap a point to remove it.</span></> : (o.path ?? []).length ? (act === 'hold' ? 'The unit follows the arrow, then stands.' : 'The unit follows the arrow first.') : act === 'hold' ? 'Without one, the unit stays where it is.' : 'Without one, the unit goes straight for the enemy.'}</p></div>}
       </div>
     </section>);
 }
