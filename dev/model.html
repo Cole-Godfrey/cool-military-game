@@ -21,5 +21,5 @@ for (const n of names) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(meta.ps ? Float32Array.from(a['pos' + L], v => v * meta.ps) : a['pos' + L], 3)); g.setAttribute('uv', new THREE.BufferAttribute(a['uv' + L], 2, true)); g.setIndex(new THREE.BufferAttribute(a['idx' + L], 1)); const M = mat(...T); if (q.get('wire')) M.wireframe = true;
   for (const y of yaws) { const m = new THREE.Mesh(g, M); m.rotation.y = y * Math.PI / 180; m.position.x = (i++ - (cells - 1) / 2) * gap; s.add(m); }
 }
-const fy = +(q.get('fy') || 0.98), fh = +(q.get('fh') || 2.5); const as = innerWidth / innerHeight; const H = q.get('fh') ? fh : Math.max(2.5, cells * gap / as); const c = new THREE.PerspectiveCamera(18, as, 0.1, 100); const D = H / 2 / Math.tan(9 * Math.PI / 180); c.position.set(0, fy + D * 0.12, D); c.lookAt(0, fy, 0); r.render(s, c); window.__ready = true;
+const fy = +(q.get('fy') || 0.98), fh = +(q.get('fh') || 2.5); const as = innerWidth / innerHeight; const H = q.get('fh') ? fh : Math.max(2.5, cells * gap / as); const c = new THREE.PerspectiveCamera(18, as, 0.1, 100); const D = H / 2 / Math.tan(9 * Math.PI / 180); const up = +(q.get('up') ?? 0.12), fx = +(q.get('fx') || 0); const fz = +(q.get('fz') || 0); c.position.set(fx, fy + D * up, fz + D); c.lookAt(fx, fy, fz); r.render(s, c); window.__ready = true;
 </script>

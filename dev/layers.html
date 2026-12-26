@@ -1,0 +1,9 @@
+<!doctype html><body style="margin:0"><script type="module">
+import * as THREE from 'three';
+// untextured clothes test, see tmp/layers.ts. ?m=a,b&yaw=20&gap=1&fy=&fh=
+const q = new URLSearchParams(location.search), names = q.get('m').split(','), yaw = +(q.get('yaw') || 20) * Math.PI / 180, gap = +(q.get('gap') || 1), fy = +(q.get('fy') || 0.98), fh = +(q.get('fh') || 2.1);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); const s = new THREE.Scene(); s.background = new THREE.Color('#7d868f'); s.add(new THREE.HemisphereLight('#dfe8ff', '#665f55', 1.6)); const l = new THREE.DirectionalLight('#fff4e0', 2.4); l.position.set(1, 1.6, 2); s.add(l);
+const buf = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer; let i = 0;
+for (const n of names) { const j = await (await fetch(`/tmp/layers/${n}.json?` + Math.random())).json(), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf(j.p)), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(buf(j.n)), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(buf(j.c)), 3, true)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf(j.t)), 1)); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.rotation.y = yaw; m.position.x = (i++ - (names.length - 1) / 2) * gap; s.add(m); }
+const c = new THREE.PerspectiveCamera(18, innerWidth / innerHeight, 0.1, 100), D = fh / 2 / Math.tan(9 * Math.PI / 180); c.position.set(0, fy + D * 0.12, D); c.lookAt(0, fy, 0); r.render(s, c); window.__ready = true;
+</script></body>

@@ -561,7 +561,7 @@ export const bastogne: Battle = {
         brief: 'It is first light on Christmas Day and minus fifteen. You are surrounded, short of everything, and the general has answered a demand for surrender with one word: "Nuts." Eighteen white-painted tanks with infantry riding on the back are coming across the snow. If they pass this village they will have breakfast in Bastogne.',
         tip: 'Let the tanks through, then shoot at the men behind them. A tank on its own in a village does not last.',
         zone: [[-190, -190, 190, -24]],
-        start: { a: plan(hold(), -40, -26), b: plan(hold(), 36, -26), c: plan(hold(), 160, -100), g: plan(hold(), -160, -100), t: plan(hold(), 0, -176), mg: plan(hold(), 0, -180), at: plan(hold(), 100, -170), hw: plan(hold(), 40, -180) },
+        start: { a: plan(hold(), -40, -26), b: plan(hold(), 36, -26), c: plan(hold(), 160, -100), g: plan(hold(), -160, -100), t: plan(hold(), -130, -180), mg: plan(hold(), 130, -180), at: plan(hold(), 160, -180), hw: plan(hold(), 40, -180) },
         best: { a: plan(hold(), -40, -54, 22), b: plan(hold(), 36, -52, 22), c: plan(hold(), 90, -30, 22, 330), g: plan(hold(), -100, -24, 22, 40), t: plan(hold(), 0, -108, 30), mg: plan(hold(), 0, -58, 4), at: plan(hold(), 70, -90, 3, 330), hw: plan(hold(), -10, -176, 2) },
       },
     },

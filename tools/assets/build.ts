@@ -3,12 +3,13 @@ import * as Watlas from 'watlas';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import type { AnyArray } from '../../src/shared/pack.ts';
+import { B } from '../../src/shared/rig.ts';
 import { clamp, gradient, hash, type Sdf, type V3 } from './sdf.ts';
 import { detail, type Bump, type Mat, type Surf } from './mats.ts';
 import type { MeshPart } from './mesh3.ts';
 
 export type Weights = (x: number, y: number, z: number) => [number, number][]; // [bone, weight]
-export interface Part { name: string; f: Sdf; mat: Mat; w: Weights; bump?: Bump; vis?: number; far?: boolean; lo?: V3; hi?: V3 }
+export interface Part { name: string; f: Sdf; mat: Mat; w: Weights; bump?: Bump; vis?: number; far?: boolean; layer?: number; lo?: V3; hi?: V3 }
 export interface Lod { tris: number; tex: number; cell: number }
 export interface Model {
   parts: Part[];
@@ -18,13 +19,14 @@ export interface Model {
   skin: (x: number, y: number, z: number, out: number[]) => number[] | null; // fills colour, may return a sharper normal
   warp: (x: number, y: number, z: number) => V3; // enlarges areas that deserve more triangles and texels
   box: [V3, V3];
+  body?: Sdf; // the parts are clothes worn on this body
 }
 export interface BuiltLod { pos: Float32Array; uv: Uint16Array; bi: Uint8Array; bw: Uint8Array; vis: Uint8Array; idx: Uint16Array; img: Buffer; tex: number }
 
 let ready: Promise<unknown> | null = null;
 export const init = () => (ready ??= Promise.all([Watlas.Initialize(), MeshoptSimplifier.ready]));
 
-function bounds(parts: Part[], lo: V3, hi: V3) {
+export function bounds(parts: Part[], lo: V3, hi: V3) {
   const s = 0.045;
   for (const p of parts) {
     if (p.lo) continue; const a: V3 = [9, 9, 9], b: V3 = [-9, -9, -9];
@@ -33,21 +35,42 @@ function bounds(parts: Part[], lo: V3, hi: V3) {
   }
 }
 
+// how far out each piece of clothing is worn, the rest (shirts, coats, kilts) is 10
+const LAYER: Record<string, number> = { skin: 0, hair: 1, beard: 1, tache: 1, brief: 2, shoes: 3, trousers: 4, flap: 5, legs: 5, wraps: 7, gaiters: 7, cowtails: 7, greaves: 8.2, under: 9, strips: 12, mail: 13, scales: 14, cuirass: 14, hoops: 14, breastplate: 14, do: 14, fauld: 15, kusazuri: 15, shoulders: 15, arms: 15, kote: 15, armtails: 15, coif: 17, surcoat: 17, pauldrons: 18, sode: 18, hood: 19, belt: 20, sashend: 20, apron: 20, collar: 21, scarf: 21, roll: 21, plaid: 21, capeshirt: 21, cloak: 22 };
+const FREE = new Set(['eyes', 'sole', 'plume', 'crest', 'crestbox', 'wings', 'nasal', 'fan', 'maedate', 'pom', 'knob', 'spike', 'bonnet', 'drops']), FACE = new Set(['skin', 'hair', 'beard', 'tache']), LOW = new Set([...FACE, 'coif', 'flaps', 'cheeks', 'strap']), SOFT = new Set([...LOW, 'hood', 'headband', 'kulah']), RING = new Set(['headband', 'band', 'rim', 'tie', 'headring', 'browband', 'goldband', 'knot']);
 export class Field {
-  hit = 0;
-  constructor(public parts: Part[]) {}
+  hit = 0; private e: Float64Array; private over: number[][]; // for every part the ones worn on top of it
+  // body: the parts are clothes on this body, and where an inner one sticks out through an outer one it is cut back under it
+  constructor(public parts: Part[], private body?: Sdf) {
+    this.e = new Float64Array(parts.length); const L = parts.map(p => p.layer ?? LAYER[p.name] ?? 10), head = parts.map(p => p.w(0, 0.5, 0)[0]?.[0] === B.head);
+    this.over = parts.map((k, i) => (!body || FREE.has(k.name) ? [] : parts.map((_, j) => j).filter(j => {
+      const o = parts[j]; if (j === i || FREE.has(o.name) || o.name === 'beard' || o.name === 'tache') return false; const later = L[j] > L[i] || (L[j] === L[i] && j > i);
+      if (o.name === 'hair') return k.name === 'skin' || (L[j] > 20 && !head[i] && later); if (head[j] && o.name !== 'hood') return LOW.has(o.name) ? FACE.has(k.name) || (k.name === 'coif' && o.name !== 'strap') : LOW.has(k.name) || (SOFT.has(k.name) && j > i);
+      return later && (!head[i] || k.name === 'skin' || (k.name === 'hair' && L[i] < 9) || (FACE.has(k.name) && (o.name === 'coif' || o.name === 'hood')));
+    })));
+  }
+  // is part j just underneath this point
+  private under(j: number, x: number, y: number, z: number, d: number): boolean {
+    let a: number, b: number, c: number; if (y > 1.54 && Math.abs(x) < 0.2) { const up = y > 1.6 && !RING.has(this.parts[j].name); a = -x; b = up ? 1.6 - y : 0; c = (up ? 0.05 : 0.04) - z; }
+    else { const f = this.body!, h = 0.004, q = f(x, y, z); a = q - f(x + h, y, z); b = q - f(x, y + h, z); c = q - f(x, y, z + h); }
+    const l = Math.hypot(a, b, c) || 1, f = this.parts[j].f; for (const t of [d + 0.002, d * 1.3 + 0.003]) if (f(x + (a / l) * t, y + (b / l) * t, z + (c / l) * t) < 0) return true; return false;
+  }
   at(x: number, y: number, z: number, bump = false): number {
-    let d = 1e3, k = 0; const P = this.parts;
+    let d = 1e3, k = 0; const P = this.parts, E = this.e;
     for (let i = 0; i < P.length; i++) {
       const p = P[i], lo = p.lo!, hi = p.hi!; const ex = Math.max(lo[0] - x, x - hi[0], 0), ey = Math.max(lo[1] - y, y - hi[1], 0), ez = Math.max(lo[2] - z, z - hi[2], 0);
-      if (ex + ey + ez > 0) { const e = Math.sqrt(ex * ex + ey * ey + ez * ez) + 0.04; if (e < d) { d = e; k = i; } continue; }
-      let e = p.f(x, y, z); if (bump && p.bump && e < d + 0.02 && e < 0.03) e -= p.bump(x, y, z); if (e < d) { d = e; k = i; }
+      if (ex + ey + ez > 0) { const e = E[i] = Math.sqrt(ex * ex + ey * ey + ez * ez) + 0.04; if (e < d) { d = e; k = i; } continue; }
+      let e = p.f(x, y, z); if (bump && p.bump && e < d + 0.02 && e < 0.03) e -= p.bump(x, y, z); E[i] = e; if (e < d) { d = e; k = i; }
+    }
+    if (d < 0.02 && d > -0.045) for (let n = 0; n < 6 && this.over[k].length; n++) {
+      let r = d; for (const j of this.over[k]) { const e = E[j] + 0.0015; if (E[j] > d - 0.0005 && E[j] < 0.018 && e > r && (E[j] <= 0 || this.under(j, x, y, z, E[j]))) r = e; }
+      if (r === d) break; E[k] = r; d = 1e3; for (let i = 0; i < P.length; i++) if (E[i] < d) { d = E[i]; k = i; }
     }
     this.hit = k; return d;
   }
 }
 
-function extract(F: Field, lo: V3, hi: V3, h: number) {
+export function extract(F: Field, lo: V3, hi: V3, h: number) {
   const C = 4, n = [0, 1, 2].map(a => Math.ceil((hi[a] - lo[a]) / h / C) * C + 1), [nx, ny, nz] = n, val = new Float32Array(nx * ny * nz).fill(NaN), id = new Int32Array(nx * ny * nz).fill(-1);
   const at = (i: number, j: number, k: number) => i + (j + k * ny) * nx; const pos: number[] = [], tris: number[] = [], blocks: number[][] = [], R = 0.5 * Math.sqrt(3) * C * h * 1.7;
   for (let k = 0; k < nz - 1; k += C) for (let j = 0; j < ny - 1; j += C) for (let i = 0; i < nx - 1; i += C) {
@@ -94,7 +117,7 @@ export async function build(m: Model, lods: Lod[], log = false): Promise<BuiltLo
   await init(); const [lo, hi] = m.box; bounds(m.parts, lo, hi); const out: BuiltLod[] = []; const dense = new Map<string, { pos: Float32Array; tris: Uint32Array; F: Field }>();
   for (let L = 0; L < lods.length; L++) {
     const { tris: target, tex, cell } = lods[L]; const far = L === lods.length - 1; const key = cell + (far ? 'f' : ''); let D = dense.get(key);
-    if (!D) { const F = new Field(far ? m.parts.filter(p => p.far !== false) : m.parts); D = { ...extract(F, lo, hi, cell), F }; dense.set(key, D); }
+    if (!D) { const F = new Field(far ? m.parts.filter(p => p.far !== false) : m.parts, m.body); D = { ...extract(F, lo, hi, cell), F }; dense.set(key, D); }
     const F = D.F, f: Sdf = (x, y, z) => F.at(x, y, z);
     // simplify in warped space so faces and hands keep more detail
     const nv = D.pos.length / 3, wp = new Float32Array(nv * 3), nr = new Float32Array(nv * 6); for (let i = 0; i < nv; i++) { const [x, y, z] = [D.pos[i * 3], D.pos[i * 3 + 1], D.pos[i * 3 + 2]]; wp.set(m.warp(x, y, z), i * 3); nr.set(gradient(f, x, y, z, 0.004), i * 6); f(x, y, z); for (let k = 0; k < 3; k++) nr[i * 6 + 3 + k] = hash(F.hit * 3.1 + k * 17); }
@@ -138,7 +161,10 @@ async function bake(m: Model, F: Field, props: MeshPart[], raw: Raw, nrm: Float3
         const p = props[src], o = m.propAt(p.bone); s.lx = s.x - o[0]; s.ly = s.y - o[1]; s.lz = s.z - o[2]; if (p.relief) { const r = p.relief, k = 0.0015, h = r(s.lx, s.ly, s.lz); let gx = (r(s.lx + k, s.ly, s.lz) - h) / k, gy = (r(s.lx, s.ly + k, s.lz) - h) / k, gz = (r(s.lx, s.ly, s.lz + k) - h) / k; const dn = gx * n[0] + gy * n[1] + gz * n[2]; gx -= dn * n[0]; gy -= dn * n[1]; gz -= dn * n[2]; n = [n[0] - gx, n[1] - gy, n[2] - gz]; const l = Math.hypot(...n); n = [n[0] / l, n[1] / l, n[2] / l]; }
         s.nx = n[0]; s.ny = n[1]; s.nz = n[2]; p.mat(s);
       } else {
-        for (let it = 0; it < 3; it++) { const d = F.at(s.x, s.y, s.z); if (Math.abs(d) < 3e-4) break; const g2 = gradient(flat, s.x, s.y, s.z, 0.002), k = clamp(d, -0.02, 0.02); s.x -= g2[0] * k; s.y -= g2[1] * k; s.z -= g2[2] * k; }
+        for (let it = 0, back = 0; it < 3; it++) { const d = F.at(s.x, s.y, s.z); if (Math.abs(d) < 3e-4) break; const g2 = gradient(flat, s.x, s.y, s.z, 0.002), k = clamp(d, -0.02, 0.02);
+          // past the middle of a thin sheet the nearest surface is the far side, so step back out first
+          if (d < 0 && back < 5 && g2[0] * n[0] + g2[1] * n[1] + g2[2] * n[2] < -0.2) { s.x += n[0] * 0.0035; s.y += n[1] * 0.0035; s.z += n[2] * 0.0035; back++; it--; continue; }
+          s.x -= g2[0] * k; s.y -= g2[1] * k; s.z -= g2[2] * k; }
         F.at(s.x, s.y, s.z); const p = F.parts[F.hit]; const gn = gradient(flat, s.x, s.y, s.z, 0.003); if (gn[0] * n[0] + gn[1] * n[1] + gn[2] * n[2] > 0.1) n = gn;
         ao = 0; const H = [0.012, 0.03, 0.06, 0.11, 0.18]; let wt = 1, tw = 0; for (const h of H) { const d = F.at(s.x + n[0] * h, s.y + n[1] * h, s.z + n[2] * h); ao += wt * clamp(d / h); tw += wt; wt *= 0.8; } ao = clamp(0.12 + 0.88 * Math.pow(ao / tw, 1.25));
         s.lx = s.x; s.ly = s.y; s.lz = s.z; if (p.bump) n = gradient(rough, s.x, s.y, s.z, 0.0014); if (p.name === 'skin') { const sn = m.skin(s.x, s.y, s.z, col); if (sn) n = sn as V3; }

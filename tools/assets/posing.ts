@@ -14,7 +14,7 @@ export function frame(d: Vector3, e: Vector3): Quaternion {
   const y = d.clone().normalize(), z = e.clone().addScaledVector(y, -e.dot(y)); if (z.lengthSq() < 1e-6) z.set(1, 0, 0).addScaledVector(y, -y.x); z.normalize(); const x = new Vector3().crossVectors(y, z); return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
 }
 
-export interface Hold { p: Vector3; axis: Vector3 | null; pole: Vector3; along?: Vector3 } // where the fist goes, the bar inside it (thumb end), and where the elbow points
+export interface Hold { p: Vector3; axis: Vector3 | null; pole: Vector3; along?: Vector3 } // where the fist goes, the bar inside it (thumb end), where the elbow points, and which way the knuckles should lie
 
 export class Rigger {
   J: Vector3[]; last: Record<string, Vector3 | undefined> = {};
@@ -49,7 +49,7 @@ export class Rigger {
     for (let i = 0; i < 72; i++) {
       const a = (i / 72) * Math.PI * 2, al = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a)); const q = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(ax, al, new Vector3().crossVectors(ax, al))).multiply(ri), t = hold.p.clone().sub(off.clone().applyQuaternion(q));
       this.chain(o, ua, fa, ha, t, hold.pole); const f = o.p[ha].clone().sub(o.p[fa]).normalize(); const bend = 1 - f.dot(g.along.clone().applyQuaternion(q)), reach = o.p[ha].distanceTo(t), roll = 1 - J[ha].clone().sub(J[fa]).normalize().applyQuaternion(o.q[fa]).dot(f); void roll;
-      const twist = o.q[fa].clone().invert().multiply(q), tw = 2 * Math.acos(clamp(Math.abs(twist.w))); const c = bend * 2 + reach * 30 + tw * 0.25 + (prev ? (1 - prev.dot(al)) * 0.5 : 0) + (hold.along ? (1 - hold.along.dot(al)) * 0.8 : 0); if (c < best) { best = c; bq = q; bt = t; ba = al; }
+      const twist = o.q[fa].clone().invert().multiply(q), tw = 2 * Math.acos(clamp(Math.abs(twist.w))); const c = bend * 2 + reach * 30 + tw * 0.25 + (prev ? (1 - prev.dot(al)) * 0.5 : 0) + (hold.along ? (1 - hold.along.dot(al)) * 2.4 : 0); if (c < best) { best = c; bq = q; bt = t; ba = al; }
     }
     this.last[s] = ba; this.chain(o, ua, fa, ha, bt, hold.pole); o.q[ha] = bq;
   }

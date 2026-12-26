@@ -9,13 +9,20 @@ import { box, clamp, cut, ellipsoid, fbm, inter, limb, mirrorX, mix, noise, plan
 export const HC: V3 = [0, 1.665, 0.055]; // middle of the skull
 const CZ = 0.035;                         // torso centre line
 
+const LEGS = new Set(['trousers', 'shoes', 'wraps', 'greaves', 'gaiters', 'legs', 'leggings']);
+const NOTLEGS = new Set(['skin', 'eyes', 'hair', 'beard', 'tache', 'sole', 'cloak', 'plume', 'crest', 'crestbox', 'helmet', 'coif', 'belt', 'flap', 'brief', 'wings']);
+// layers ask each other for their shape at the same point over and over, so each one remembers its last answer
+const once = (f: Sdf): Sdf => { let a = NaN, b = NaN, c = NaN, v = 0; return (x, y, z) => { if (x !== a || y !== b || z !== c) { v = f(x, y, z); a = x; b = y; c = z; } return v; }; };
 export class Kit {
   S: V3; E: V3; W: V3; H: V3; K: V3; A: V3;
   near: Near = { u: 0, v: 0, bi: [], bw: [], dist: 0 };
-  constructor(public f: BodyField) { const j = f.human.joints; this.S = v3(j[B.uarmL]); this.E = v3(j[B.farmL]); this.W = v3(j[B.handL]); this.H = v3(j[B.thighL]); this.K = v3(j[B.shinL]); this.A = v3(j[B.footL]); }
+  f: BodyField;
+  constructor(body: BodyField) { this.f = { ...body, clothD: once(body.clothD), skinD: once(body.skinD) }; const f = body, j = f.human.joints; this.S = v3(j[B.uarmL]); this.E = v3(j[B.farmL]); this.W = v3(j[B.handL]); this.H = v3(j[B.thighL]); this.K = v3(j[B.shinL]); this.A = v3(j[B.footL]); }
 
   // ---------- skinning rules
   body: Weights = (x, y, z) => { this.f.nearest(x, y, z, this.near); return this.near.bi.map((b, i) => [b, this.near.bw[i]]); };
+  // cloth ends at the wrist and the ankle, so a bent hand or foot must not drag the cuff along
+  cloth: Weights = (x, y, z) => this.body(x, y, z).map(([b, w]): [number, number] => [b === B.handL ? B.farmL : b === B.handR ? B.farmR : b === B.footL ? B.shinL : b === B.footR ? B.shinR : b, w]);
   rigid = (b: BoneName): Weights => () => [[B[b], 1]];
   side = (l: BoneName, r: BoneName): Weights => x => [[x > 0 ? B[l] : B[r], 1]];
   skirt: Weights = (x, y, z) => {
@@ -27,11 +34,14 @@ export class Kit {
 
   // ---------- body coordinates
   // distance along the arm: 0 shoulder, 1 elbow, 2 wrist. returns -1 away from the arm
-  arm = (x: number, y: number, z: number): number => {
+  off = 0; // how far the last point was from the middle of the upper arm
+  private last = [NaN, NaN, NaN, 0, 0];
+  arm = (x: number, y: number, z: number): number => { const q = this.last; if (q[0] !== x || q[1] !== y || q[2] !== z) { q[3] = this.along(x, y, z); q[4] = this.off; q[0] = x; q[1] = y; q[2] = z; } this.off = q[4]; return q[3]; };
+  private along(x: number, y: number, z: number): number {
     x = Math.abs(x); const { S, E, W } = this; const f = (a: V3, b: V3) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]; const t = ((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / l, c = clamp(t); return [t, Math.hypot(x - a[0] - d[0] * c, y - a[1] - d[1] * c, z - a[2] - d[2] * c)]; };
-    const [t1, d1] = f(S, E), [t2, d2] = f(E, W); if (Math.min(d1, d2) > 0.12) return -1; return d1 <= d2 ? Math.min(t1, 1) : 1 + Math.max(t2, 0);
-  };
-  sleeve = (end: number): Sdf => (x, y, z) => { const t = this.arm(x, y, z); return t < -0.5 ? (Math.abs(x) > 0.33 && y < 1.22 ? 0.1 : -0.1) : (t - end) * 0.24; };
+    const [t1, d1] = f(S, E), [t2, d2] = f(E, W); this.off = d1 <= d2 ? d1 : 0; if (Math.min(d1, d2) > 0.12) return -1; return d1 <= d2 ? Math.min(t1, 1) : 1 + Math.max(t2, 0);
+  }
+  sleeve = (end: number): Sdf => (x, y, z) => { const t = this.arm(x, y, z); return t < -0.5 ? (Math.abs(x) > 0.33 && y < 1.22 ? 0.1 : -0.1) : Math.abs(x) < 0.25 && y < 1.4 ? Math.min((t - end) * 0.24, (0.1 - this.off) * 0.7) : (t - end) * 0.24; }; // the arm hole ends just below the armpit
   neck = (h = 1.487, slope = 0.32): Sdf => (_x, y, z) => (y + slope * (z - 0.02) - h) / Math.hypot(1, slope);
   leg = (y: number) => (y > this.K[1] ? (this.H[1] - y) / (this.H[1] - this.K[1]) : 1 + (this.K[1] - y) / (this.K[1] - this.A[1]));
   // offset torso with optional sleeves, above a waist line
@@ -43,7 +53,12 @@ export class Kit {
     let d = (r - 1) * Math.min(a, b) - w; if (slit) { const q = Math.abs(an) * a - 0.004 - t * slit; d = Math.max(d, v > 0 ? -q : d); } return Math.max(d, hem + Math.sin(an * 5 + 1) * 0.006 - y, y - top - 0.02);
   };
   worn: Part[] = []; // everything made so far
-  part = (name: string, f: Sdf, mat: Mat, w: Weights = this.body, o: Partial<Part> = {}): Part => { const p = { name, f, mat, w, ...o }; this.worn.push(p); return p; };
+  // what is worn so far, for things that lie on top of it
+  outside(): Sdf { const P = this.worn.filter(p => !this.onHead(p) && p.name !== 'belt'); return (x, y, z) => { let d = 9; for (const p of P) d = Math.min(d, p.f(x, y, z)); return d; }; }
+  onHead = (p: Part): boolean => p.w(0, 0.5, 0)[0]?.[0] === B.head;
+  // the body and whatever is already worn around the hips and legs, which a skirt has to go around
+  legs(): Sdf { const n = this.worn.length; return (x, y, z) => { let d = this.f.skinD(x, y, z); this.worn.forEach((p, i) => { if (LEGS.has(p.name) || (i < n && !NOTLEGS.has(p.name))) d = Math.min(d, p.f(x, y, z)); }); return d; }; }
+  part = (name: string, f: Sdf, mat: Mat, w: Weights = this.body, o: Partial<Part> = {}): Part => { const p = { name, f: once(f), mat, w, ...o }; this.worn.push(p); return p; };
 
   // ---------- skin and hair
   skin(paint?: [Mat, (s: Surf) => number][]): Part { return this.part('skin', this.f.skinD, paint ? M.layers(M.skin(), ...paint) : M.skin()); }
@@ -53,36 +68,46 @@ export class Kit {
   }
   hair(color: string, len = 0.012, nape = 0): Part {
     const pl = plane([0, 1.703, 0.146], [0, -0.79, 0.61]), c = this.f.clothD;
-    return this.part('hair', (x, y, z) => { const n = noise(x * 70, y * 24, z * 70) * 0.006 + noise(x * 26, y * 14, z * 26) * 0.008; const side = smooth(0.05, 0.085, Math.abs(x)) * 0.02; return Math.max(c(x, y, z) - len - n * Math.min(1, len / 0.012), pl(x, y, z) + side - nape * smooth(0.06, -0.02, z), 1.5 - nape * 0.6 - y); }, M.hair(color), this.rigid('head'), { bump: (x, y, z) => noise(x * 240, y * 30, z * 240) * 0.0016 });
+    return this.part('hair', (x, y, z) => { const n = noise(x * 70, y * 24, z * 70) * 0.006 + noise(x * 26, y * 14, z * 26) * 0.008; const side = smooth(0.05, 0.085, Math.abs(x)) * 0.02, fall = nape > 0.06 ? Math.max(Math.abs(x) - 0.095 - n * 1.5 - smooth(1.45, 1.55, y) * 0.03, y < 1.53 ? z - 0.035 : -1) : -1; return Math.max(fall, c(x, y, z) - len - n * Math.min(1, len / 0.012), pl(x, y, z) + side - nape * smooth(0.06, -0.02, z), 1.5 - nape * 0.6 - y); }, M.hair(color), this.rigid('head'), { bump: (x, y, z) => noise(x * 240, y * 30, z * 240) * 0.0016, layer: len > 0.024 && nape > 0.15 ? 23 : 1 }); // long loose hair falls over the clothes
+  }
+  // two plaits that hang in front of the shoulders
+  braids(color: string, tie: string): Part {
+    const f = mirrorX(sunion(0.012, limb([0.083, 1.63, 0.035], [0.092, 1.52, 0.085], 0.016, 0.017), limb([0.092, 1.52, 0.085], [0.084, 1.4, 0.158], 0.017, 0.016), limb([0.084, 1.4, 0.158], [0.082, 1.265, 0.168], 0.016, 0.011)));
+    return this.part('braids', f, M.over(M.hair(color), M.cloth(tie), s => 1 - smooth(1.325, 1.33, s.y)), (_x, y) => { const k = smooth(1.46, 1.58, y); return [[B.head, k], [B.chest, 1 - k]]; }, { bump: (_x, y) => 0.004 * Math.abs(Math.sin(y * 150)), layer: 24 });
   }
   beard(color: string, len = 0.012): Part {
+    this.tone = color;
     const c = this.f.clothD, chin = ellipsoid([0, 1.552 - len * 0.9, 0.122 + len * 0.15], [0.036 + len * 0.35, 0.03 + len * 1.25, 0.03 + len * 0.25]), tash = mirrorX(limb([0.003, 1.602, 0.171], [0.03, 1.592, 0.151], 0.0065, 0.005)), pl = plane([0, 1.5835, 0.17], [0, 0.98, 0.2]), side = plane([0, 1.56, 0.035], [0, 0.35, -1]);
     return this.part('beard', (x, y, z) => { const n = noise(x * 80, y * 26, z * 80) * 0.004; const jaw = Math.max(c(x, y, z) - 0.005 - len * 0.35 - n, 1.505 - y); const mouth = Math.hypot(x / 0.027, (y - 1.5885) / 0.0088) - 1; const b = Math.max(smin(jaw, chin(x, y, z) - n, 0.02), pl(x, y, z) - smooth(0.02, 0.058, Math.abs(x)) * 0.046, side(x, y, z), z > 0.13 ? -mouth * 0.0085 : -1); return len > 0.011 ? Math.min(b, tash(x, y, z) - n * 0.4) : b; }, M.hair(color), this.rigid('head'), { bump: (x, y, z) => noise(x * 230, y * 26, z * 230) * 0.0018, far: len > 0.02 });
   }
-  moustache(color: string, w = 0.03): Part { const f = mirrorX(limb([0.003, 1.6, 0.172], [w, 1.594 - w * 0.15, 0.156 - w * 0.25], 0.007, 0.004)); return this.part('tache', f, M.hair(color), this.rigid('head'), { far: false }); }
+  moustache(color: string, w = 0.03): Part { this.tone = color; const f = mirrorX(limb([0.003, 1.6, 0.172], [w, 1.594 - w * 0.15, 0.156 - w * 0.25], 0.007, 0.004)); return this.part('tache', f, M.hair(color), this.rigid('head'), { far: false }); }
 
   // ---------- clothes
   tunic(o: { mat: Mat; hem?: number; sleeve?: number; loose?: number; flare?: number; pleats?: number; neck?: number; slope?: number; bump?: Bump; amp?: number; cuff?: number; slit?: number; name?: string; waist?: number; under?: boolean }): Part {
     const { mat, hem = 0.56, sleeve = 0.62, loose = 0.013, flare = 0.05, pleats = 11, amp = 0.012, cuff = 0.006, waist = 1.04 } = o, k = this; k.cover = Math.min(k.cover, hem);
     const u = o.under ? 0.5 : 1, lo = o.under ? 0.001 : loose, fl = flare * (o.under ? 0.42 : 1); // worn under armour, so keep it slim
     const t = k.torso(0, sleeve, waist - 0.03, o.neck, o.slope, o.under), sk = k.bell(waist, hem, 0.15 + lo, 0.108 + lo, 0.175 + lo + fl, 0.135 + lo + fl, pleats, amp * u, o.slit); const fold = M.foldBump(0.005, 9, 4);
-    const f: Sdf = (x, y, z) => { const a = k.arm(x, y, z), g = a > 0 ? cuff * smooth(0.1, sleeve, a) : 0; const d = o.under && (a < 0.12 || y > 1.36) ? t(x, y, z) - 0.004 : t(x, y, z) - loose - g - fold(x, y, z) * smooth(0, 0.02, loose); return y > waist + 0.08 ? d : smin(d, sk(x, y, z), 0.022); };
-    return k.part(o.name ?? 'tunic', f, mat, (x, y, z) => (y < 1.0 && Math.abs(x) < 0.34 ? k.skirt(x, y, z) : k.body(x, y, z)), { bump: o.bump ?? M.foldBump(0.0035, 24, 9) });
+    const legs = k.legs(), wide = (x: number, y: number, z: number, d: number) => { // the skirt lies on thighs and trousers that stick out of its plain shape
+      if (d < -0.03 || d > 0.07 || y > waist - 0.02 || y < hem || Math.abs(x) > 0.34) return d; if (o.slit && z > CZ && Math.abs(Math.atan2(x / 0.17, (z - CZ) / 0.13)) * 0.17 < 0.012 + o.slit) return d; return smin(d, Math.max(legs(x, y, z) - 0.0065, hem - y), 0.012); };
+    const f: Sdf = (x, y, z) => { const a = k.arm(x, y, z), g = a > 0 ? cuff * smooth(0.1, sleeve, a) : 0; const d = o.under && (a < 0.12 || y > 1.36) ? t(x, y, z) - 0.004 : t(x, y, z) - loose - g - fold(x, y, z) * smooth(0, 0.02, loose); return y > waist + 0.08 ? d : smin(d, wide(x, y, z, sk(x, y, z)), 0.022); };
+    return k.part(o.name ?? 'tunic', f, mat, (x, y, z) => (y < 1.0 && Math.abs(x) < 0.34 ? k.skirt(x, y, z) : k.cloth(x, y, z)), { bump: o.bump ?? M.foldBump(0.0035, 24, 9) });
   }
   // long robe or coat skirt with wide sleeves
   sleeves(mat: Mat, r0: number, r1: number, end = 1.9, drop = 0): Part {
     const { S, E, W } = this, e2: V3 = [mix(E[0], W[0], end - 1), mix(E[1], W[1], end - 1) - drop, mix(E[2], W[2], end - 1)]; const f = mirrorX(sunion(0.03, limb(S, E, r0, mix(r0, r1, 0.5)), limb(E, e2, mix(r0, r1, 0.5), r1))); const pl = this.sleeve(end), fold = M.foldBump(0.006, 12, 12);
-    return this.part('sleeves', (x, y, z) => smax(f(x, y, z) - fold(x, y, z), pl(x, y, z), 0.01), mat, this.body, { bump: M.foldBump(0.004, 26, 18) });
+    return this.part('sleeves', (x, y, z) => smax(f(x, y, z) - fold(x, y, z), pl(x, y, z), 0.01), mat, this.cloth, { bump: M.foldBump(0.004, 26, 18) });
   }
   belt(mat: Mat, y = 1.045, h = 0.02, off = 0.021): Part { const c = this.f.clothD; return this.part('belt', (x, yy, z) => smax(c(x, yy, z) - off, Math.max(Math.abs(yy - y - z * 0.05) - h, Math.abs(x) - 0.3), 0.005), mat); }
   cover = 9; // lowest hem worn over the legs
   tucked = 0; // top of the boots, which trousers go into
-  trousers(o: { mat: Mat; loose?: number; end?: number; knee?: number; ankle?: number; bump?: Bump; top?: number }): Part {
+  wrapped = 0; // top of the gaiters or bindings, which hold them tight
+  tone = ''; // colour of beard or moustache
+  trousers(o: { mat: Mat; loose?: number; end?: number; knee?: number; ankle?: number; bump?: Bump; top?: number; layer?: number }): Part {
     const { mat, loose = 0.012, end = 0.09, knee = 0.066, ankle = 0.055, top = 1.05 } = o, { H, K, A } = this; const l = mirrorX(sunion(0.03, limb([H[0], 0.86, H[2] + 0.012], [K[0], K[1], K[2] + 0.004], 0.088, knee), limb([K[0], K[1], K[2] + 0.004], [A[0], A[1], A[2] - 0.004], knee, ankle))); const c = this.f.clothD, fold = M.foldBump(0.007, 11, 12);
-    return this.part('trousers', (x, y, z) => { if (Math.abs(x) > 0.32) return 0.1; const u = this.cover < 0.9 ? 1 - smooth(this.cover - 0.05, this.cover + 0.09, y) : 1, lo = mix(0.004, loose, u); const d = smin(c(x, y, z) - lo, l(x, y, z) - loose * 0.55 + (1 - u) * 0.05, 0.02) - fold(x, y, z) * clamp(loose / 0.012) * u; return Math.max(d, Math.max(end, this.tucked) - y, y - top); }, mat, this.body, { bump: o.bump ?? M.foldBump(0.0036, 22, 20) });
+    return this.part('trousers', (x, y, z) => { if (Math.abs(x) > 0.32) return 0.1; let u = this.cover < 0.9 ? 1 - smooth(this.cover - 0.05, this.cover + 0.09, y) : 1; if (this.wrapped > end + 0.03) u *= smooth(this.wrapped - 0.02, this.wrapped + 0.09, y); const lo = mix(0.004, loose, u); const d = smin(c(x, y, z) - lo, l(x, y, z) - loose * 0.55 + (1 - u) * 0.05, 0.02) - fold(x, y, z) * clamp(loose / 0.012) * u; return Math.max(d, Math.max(end, this.tucked) - y, y - top); }, mat, this.cloth, { bump: o.bump ?? M.foldBump(0.0036, 22, 20), layer: o.layer });
   }
   // cloth or leather strips wound round the lower leg
-  wraps(mat: Mat, y0 = 0.1, y1 = 0.47, off = 0.011): Part { const c = this.f.clothD; return this.part('wraps', (x, y, z) => (Math.abs(x) > 0.32 ? 0.1 : Math.max(c(x, y, z) - off, y0 - y, y - y1)), mat, this.body, { bump: (x, y, z) => { const a = Math.atan2(Math.abs(x) - 0.17, z - 0.02), t = (y + a * 0.008) / 0.046; return 0.003 * (t - Math.floor(t)); } }); }
+  wraps(mat: Mat, y0 = 0.1, y1 = 0.47, off = 0.011, knit = false): Part { this.wrapped = Math.max(this.wrapped, y1); const c = this.f.clothD; return this.part('wraps', (x, y, z) => (Math.abs(x) > 0.32 ? 0.1 : Math.max(c(x, y, z) - off, y0 - y, y - y1)), mat, this.cloth, { bump: knit ? undefined : (x, y, z) => { const a = Math.atan2(Math.abs(x) - 0.17, z - 0.02), t = (y + a * 0.008) / 0.046; return 0.003 * (t - Math.floor(t)); } }); }
   shoes(mat: Mat, top = 0.1, off = 0.006, bump?: Bump): Part {
     const c = this.f.clothD, f = mirrorX(sunion(0.035, limb([0.193, 0.04, -0.01], [0.214, 0.034, 0.168], 0.044, 0.039), limb([0.196, 0.07, 0.012], [0.193, 0.11, 0.014], 0.044, 0.046))); const sole = M.hex('#1d1712');
     return this.part('shoes', (x, y, z) => { if (Math.abs(x) > 0.32) return 0.1; const d = smin(c(x, y, z) - off, f(x, y, z), 0.02); return Math.max(d, -0.002 - y, y - top); }, s => { mat(s); if (s.y < 0.016) M.paint(s, sole, 1 - smooth(0.01, 0.016, s.y)); }, this.body, { bump });
@@ -94,10 +119,12 @@ export class Kit {
   sole(color = '#3a2415'): Part { return this.part('sole', mirrorX((x, y, z) => { const t = clamp((z + 0.03) / 0.22), w = mix(0.036, 0.046, t); return Math.max(Math.hypot((x - mix(0.193, 0.214, t)) / w, Math.max(0, Math.abs(z - 0.075) - 0.075) / 0.045) * 0.04 - 0.04, Math.abs(y - 0.004) - 0.008); }), M.leather(color), this.body, { far: false }); }
   cloak(o: { mat: Mat; hem?: number; width?: number; clasp?: boolean }): Part {
     const { mat, hem = 0.42, width = 0.2 } = o, c = this.f.clothD, sl = this.sleeve(0.22);
-    const under = (x: number, y: number, z: number) => { let d = 9; for (const p of this.worn) if (p.name !== 'cloak' && p.name !== 'plume') d = Math.min(d, p.f(x, y, z)); return d; };
-    const NX = 32, NY = 56, at = (i: number, j: number) => [(i / (NX - 1) - 0.5) * 0.76, 0.3 + (j / (NY - 1)) * 1.2]; let back: Float32Array | null = null; // how far everything underneath sticks out behind, so the cloth lies on top of it
-    const drape = () => { let g = new Float32Array(NX * NY).fill(9); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const [x, y] = at(i, j); if (y < hem - 0.05 || y < 0.5) continue; for (let z = -0.34; z < 0.02; ) { const d = under(x, y, z); if (d < 0.002) { g[i + j * NX] = z; break; } z += Math.max(0.004, d * 0.7); } } for (let it = 0; it < 3; it++) { const n = g.slice(); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { let m = 9, s = 0, c = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const p = Math.min(NX - 1, Math.max(0, i + a)) + Math.min(NY - 1, Math.max(0, j + b)) * NX; m = Math.min(m, g[p]); if (g[p] < 5) { s += g[p]; c++; } } n[i + j * NX] = it === 0 ? m : c > 3 ? s / c : g[i + j * NX]; } g = n; } return g; };
-    const behind = (x: number, y: number) => { back ??= drape(); const u = clamp(x / 0.76 + 0.5) * (NX - 1.001), v = clamp((y - 0.3) / 1.2) * (NY - 1.001), i = u | 0, j = v | 0, p = i + j * NX, a = u - i, b = v - j, q = (n: number) => Math.min(back![n], 0.2); return mix(mix(q(p), q(p + 1), a), mix(q(p + NX), q(p + NX + 1), a), b); };
+    const P = this.worn.filter(p => p.name !== 'cloak' && !this.onHead(p)), under = (x: number, y: number, z: number) => { let d = 9; for (const p of P) d = Math.min(d, p.f(x, y, z)); return d; };
+    const NX = 32, NY = 64, at = (i: number, j: number) => [(i / (NX - 1) - 0.5) * 0.76, 0.1 + (j / (NY - 1)) * 1.4]; let back: Float32Array | null = null; // how far everything underneath sticks out behind, so the cloth lies on top of it
+    const drape = () => { let g = new Float32Array(NX * NY).fill(9); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const [x, y] = at(i, j); if (y < hem - 0.05) continue; for (let z = -0.34; z < 0.02; ) { const d = under(x, y, z); if (d < 0.002) { g[i + j * NX] = z; break; } z += Math.max(0.004, d * 0.7); } }
+      for (let j = NY - 2; j >= 0; j--) for (let i = 0; i < NX; i++) if (g[i + (j + 1) * NX] < 5) g[i + j * NX] = Math.min(g[i + j * NX], g[i + (j + 1) * NX] + 0.0025); // from there it hangs straight down
+      for (let it = 0; it < 3; it++) { const n = g.slice(); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { let m = 9, s = 0, c = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const p = Math.min(NX - 1, Math.max(0, i + a)) + Math.min(NY - 1, Math.max(0, j + b)) * NX; m = Math.min(m, g[p]); if (g[p] < 5) { s += g[p]; c++; } } n[i + j * NX] = it === 0 ? m : c > 3 ? s / c : g[i + j * NX]; } g = n; } return g; };
+    const behind = (x: number, y: number) => { back ??= drape(); const u = clamp(x / 0.76 + 0.5) * (NX - 1.001), v = clamp((y - 0.1) / 1.4) * (NY - 1.001), i = u | 0, j = v | 0, p = i + j * NX, a = u - i, b = v - j, q = (n: number) => Math.min(back![n], 0.2); return mix(mix(q(p), q(p + 1), a), mix(q(p + NX), q(p + NX + 1), a), b); };
     const sheet: Sdf = (x, y, z) => { const t = clamp((1.45 - y) / (1.45 - hem)), wv = Math.sin(x * 38 + noise(x * 6, y * 2, 1) * 2.5) * 0.019 * smooth(0.05, 0.7, t) + noise(x * 9, y * 5, 4) * 0.012; const zc = Math.min(-0.088 - 0.085 * t + x * x * mix(1.3, 0.75, t) + wv, behind(x, y) - 0.017 + wv * 0.4); return Math.max(Math.abs(z - zc) * 0.8 - 0.0085, Math.abs(x) - width - 0.085 * t, hem + noise(x * 8, 1, 2) * 0.02 - y, y - 1.44); };
     const cape: Sdf = (x, y, z) => smax(smax(Math.min(c(x, y, z) - 0.03, z < 0.1 ? under(x, y, z) - 0.013 : 9) - noise(x * 11, y * 8, z * 11) * 0.007, sl(x, y, z), 0.01), Math.max(1.35 + smooth(-0.02, 0.09, z) * 0.05 - y, this.neck(1.5, 0.3)(x, y, z)), 0.01);
     return this.part('cloak', (x, y, z) => smin(sheet(x, y, z), cape(x, y, z), 0.025), mat, this.cloakW, { bump: (x, y, z) => 0.005 * noise(x * 34, y * 6, z * 20) });
@@ -111,9 +138,9 @@ export class Kit {
   // ---------- armour
   mail(o: { hem?: number; sleeve?: number; color?: string; scale?: number } = {}): Part { return this.tunic({ name: 'mail', mat: M.mailMat(o.color), hem: o.hem ?? 0.72, sleeve: o.sleeve ?? 0.7, loose: 0.017, flare: 0.03, pleats: 9, amp: 0.006, cuff: 0.003, bump: M.mailBump(o.scale ?? 1) }); }
   scales(o: { mat: Mat; hem?: number; sleeve?: number; w?: number; h?: number }): Part { return this.tunic({ name: 'scales', mat: o.mat, hem: o.hem ?? 0.74, sleeve: o.sleeve ?? 0.4, loose: 0.02, flare: 0.035, pleats: 0, cuff: 0.004, bump: M.scaleBump(o.w, o.h) }); }
-  coif(o: { mat?: Mat; bump?: Bump; open?: V3; low?: number; off?: number } = {}): Part {
-    const c = this.f.clothD, face = ellipsoid([0, 1.625, 0.175], o.open ?? [0.053, 0.082, 0.075]), low = o.low ?? 1.4, sl = this.sleeve(0.12), off = o.off ?? 0.015;
-    const drape = ellipsoid([0, 1.44, 0.03], [0.2, 0.085, 0.13]); return this.part('coif', (x, y, z) => { const a = smin(c(x, y, z) - off, Math.max(drape(x, y, z), 1.4 - y), 0.03); return smax(smax(smax(a, -face(x, y, z), 0.008), low - y, 0.005), sl(x, y, z), 0.01); }, o.mat ?? M.mailMat(), (x, y, z) => { const k = smooth(1.5, 1.56, y); return k > 0.99 ? [[B.head, 1]] : [...this.body(x, y, z).map(([b, w]): [number, number] => [b, w * (1 - k)]), [B.head, k]]; }, { bump: o.bump ?? M.mailBump() });
+  coif(o: { mat?: Mat; bump?: Bump; open?: V3; low?: number; off?: number; layer?: number } = {}): Part {
+    const c = this.f.clothD, face = ellipsoid([0, 1.625, 0.175], o.open ?? [0.053, 0.082, 0.11]), low = o.low ?? 1.4, sl = this.sleeve(0.12), off = o.off ?? 0.015;
+    const drape = ellipsoid([0, 1.44, 0.03], [0.2, 0.085, 0.13]); return this.part('coif', (x, y, z) => { let a = smin(c(x, y, z) - off, Math.max(drape(x, y, z), 1.4 - y), 0.03); if (y < 1.52) a = smax(a, (Math.hypot(x / 0.162, (z - 0.02) / 0.15) - 1) * 0.15, 0.008); return smax(smax(smax(a, -face(x, y, z), 0.008), low - y, 0.005), sl(x, y, z), 0.01); }, o.mat ?? M.mailMat(), (x, y, z) => { const k = smooth(1.5, 1.56, y); return k > 0.99 ? [[B.head, 1]] : [...this.body(x, y, z).map(([b, w]): [number, number] => [b, w * (1 - k)]), [B.head, k]]; }, { bump: o.bump ?? M.mailBump(), layer: o.layer ?? 17.5 });
   }
   cuirass(o: { mat: Mat; low?: number; off?: number; soft?: boolean; bump?: Bump; sleeve?: number; neck?: number }): Part {
     const c = o.soft ? this.f.clothD : this.f.skinD, low = o.low ?? 1.01, off = o.off ?? 0.019, sl = this.sleeve(o.sleeve ?? 0.02), n = this.neck(o.neck ?? 1.475, 0.4), k = this.f.clothD;
@@ -129,9 +156,9 @@ export class Kit {
   greaves(mat: Mat, o: { top?: number; back?: boolean; bump?: Bump } = {}): Part { const c = this.f.skinD, top = o.top ?? 0.53; return this.part('greaves', (x, y, z) => (Math.abs(x) > 0.32 ? 0.1 : smax(smax(c(x, y, z) - 0.012, Math.max(0.105 - y + smooth(0.02, 0.1, z) * -0.01, y - top + smooth(0.08, 0, z) * 0.05), 0.006), o.back ? -1 : 0.0 - z, 0.006)), mat, this.side('shinL', 'shinR'), { bump: o.bump }); }
   // plate for the limbs of a full harness
   plateArms(mat: Mat): Part[] {
-    const { S, E, W } = this, c = this.f.clothD, elbow = mirrorX(union(ellipsoid([E[0] + 0.004, E[1] + 0.002, E[2] - 0.008], [0.056, 0.056, 0.058]))), cuff = mirrorX(limb([mix(E[0], W[0], 0.72), mix(E[1], W[1], 0.72), mix(E[2], W[2], 0.72)], [mix(E[0], W[0], 0.98), mix(E[1], W[1], 0.98), mix(E[2], W[2], 0.98)], 0.058, 0.04)); const sp = mirrorX(ellipsoid([S[0] + 0.026, S[1] - 0.012, S[2] + 0.004], [0.088, 0.1, 0.098])), low = 1.31;
+    const { S, E, W } = this, c = this.f.clothD, elbow = mirrorX(union(ellipsoid([E[0] + 0.004, E[1] + 0.002, E[2] - 0.008], [0.056, 0.056, 0.058]))), cuff = mirrorX(limb([mix(E[0], W[0], 0.72), mix(E[1], W[1], 0.72), mix(E[2], W[2], 0.72)], [mix(E[0], W[0], 0.98), mix(E[1], W[1], 0.98), mix(E[2], W[2], 0.98)], 0.058, 0.04)); const sp = mirrorX(ellipsoid([S[0] + 0.018, S[1] - 0.006, S[2] + 0.002], [0.07, 0.076, 0.084])), end = this.sleeve(0.46);
     const lame: Bump = (x, y) => { const t = ((Math.abs(x) - 0.2) * 0.8 - (y - 1.4) * 0.6) / 0.03; return 0.003 * (1 - (t - Math.floor(t))); };
-    return [this.part('arms', (x, y, z) => { const t = this.arm(x, y, z); if (t < 0.05) return 0.08; return smin(smax(c(x, y, z) - 0.012, (0.18 - t) * 0.2, 0.01), Math.min(elbow(x, y, z), cuff(x, y, z)), 0.006); }, mat), this.part('pauldrons', (x, y, z) => smax(sp(x, y, z), low - y - (Math.abs(x) - 0.24) * 0.2, 0.01), mat, this.side('uarmL', 'uarmR'), { bump: lame })];
+    return [this.part('arms', (x, y, z) => { const t = this.arm(x, y, z); if (t < 0.05 && !(Math.abs(x) > 0.33 && y < 1.22)) return 0.08; return smin(smax(c(x, y, z) - 0.012, t < 0 ? -0.1 : (0.18 - t) * 0.2, 0.01), Math.min(elbow(x, y, z), cuff(x, y, z)), 0.006); }, mat), this.part('pauldrons', (x, y, z) => { const u = Math.abs(x); if (u < 0.08 || y < 1.18) return 0.08; return smax(smax(smin(c(x, y, z) - 0.026, sp(x, y, z), 0.02), Math.max(0.118 - u + (y - 1.45) * 0.3, 1.335 - y - Math.max(0, u - 0.2) * 0.95), 0.008), end(x, y, z), 0.008); }, mat, this.body, { bump: lame })];
   }
   plateLegs(mat: Mat): Part[] {
     const c = this.f.clothD, { K } = this, knee = mirrorX(ellipsoid([K[0], K[1] + 0.005, K[2] + 0.022], [0.064, 0.07, 0.062])), fan = mirrorX(rot(ellipsoid([K[0] + 0.058, K[1], K[2]], [0.012, 0.05, 0.05]), K, [0, 0, 0]));

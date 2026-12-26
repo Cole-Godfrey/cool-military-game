@@ -107,20 +107,21 @@ export function loadHuman(face: 'caucasian' | 'african' | 'asian' = 'caucasian',
     const along = mid.clone().sub(wrist).normalize();
     const across = idx.clone().sub(pin).normalize(); grip[s as 'L' | 'R'] = { axis: across.clone().addScaledVector(along, -across.dot(along)).normalize(), along: along.clone() };
     // normal pointing out of the palm
-    const palm = new Vector3().crossVectors(along, across).normalize(); if (s === 'L') palm.negate();
+    const palm = new Vector3().crossVectors(along, across).normalize(); if (s === 'R') palm.negate();
     const bones: { name: string; q: Quaternion; o: Vector3; parent: number }[] = [];
     const add = (name: string, axis: Vector3, deg: number, parent: number) => { bones.push({ name, q: new Quaternion().setFromAxisAngle(axis, deg * Math.PI / 180), o: J(name), parent }); return bones.length - 1; };
     for (let f = 2; f <= 5; f++) {
       const a = J(`finger${f}-1`), b = J(`finger${f}-3`, 'tail');
       const dir = b.clone().sub(a).normalize();
       const ax = new Vector3().crossVectors(dir, palm).normalize();
-      let p = add(`finger${f}-1`, ax, [0, 0, 62, 66, 70, 74][f], -1);
-      p = add(`finger${f}-2`, ax, [0, 0, 84, 86, 88, 88][f], p);
-      add(`finger${f}-3`, ax, 48, p);
+      let p = add(`finger${f}-1`, ax, [0, 0, 66, 69, 72, 75][f], -1);
+      p = add(`finger${f}-2`, ax, [0, 0, 74, 74, 76, 78][f], p);
+      add(`finger${f}-3`, ax, 56, p);
     }
-    const tdir = J('finger1-3', 'tail').sub(J('finger1-1')).normalize();
-    const tax = new Vector3().crossVectors(tdir, palm.clone().multiplyScalar(0.8).add(across.clone().multiplyScalar(-0.6)).normalize()).normalize();
-    let p = add('finger1-1', tax, 26, -1); p = add('finger1-2', tax, 34, p); add('finger1-3', tax, 38, p);
+    // the thumb is led over the closed fingers: where its joints end up, in decimetres from the middle knuckle (to the fingertips, to the index, out of the palm)
+    const side = grip[s as 'L' | 'R'].axis, k0 = J('finger3-1'), goals = [[-0.66, 0.35, 0.32], [-0.4, 0.29, 0.58], [-0.13, 0.16, 0.6]].map(([x, y, z]) => k0.clone().addScaledVector(along, x).addScaledVector(side, y).addScaledVector(palm, z));
+    const rest = [J('finger1-1'), J('finger1-2'), J('finger1-3'), J('finger1-3', 'tail')], at = rest[0].clone(), turn = new Quaternion(); let last = -1;
+    for (let i = 0; i < 3; i++) { const d = rest[i + 1].clone().sub(rest[i]), l = d.length(), was = turn.clone(), to = goals[i].clone().sub(at).normalize(); turn.premultiply(new Quaternion().setFromUnitVectors(d.applyQuaternion(turn).normalize(), to)); at.addScaledVector(to, l); bones.push({ name: `finger1-${i + 1}`, q: was.invert().multiply(turn), o: rest[i].clone(), parent: last }); last = bones.length - 1; }
     // world transform per finger bone
     const X = bones.map(() => ({ q: new Quaternion(), t: new Vector3() }));
     bones.forEach((b, i) => {
@@ -178,8 +179,8 @@ export function loadHuman(face: 'caucasian' | 'african' | 'asian' = 'caucasian',
     const a = H(`finger3-1.${s}`), w = H(`wrist.${s}`);
     const i2 = H(`finger2-1.${s}`), p5 = H(`finger5-1.${s}`);
     const al = a.clone().sub(w).normalize(), ac = i2.clone().sub(p5).normalize();
-    const pn = new Vector3().crossVectors(al, ac).normalize(); if (s === 'L') pn.negate();
-    joints[B[b]].copy(a).addScaledVector(pn, 0.032).addScaledVector(al, 0.004);
+    const pn = new Vector3().crossVectors(al, ac).normalize(); if (s === 'R') pn.negate();
+    joints[B[b]].copy(a).addScaledVector(pn, 0.0255).addScaledVector(al, -0.015);
   }
   set('extra', H('spine02'));
 
