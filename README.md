@@ -1,5 +1,7 @@
 # muster
 
+play it at https://cole-godfrey.github.io/cool-military-game/
+
 a battle from history every day. you get one side's army as it stood that morning, draw it up on the field, give every unit its orders, and then watch the fight without being able to help. if it goes wrong, change something and try again. everyone gets the same battle on the same day.
 
 there are 58 battles so far, from marathon in 490 bc to fox hill in 1950, and both sides of each can be played.
@@ -15,9 +17,9 @@ npm run dev
 
 then open http://localhost:5173. `?battle=waterloo&side=1` opens one battle and side, `?day=30` opens a given day. it works in chrome, safari and firefox, and it fits a phone screen.
 
-`npm run build` puts the finished site in `dist`. it is all static files, so any web host will do. progress is kept in the browser and nothing is sent anywhere.
+`npm run build` puts the finished site in `dist`. it is all static files, so any web host will do. every push to `main` builds it and puts it on github pages. progress is kept in the browser and nothing is sent anywhere.
 
-links to the game only show a picture in chats if the build knows its address: `SITE=https://example.com npm run build`. on vercel that happens by itself.
+links to the game only show a picture in chats if the build knows its address: `SITE=https://example.com npm run build`. on github pages and vercel that happens by itself.
 
 `npm test` checks the simulation and every battle.
 

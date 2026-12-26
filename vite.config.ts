@@ -9,5 +9,5 @@ export default defineConfig({
   plugins: [preact(), { name: 'site', transformIndexHtml: html => html.replaceAll('%SITE%', site) }],
   server: { port: 5173, strictPort: true, watch: { ignored: ['**/raw/**', '**/tmp/**'] } },
   worker: { format: 'es' },
-  build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
+  build: { target: 'es2022', chunkSizeWarningLimit: 1500, license: { fileName: 'licenses.txt' } },
 });
