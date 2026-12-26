@@ -525,7 +525,7 @@ export const omaha: Battle = {
         theirs('gap', 'Outposts between the strongpoints', 'wehr', 12, -36, 122, 12, { note: 'A mile of slope and a dozen men. The minefield was supposed to do the rest.' }), theirs('mgp', 'Machine gun in the gap', 'mg42', 3, -36, 116, 1), theirs('res', 'Reserve company', 'wehr', 34, 40, 190, 17, { arrive: 110, fixed: true, note: 'The rest of the reserve was sent west at three in the morning, after some dummies on parachutes.', ai: [advance(start, [0, 150])] }),
       ],
       play: {
-        who: 'The officers of the 726th and 916th Regiments', goal: { kind: 'hold', zone: [-20, 140, 30], t: 230 }, time: 232,
+        who: 'the officers of the 726th and 916th Regiments', goal: { kind: 'hold', zone: [-20, 140, 30], t: 230 }, time: 232,
         task: 'Keep them off the bluff.',
         brief: 'You are few, and you have had four months to dig. Every gun here points along the sand and not out to sea, so that nobody can see the flash and nobody can walk between two of them. The sea is full of ships from one side of the world to the other. The first boats have let their ramps down.',
         tip: 'The valleys look after themselves. They will find the gap between the strongpoints in the end, because that is the only place where they are not being shot. Have somebody waiting there.',
@@ -619,7 +619,7 @@ export const foxhill: Battle = {
         theirs('a3', 'Second wave over the saddle', 'pva', 110, -37, 156, 22, charge(at(92))), theirs('c1', 'Reserve assault company', 'pvasmg', 80, 60, 150, 20, charge(at(118))), theirs('mg', 'Maxim guns on the rocky ridge', 'pvamaxim', 6, 14, 118, 2), theirs('c2', 'Last company', 'pva', 110, -80, 140, 22, charge(at(146))),
       ],
       play: {
-        who: 'The officers of the 59th Division', goal: { kind: 'take', zone: [0, 8, 26], t: 220 }, time: 222,
+        who: 'the officers of the 59th Division', goal: { kind: 'take', zone: [0, 8, 26], t: 220 }, time: 222,
         task: 'Take the hill and close the road.',
         brief: 'Nobody believed that 120,000 men could cross these mountains without being seen, and you did it by lying still under white sheets whenever a plane came over. Now the road south has to be cut, and one company of Americans is sitting on the place where you would cut it. You have no artillery and no radios below the regiment. You have bugles, and whistles, and seven hundred men.',
         tip: 'Their machine guns point at the saddle. If you only come over the saddle, they will stop you there. Come from three sides in the same minute.',

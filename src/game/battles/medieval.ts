@@ -666,7 +666,7 @@ export const otumba: Battle = {
         ...[[-90, 60], [-50, 78], [0, 84], [50, 78], [90, 60]].map(([x, z], i) => theirs('w' + (i + 1), ['Warriors of Otumba', 'Warriors of Teotihuacan', 'Warriors of Texcoco', 'Warriors of Calpulalpan', 'Warriors of Tepeapulco'][i], 'aztec', 190, x, z, 38, advance(at(4 + i * 3)))), theirs('w6', 'Young warriors', 'aztec', 170, 0, 106, 42, advance(at(30))),
       ],
       play: {
-        who: 'The Cihuacoatl of Tenochtitlan', goal: { kind: 'rout', share: 0.85 }, rules: [{ kind: 'keep', unit: 'cih' }], time: 200,
+        who: 'the Cihuacoatl of Tenochtitlan', goal: { kind: 'rout', share: 0.85 }, rules: [{ kind: 'keep', unit: 'cih' }], time: 200,
         task: 'Let none of them get home.',
         brief: 'They murdered dancers at a festival and your king is dead. You drove them into the lake at night, loaded with your gold. A few hundred are left with their Tlaxcalan friends. In open country their big deer are faster than any man alive, and they know what your standard means.',
         tip: 'Stay out of reach of the horses. Surround everyone and let nothing out.',

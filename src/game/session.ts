@@ -99,7 +99,7 @@ export class Session {
 
   // ---------- fighting
   begin(plan = ui.plan.value, replay = false) {
-    batch(() => { ui.phase.value = 'fight'; ui.sel.value = null; ui.route.value = false; ui.paused.value = false; ui.time.value = 0; ui.progress.value = 0; ui.feed.value = []; ui.out.value = null; ui.shown.value = false; ui.replay.value = replay; ui.bad.value = false; }); this.preview(plan); this.run++; this.queue = []; this.flying = 0; this.acc = 0; this.overAt = 0; this.exited = 0; this.broke = {}; this.redraw = true; this.send({ t: 'start', me: ui.me.value, plan, seed: this.seed, run: this.run }); this.ask(10); this.director.reset(); this.onPhase?.('fight');
+    batch(() => { ui.phase.value = 'fight'; ui.sel.value = null; ui.route.value = false; ui.paused.value = false; ui.time.value = 0; ui.progress.value = 0; ui.feed.value = []; ui.out.value = null; ui.shown.value = false; ui.replay.value = replay; ui.bad.value = false; }); this.preview(plan); this.run++; this.queue = []; this.flying = 0; this.acc = 0; this.overAt = 0; this.exited = 0; this.sideNow = []; this.broke = {}; this.redraw = true; this.send({ t: 'start', me: ui.me.value, plan, seed: this.seed, run: this.run }); this.ask(10); this.director.reset(); this.onPhase?.('fight');
   }
   again() { batch(() => { ui.phase.value = 'plan'; ui.shown.value = false; ui.out.value = null; ui.replay.value = false; ui.paused.value = false; ui.cam.value = 'free'; }); this.run++; this.queue = []; this.flying = 0; this.preview(); this.home(); this.onPhase?.('plan'); }
   toPlan() { ui.phase.value = 'plan'; this.home(); this.redraw = true; this.onPhase?.('plan'); }
@@ -110,9 +110,11 @@ export class Session {
     const want = Math.ceil(ui.speed.value * HZ * 0.22) + 5, have = this.queue.length + this.flying; if (have < want && !(this.overAt && this.queue.length > 60)) this.ask(Math.min(24, want - have + 2));
     if (last) { this.exited = last.exited; const now = performance.now(); if (now - this.uiT > 120) { this.uiT = now; batch(() => { this.views(last!.units); ui.time.value = (last!.done || last!.tick) / HZ; ui.progress.value = last!.progress; }); } this.back.push(last.units); }
   }
+  private sideNow: number[] = [];
   // short news from the field, worded so that it fits any unit's name
   private tell(q: Tick) {
     if (this.overAt) return; const add: Line[] = []; for (let k = 0; k < q.ev.length; k += ESTRIDE) { if (q.ev[k] !== E.unit) continue; const u = this.specs[q.ev[k + 1]], w = q.ev[k + 2]; if (!u) continue; if (w === U.breaks || w === U.gone) this.broke[u.spec.id] ??= q.tick / HZ; else if (w === U.rallies) delete this.broke[u.spec.id]; const side = q.units[q.ev[k + 1] * USTATE + 5] >> 5, color = this.sides[side]?.color ?? '#888', n = u.spec.name + (/, (?!.* and )/.test(u.spec.name) ? ',' : ''); let text = ''; if (w === U.breaks) text = `${n} broke and ran`; else if (w === U.rallies) text = `${n} rallied`; else if (w === U.gone) text = `${n} wiped out`; else if (w === U.arrives) text = `${n} reached the field`; else if (w === U.leader) text = `${u.spec.leader?.name ?? 'The commander'} fell`; if (text) add.push({ id: ++this.lineId, t: q.tick / HZ, text, color, loud: w === U.breaks || w === U.leader }); }
+    this.specs.forEach((u, i) => { const now = q.units[i * USTATE + 5] >> 5; if (now === (this.sideNow[i] ?? u.side)) return; this.sideNow[i] = now; add.push({ id: ++this.lineId, t: q.tick / HZ, text: `${u.spec.name} changed sides`, color: this.sides[now]?.color ?? '#888', loud: true }); });
     if (add.length) ui.feed.value = [...ui.feed.value, ...add].slice(-5);
   }
   private count(mine: boolean, st: Float32Array): Count { const o = { n: 0, dead: 0, fled: 0, stand: 0 }; this.specs.forEach((q, i) => { const foe = this.foe(q.side); if (foe === mine) return; const a = i * USTATE; o.n += q.n; o.dead += st[a + 14]; o.stand += (st[a + 5] & 1) ? 0 : st[a + 1]; }); o.fled = Math.max(0, o.n - o.dead - o.stand - (mine ? this.exited : 0)); return o; }

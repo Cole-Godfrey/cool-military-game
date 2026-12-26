@@ -13,7 +13,7 @@ export function Fight() {
         <p class="clock"><b>{mmss(left)}</b><span>{g.kind === 'hold' || g.kind === 'last' ? 'to hold' : 'left'}</span></p>
         <div class="them"><b>{foe.short}<Flag name={foe.flag} h={18} /></b><span>{num(round(f * one))}</span><i><em style={{ width: `${(f / Math.max(1, fn)) * 100}%`, background: lit(foe.color) }} /></i></div>
       </div>
-      <ol class="feed" aria-live="polite">{ui.feed.value.map(l => <li key={l.id} class={l.loud ? 'loud' : ''} style={{ '--c': lit(l.color) }}>{l.text}</li>)}</ol>
+      <ol class="feed" aria-live="polite">{over && ui.shown.value ? null : ui.feed.value.map(l => <li key={l.id} class={l.loud ? 'loud' : ''} style={{ '--c': lit(l.color) }}>{l.text}</li>)}</ol>
       <div class="play" ref={bar}>
         <Btn class="pause" on={ui.paused.value} aria-label={ui.paused.value ? 'Go on' : 'Pause'} onClick={() => (ui.paused.value = !ui.paused.value)}><svg viewBox="0 0 20 20" aria-hidden="true">{ui.paused.value ? <path d="M5 2.500l12 7.500-12 7.500z" /> : <path d="M4 3h4v14H4zM12 3h4v14h-4z" />}</svg></Btn>
         <Pick label="Speed" value={ui.speed.value} set={v => { ui.speed.value = v; ui.paused.value = false; }} items={[[0.5, '½×'], [1, '1×'], [2, '2×'], [4, '4×']]} />

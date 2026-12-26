@@ -105,6 +105,11 @@ export class Army {
     const gx = tx - this.bx[i], gz = tz - this.bz[i], g = Math.sqrt(gx * gx + gz * gz); if (g > 0) { const m = first ? g : (tx * tx + tz * tz > this.bx[i] * this.bx[i] + this.bz[i] * this.bz[i] ? Math.sqrt(vx * vx + vz * vz) + 1.5 : Math.min(3, 1.8 + g)) * dt, k = m >= g ? 1 : m / g; this.bx[i] += gx * k; this.bz[i] += gz * k; if (!tx && !tz && dt > 0) { this.ux += (gx * k) / dt; this.uz += (gz * k) / dt; } }
     return -1;
   }
+  // a tank rolls straight over a fence
+  private crush(x: number, z: number, yaw: number, vx: number, vz: number) {
+    if (vx * vx + vz * vz < 0.1) return; const B = this.bars!, s = Math.sin(yaw), c = Math.cos(yaw), w = vx * s + vz * c < 0 ? -1 : 1, id = B.at(x + s * w * 2.5, z + c * w * 2.5); if (!id || B.list[id - 1].gone || Math.abs(B.d) > 0.8 || (!B.list[id - 1].fence && B.list[id - 1].way < Way.smash)) return;
+    const px = B.px, pz = B.pz; for (const e of [0, -1, 1, -2, 2]) { const b = B.list[id - 1 + e]; if (b && b.run === B.list[id - 1].run && Math.hypot(b.x + (b.ux * b.l) / 2 - px, b.z + (b.uz * b.l) / 2 - pz) < 2) b.gone = this.clock; } this.tear?.(px, pz, yaw + (w < 0 ? Math.PI : 0), 2);
+  }
   // alpha = how far between the last two ticks we are
   clock = 0; fresh = 0;
   update(alpha: number, time: number, dt: number) {
@@ -117,10 +122,10 @@ export class Army {
       this.shownAt[i] = 0; if (s === S.wait || (s === S.gone && !corpse)) { this.hpv[i] = -1; if (s === S.gone && this.hs[i] === 1) this.hs[i] = 4; if (!corpse) continue; }
       let nx = prev[a] + (cur[a] - prev[a]) * alpha, nz = prev[a + 1] + (cur[a + 1] - prev[a + 1]) * alpha; const first = this.hpv[i] < 0; let yaw = prev[a + 2] + wrap(cur[a + 2] - prev[a + 2]) * alpha; const vx = (cur[a] - prev[a]) / DT, vz = (cur[a + 1] - prev[a + 1]) / DT; if (first) { this.vx[i] = vx; this.vz[i] = vz; this.yaw[i] = yaw; } else { this.vx[i] += (vx - this.vx[i]) * kv; this.vz[i] += (vz - this.vz[i]) * kv; }
       const t = now - cur[a + 4] * DT; this.ux = this.vx[i]; this.uz = this.vz[i]; let over = -1;
-      if (this.bars && s !== S.dead && !this.big[i] && (!T.gun || s === S.flee)) { over = this.across(i, nx + this.sx[i], nz + this.sz[i], first ? yaw : this.yaw[i], hid < 0 || (T.kind === 'horse' && mt !== 1 && s !== S.stray), s !== S.down, s === S.flee ? 0.85 : 1, first, dt); nx += this.bx[i]; nz += this.bz[i]; if (over >= 0) yaw = this.face + Math.max(-0.5, Math.min(0.5, wrap(yaw - this.face))); }
+      if (this.bars && s !== S.dead && !this.big[i]) { over = this.across(i, nx + this.sx[i], nz + this.sz[i], first ? yaw : this.yaw[i], hid < 0 || (T.kind === 'horse' && mt !== 1 && s !== S.stray), s !== S.down && (!T.gun || s === S.flee), s === S.flee ? 0.85 : 1, first, dt); /* gunners stay on the side of their gun */ nx += this.bx[i]; nz += this.bz[i]; if (over >= 0) yaw = this.face + Math.max(-0.5, Math.min(0.5, wrap(yaw - this.face))); }
       const ux = this.ux, uz = this.uz, v = Math.sqrt(ux * ux + uz * uz), lift = this.uy; yaw = this.yaw[i] + wrap(yaw - this.yaw[i]) * (first ? 1 : ks);
       if (this.walls && !T.gun) { if (s < S.dead || !this.big[i]) this.aside(i, nx, nz, yaw, T.kind, first, dt); nx += this.sx[i]; nz += this.sz[i]; } const gy = this.height(nx, nz);
-      if (this.big[i]) { this.x[i] = nx; this.z[i] = nz; this.y[i] = gy; this.yaw[i] = yaw; this.hpv[i] = Math.max(0, cur[a + 5]); if (!corpse) this.st[i] = s; this.aim[i] = prev[a + 6] + wrap(cur[a + 6] - prev[a + 6]) * alpha; this.shownAt[i] = 1; continue; }
+      if (this.big[i]) { this.x[i] = nx; this.z[i] = nz; this.y[i] = gy; this.yaw[i] = yaw; this.hpv[i] = Math.max(0, cur[a + 5]); if (!corpse) this.st[i] = s; this.aim[i] = prev[a + 6] + wrap(cur[a + 6] - prev[a + 6]) * alpha; this.shownAt[i] = 1; if (this.bars && this.big[i] === 1 && s < S.dead && !first) this.crush(nx, nz, yaw, this.vx[i], this.vz[i]); continue; }
       // ---------- the horse
       let hy = 0; if (hid >= 0 && this.hs[i] !== 4) {
         const ho = hid * STRIDE; let hX = nx, hZ = nz, hYaw = yaw, id: number, f: number; const q = this.hs[i];
