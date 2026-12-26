@@ -62,7 +62,7 @@ export const littlebighorn: Battle = {
     {
       name: 'Lakota and Cheyenne', short: 'Lakota', color: '#b0522a', flag: 'lakota', music: 'lakota',
       units: [
-        mine('gal', 'Gall\'s Hunkpapa', 'lakotabow', 110, 80, -90, 28, { note: 'His wives and children were killed at the first shots this morning.' }), mine('cra', 'Crazy Horse and the Oglala', 'lakota', 100, -90, -100, 25, { leader: { name: 'Crazy Horse', look: 'crazyhorse' }, note: 'No war bonnet, one feather. He took his time getting ready.' }), mine('two', 'Two Moons and the Cheyenne', 'lakota', 80, -50, -110, 20), mine('lam', 'Lame White Man\'s Cheyenne', 'lakotabow', 110, 0, -84, 28), mine('min', 'Hump and the Miniconjou', 'lakota', 80, 30, -112, 20), mine('san', 'Spotted Eagle\'s Sans Arc', 'lakotabow', 100, 40, -84, 25), mine('you', 'The young men', 'lakotabow', 100, -40, -84, 25, { note: 'They have promised to die today, and danced about it last night.' }),
+        mine('gal', 'Gall\'s Hunkpapa', 'lakotabow', 110, 80, -90, 28, { note: 'His wives and children were killed at the first shots this morning.' }), mine('cra', 'Crazy Horse and the Oglala', 'lakota', 100, -90, -100, 25, { leader: { name: 'Crazy Horse', look: 'crazyhorse' }, note: 'No war bonnet, one feather. He took his time getting ready.' }), mine('two', 'Two Moons and the Cheyenne', 'lakota', 80, -53, -113, 20, { leader: { name: 'Two Moons', look: 'warbonnet' } }), mine('lam', 'Lame White Man\'s Cheyenne', 'lakotabow', 110, 0, -84, 28), mine('min', 'Hump and the Miniconjou', 'lakota', 80, 30, -112, 20), mine('san', 'Spotted Eagle\'s Sans Arc', 'lakotabow', 100, 39, -76, 25), mine('you', 'The young men', 'lakotabow', 100, -41, -76, 25, { note: 'They have promised to die today, and danced about it last night.' }),
       ],
       play: {
         who: 'Crazy Horse, Gall and Two Moons', goal: { kind: 'rout', share: 0.9 }, time: 170,
@@ -141,7 +141,7 @@ export const isandlwana: Battle = {
         brief: 'The army has sat in a valley since yesterday without a fire, waiting for a better day to fight. Now some horsemen have looked over the edge and fired into the uKhandempemvu, and there is no holding anybody back. The plan is the old one. The chest goes straight at them, the two horns run round the sides, and the point where the horns meet is their wagon road.',
         tip: 'The chest is there to be shot at, so do not hurry it. Let it lie down in the grass while the horns run, and get up only when the red line starts looking over its shoulder.',
         zone: [[-236, 96, 236, 232]],
-        start: { udu: plan(charge()), nok: plan(charge(at(20))), kha: plan(charge()), mxa: plan(charge(at(40))), mbo: plan(charge(at(20))), ngo: plan(charge(at(40))), uve: plan(charge(at(60))) },
+        start: { udu: plan(charge(at(50))), nok: plan(charge(at(25))), kha: plan(charge()), mxa: plan(charge(at(75))), mbo: plan(charge(at(50))), ngo: plan(charge(at(100))), uve: plan(charge(at(125))) },
         best: { udu: plan(charge(start, [176, 40], [130, -110], [86, -210], [0, -226], [-24, -190]), 180, 120, 30, 200), nok: plan(charge(at(44), [90, 0]), 118, 120, 36), kha: plan(charge(at(50)), 46, 120, 44), mxa: plan(charge(at(50)), -10, 120, 40), mbo: plan(charge(at(46)), -64, 120, 40), ngo: plan(charge(at(30), [-140, 0], [-90, -80]), -130, 116, 40), uve: plan(charge(start, [-226, 20], [-180, -90], [-90, -140]), -204, 116, 30) },
       },
     },
@@ -257,7 +257,7 @@ export const beersheba: Battle = {
     {
       name: 'Australian Light Horse', short: 'Australians', color: '#a87a2c', flag: 'australia', music: 'matilda',
       units: [
-        mine('a4', '4th Light Horse, A Squadron', 'lighthorse', 70, 60, -190, 35, { note: 'Farm boys from Victoria.' }), mine('b4', '4th Light Horse, B Squadron', 'lighthorse', 70, 60, -212, 35), mine('a12', '12th Light Horse, A Squadron', 'lighthorse', 70, -60, -190, 35, { note: 'From New South Wales. They have sharpened their bayonets to use as swords.' }), mine('b12', '12th Light Horse, B Squadron', 'lighthorse', 70, -60, -212, 35), mine('l11', '11th Light Horse', 'lighthorse', 70, 0, -236, 35, { leader: { name: 'William Grant', look: 'lighthorse' } }), mine('vic', 'Machine Gun Squadron', 'vickers', 18, -120, -170, 6), mine('bty', 'Horse artillery', 'rml', 15, 120, -190, 3),
+        mine('a4', '4th Light Horse, A Squadron', 'lighthorse', 70, 60, -190, 35, { note: 'Farm boys from Victoria.' }), mine('b4', '4th Light Horse, B Squadron', 'lighthorse', 70, 60, -212, 35), mine('a12', '12th Light Horse, A Squadron', 'lighthorse', 70, -60, -190, 35, { note: 'From New South Wales. They have sharpened their bayonets to use as swords.' }), mine('b12', '12th Light Horse, B Squadron', 'lighthorse', 70, -60, -212, 35), mine('l11', '11th Light Horse', 'lighthorse', 70, 0, -236, 35, { leader: { name: 'William Grant', look: 'lighthorse' } }), mine('vic', 'Machine Gun Squadron', 'vickers', 18, -120, -170, 6), mine('bty', 'Horse artillery', 'rml', 15, 126, -192, 3),
       ],
       play: {
         who: 'Brigadier General William Grant', goal: { kind: 'take', zone: [0, 142, 26], t: 150 }, time: 152,
@@ -364,7 +364,7 @@ export const edsonsridge: Battle = {
         brief: 'You told headquarters that they would come along this ridge, and headquarters called it a rest area. The airfield is a mile behind you, and whoever has the airfield has the island. You stood on a grenade box this afternoon and told your men that there was nobody else. There are 840 of you. It is dark, what light there is comes from flares, and somebody down in the jungle is shouting.',
         tip: 'The front hill has jungle on three sides. You can hold it for a while, or you can have those men back on the next hill where the machine guns are. The machine guns are what counts.',
         zone: [[-46, -120, 46, 92]],
-        start: { rb: plan(hold(), -34, 40, 26, 320), rc: plan(hold(), 34, 40, 28, 40), par: plan(hold(), 0, 72, 44), hq: plan(hold(), 0, 30, 10), mg1: plan(hold(), 0, 60, 3), mg2: plan(hold(), 2, 74, 2), mor: plan(hold(), 0, 10, 3) },
+        start: { rb: plan(hold(), -34, 40, 26, 320), rc: plan(hold(), 34, 40, 28, 40), par: plan(hold(), 0, 72, 44), hq: plan(hold(), 0, 30, 10), mg1: plan(hold(), 0, 60, 3), mg2: plan(hold(), 5, 77, 2), mor: plan(hold(), 0, 10, 3) },
         best: { rb: plan(hold(), -26, -26, 26, 330), rc: plan(hold(), 26, -28, 28, 30), par: plan(hold(near(46), [0, -34]), 0, 30, 36), hq: plan(hold(), 0, -48, 12), mg1: plan(hold(), 0, -20, 3), mg2: plan(hold(), 0, -28, 2), mor: plan(hold(), 0, -88, 3) },
       },
     },
@@ -411,7 +411,7 @@ export const stalingrad: Battle = {
     {
       name: '13th Guards Rifle Division', short: 'Soviets', color: '#b8342c', flag: 'ussr', music: 'allies',
       units: [
-        mine('g1', '42nd Guards, 1st Battalion', 'sovrifle', 80, -30, -110, 40, { leader: { name: 'Alexander Rodimtsev', look: 'sovcommissar' }, note: 'They crossed the Volga in the dark, in fishing boats, under fire.' }), mine('g2', '42nd Guards, 2nd Battalion', 'sovrifle', 80, 40, -110, 40), mine('g3', '39th Guards', 'sovrifle', 80, -90, -112, 40, { note: 'A thousand of them have no rifles yet. Ammunition is on the next boat.' }), mine('s1', 'Assault group Chervyakov', 'sovsmg', 60, 10, -96, 30), mine('s2', 'Assault group Fedoseyev', 'sovsmg', 60, 80, -98, 30), mine('mx', 'Maxim guns', 'sovmaxim', 12, 0, -84, 4), mine('zi', '76 mm guns', 'zis', 10, -50, -86, 2),
+        mine('g1', '42nd Guards, 1st Battalion', 'sovrifle', 80, -30, -110, 40, { leader: { name: 'Alexander Rodimtsev', look: 'sovcommissar' }, note: 'They crossed the Volga in the dark, in fishing boats, under fire.' }), mine('g2', '42nd Guards, 2nd Battalion', 'sovrifle', 80, 43, -105, 40), mine('g3', '39th Guards', 'sovrifle', 80, -93, -115, 40, { note: 'A thousand of them have no rifles yet. Ammunition is on the next boat.' }), mine('s1', 'Assault group Chervyakov', 'sovsmg', 60, 10, -96, 30), mine('s2', 'Assault group Fedoseyev', 'sovsmg', 60, 80, -98, 30), mine('mx', 'Maxim guns', 'sovmaxim', 12, 0, -84, 4), mine('zi', '76 mm guns', 'zis', 10, -50, -86, 2),
       ],
       play: {
         who: 'Alexander Rodimtsev', goal: { kind: 'take', zone: [52, 44, 26], t: 250 }, time: 252,
@@ -426,7 +426,7 @@ export const stalingrad: Battle = {
     {
       name: 'The German 71st Division', short: 'Germans', color: '#5f676a', flag: 'reich', music: 'axis',
       units: [
-        theirs('w1', '194th Infantry, 1st Battalion', 'wehr', 80, 50, 26, 40), theirs('w2', '194th Infantry, 2nd Battalion', 'wehr', 80, -40, 30, 40, advance(at(24), [-30, -20])), theirs('w3', '191st Infantry', 'wehr', 80, 40, 84, 40, advance(at(40), [50, 40])), theirs('w4', '211th Infantry', 'wehr', 70, -80, 90, 35, advance(at(30), [-70, 0])), theirs('pz', 'Assault tanks', 'panzer4', 3, 0, 96, 3, advance(at(14), [2, 0])), theirs('mg', 'Machine guns in the station', 'mg42', 12, 60, 24, 4), theirs('pk', 'Anti-tank guns', 'pak', 10, -4, 60, 2),
+        theirs('w1', '194th Infantry, 1st Battalion', 'wehr', 80, 50, 26, 40), theirs('w2', '194th Infantry, 2nd Battalion', 'wehr', 80, -41, 32, 40, advance(at(24), [-30, -20])), theirs('w3', '191st Infantry', 'wehr', 80, 40, 84, 40, advance(at(40), [50, 40])), theirs('w4', '211th Infantry', 'wehr', 70, -80, 90, 35, advance(at(30), [-70, 0])), theirs('pz', 'Assault tanks', 'panzer4', 3, 0, 96, 3, advance(at(14), [2, 0])), theirs('mg', 'Machine guns in the station', 'mg42', 12, 59, 23, 4), theirs('pk', 'Anti-tank guns', 'pak', 10, -4, 60, 2),
       ],
       play: {
         who: 'Alexander von Hartmann', goal: { kind: 'take', zone: [0, -112, 28], t: 290 }, time: 292,
@@ -464,14 +464,14 @@ export const snipe: Battle = {
         brief: 'You drove out here in the dark to a dip in the ground, and in the dark it turned out to be the wrong dip. Now it is light, and you are alone with nineteen small guns a mile inside the enemy lines. Rommel has ordered an armoured counterattack this afternoon. You are in the way of it.',
         tip: 'Head on, their armour is thick. Set the guns apart, so that any tank facing one shows its side to another.',
         zone: [[-130, -120, 130, -20]],
-        start: { a: plan(hold(), -10, -24, 2), b: plan(hold(), 10, -24, 2), c: plan(hold(), 0, -24, 2), s: plan(hold(), -26, -24, 2), ra: plan(hold(), 26, -24, 2), r1: plan(hold(), -60, -90), r2: plan(hold(), 60, -90), vi: plan(hold(), 0, -100) },
+        start: { a: plan(hold(), -12, -23, 2), b: plan(hold(), 11, -26, 2), c: plan(hold(), 0, -24, 2), s: plan(hold(), -26, -24, 2), ra: plan(hold(), 26, -24, 2), r1: plan(hold(), -60, -90), r2: plan(hold(), 60, -90), vi: plan(hold(), 0, -100) },
         best: { a: plan(hold(), -60, -46, 2, 340), b: plan(hold(), 60, -46, 2, 20), c: plan(hold(), 0, -34, 2), s: plan(hold(), -110, -80, 2, 330), ra: plan(hold(), 110, -80, 2, 30), r1: plan(hold(), -34, -36, 25), r2: plan(hold(), 34, -36, 25), vi: plan(hold(), 0, -44, 3) },
       },
     },
     {
       name: 'Panzer Army Africa', short: 'Axis', color: '#626a5c', flag: 'desertreich', music: 'axis',
       units: [
-        theirs('p1', '21st Panzer, 1st company', 'panzer4', 5, 60, 170, 5, advance(at(4))), theirs('p2', '21st Panzer, 2nd company', 'panzer4', 5, -60, 170, 5, advance(at(24))), theirs('p3', '15th Panzer', 'panzer4', 5, 120, 190, 5, advance(at(70), [120, 0])), theirs('p4', 'Italian tanks of Littorio', 'panzer4', 4, -130, 180, 4, { note: 'Captain Preve attacks from the flank with everything he has.' }, advance(at(56), [-130, 0])), theirs('g1', 'Panzergrenadiers, left', 'afrika', 60, 20, 130, 40, advance(at(16))), theirs('g2', 'Panzergrenadiers, right', 'afrika', 60, -40, 130, 40, advance(at(40))), theirs('pk', 'Anti-tank guns', 'pakdesert', 10, 0, 140, 2), theirs('g3', 'Bersaglieri', 'afrika', 50, -110, 130, 34, advance(at(80))),
+        theirs('p1', '21st Panzer, 1st company', 'panzer4', 5, 60, 170, 5, advance(at(4))), theirs('p2', '21st Panzer, 2nd company', 'panzer4', 5, -60, 170, 5, advance(at(24))), theirs('p3', '15th Panzer', 'panzer4', 5, 120, 190, 5, advance(at(70), [120, 0])), theirs('p4', 'Italian tanks of Littorio', 'panzer4', 4, -130, 180, 4, { note: 'Captain Preve attacks from the flank with everything he has.' }, advance(at(56), [-130, 0])), theirs('g1', 'Panzergrenadiers, left', 'afrika', 60, 19, 132, 40, advance(at(16))), theirs('g2', 'Panzergrenadiers, right', 'afrika', 60, -40, 130, 40, advance(at(40))), theirs('pk', 'Anti-tank guns', 'pakdesert', 10, 0, 140, 2), theirs('g3', 'Bersaglieri', 'afrika', 50, -111, 132, 34, advance(at(80))),
       ],
       play: {
         who: 'the counterattack at Kidney Ridge', goal: { kind: 'take', zone: [0, -46, 40], t: 230 }, time: 232,
@@ -521,7 +521,7 @@ export const omaha: Battle = {
     {
       name: '352nd Infantry Division', short: 'Germans', color: '#59615a', flag: 'reich', music: 'axis',
       units: [
-        theirs('r62', 'Strongpoint 62', 'wehr', 16, 58, 90, 16, { note: 'Twenty-seven soldiers, and thirteen men from the artillery who came to look through the range-finder.' }), theirs('m62', 'Machine guns of 62', 'mg42', 9, 58, 84, 3, { note: 'One of the gunners will say later that he fired 13,000 rounds this morning.' }), theirs('p62', '75 mm gun', 'pak', 5, 88, 72, 1), theirs('r61', 'Strongpoint 61', 'wehr', 12, 158, 60, 12), theirs('m61', 'Machine guns of 61', 'mg42', 6, 158, 54, 2), theirs('r64', 'Strongpoint 64', 'wehr', 12, -152, 96, 12), theirs('m64', 'Machine guns of 64', 'mg42', 6, -154, 88, 2),
+        theirs('r62', 'Strongpoint 62', 'wehr', 16, 58, 90, 16, { note: 'Twenty-seven soldiers, and thirteen men from the artillery who came to look through the range-finder.' }), theirs('m62', 'Machine guns of 62', 'mg42', 9, 58, 84, 3, { note: 'One of the gunners will say later that he fired 13,000 rounds this morning.' }), theirs('p62', '75 mm gun', 'pak', 5, 88, 72, 1), theirs('r61', 'Strongpoint 61', 'wehr', 12, 158, 60, 12), theirs('m61', 'Machine guns of 61', 'mg42', 6, 155, 51, 2), theirs('r64', 'Strongpoint 64', 'wehr', 12, -152, 96, 12), theirs('m64', 'Machine guns of 64', 'mg42', 6, -155, 87, 2),
         theirs('gap', 'Outposts between the strongpoints', 'wehr', 12, -36, 122, 12, { note: 'A mile of slope and a dozen men. The minefield was supposed to do the rest.' }), theirs('mgp', 'Machine gun in the gap', 'mg42', 3, -36, 116, 1), theirs('res', 'Reserve company', 'wehr', 34, 40, 190, 17, { arrive: 110, fixed: true, note: 'The rest of the reserve was sent west at three in the morning, after some dummies on parachutes.', ai: [advance(start, [0, 150])] }),
       ],
       play: {
@@ -568,7 +568,7 @@ export const bastogne: Battle = {
     {
       name: '15th Panzergrenadier Division', short: 'Germans', color: '#5f676a', flag: 'reich', music: 'axis',
       units: [
-        theirs('p1', 'Panzer company, left', 'panzer4', 4, 40, 120, 4, advance(at(4))), theirs('p2', 'Panzer company, right', 'panzer4', 4, -40, 120, 4, advance(at(6))), theirs('p3', 'Panzer company, reserve', 'panzer4', 3, 0, 170, 3, advance(at(50))), theirs('g1', '115th Panzergrenadiers, 1st', 'wehrcoat', 70, 40, 130, 35, { note: 'Riding on the tanks until someone shoots at them.' }, advance(at(5))), theirs('g2', '115th Panzergrenadiers, 2nd', 'wehrcoat', 70, -40, 130, 35, advance(at(7))), theirs('v1', '77th Volksgrenadiers, left', 'volksgren', 70, 120, 120, 35, advance(at(10))), theirs('v2', '77th Volksgrenadiers, right', 'volksgren', 70, -120, 120, 35, advance(at(14))), theirs('v3', '77th Volksgrenadiers, reserve', 'volksgren', 60, 0, 190, 30, advance(at(60))),
+        theirs('p1', 'Panzer company, left', 'panzer4', 4, 40, 120, 4, advance(at(4))), theirs('p2', 'Panzer company, right', 'panzer4', 4, -40, 120, 4, advance(at(6))), theirs('p3', 'Panzer company, reserve', 'panzer4', 3, 0, 170, 3, advance(at(50))), theirs('g1', '115th Panzergrenadiers, 1st', 'wehrcoat', 70, 40, 130, 35, { note: 'Riding on the tanks until someone shoots at them.' }, advance(at(5))), theirs('g2', '115th Panzergrenadiers, 2nd', 'wehrcoat', 70, -42, 131, 35, advance(at(7))), theirs('v1', '77th Volksgrenadiers, left', 'volksgren', 70, 120, 120, 35, advance(at(10))), theirs('v2', '77th Volksgrenadiers, right', 'volksgren', 70, -120, 120, 35, advance(at(14))), theirs('v3', '77th Volksgrenadiers, reserve', 'volksgren', 60, 0, 190, 30, advance(at(60))),
       ],
       play: {
         who: 'Colonel Wolfgang Maucke', goal: { kind: 'take', zone: [0, -118, 40], t: 235 }, time: 237,
@@ -615,8 +615,8 @@ export const foxhill: Battle = {
     {
       name: '59th Division', short: 'Chinese', color: '#b03a2f', flag: 'china', music: 'china',
       units: [
-        theirs('a1', 'First company, over the saddle', 'pva', 120, 4, 128, 24, { note: 'They have marched here at night for two weeks, in canvas shoes. Many already have frostbite.' }, charge(at(2))), theirs('a2', 'Assault company', 'pvasmg', 80, 6, 164, 20, charge(at(16))), theirs('b1', 'Company on the west slope', 'pva', 120, 150, 40, 24, { face: 265 }, charge(at(38))), theirs('b2', 'Company on the east slope', 'pva', 120, -156, 30, 24, { face: 95 }, charge(at(64))),
-        theirs('a3', 'Second wave over the saddle', 'pva', 110, -30, 160, 22, charge(at(92))), theirs('c1', 'Reserve assault company', 'pvasmg', 80, 60, 150, 20, charge(at(118))), theirs('mg', 'Maxim guns on the rocky ridge', 'pvamaxim', 6, 14, 118, 2), theirs('c2', 'Last company', 'pva', 110, -80, 140, 22, charge(at(146))),
+        theirs('a1', 'First company, over the saddle', 'pva', 120, 1, 125, 24, { note: 'They have marched here at night for two weeks, in canvas shoes. Many already have frostbite.' }, charge(at(2))), theirs('a2', 'Assault company', 'pvasmg', 80, 42, 165, 20, charge(at(16))), theirs('b1', 'Company on the west slope', 'pva', 120, 150, 40, 24, { face: 265 }, charge(at(38))), theirs('b2', 'Company on the east slope', 'pva', 120, -156, 30, 24, { face: 95 }, charge(at(64))),
+        theirs('a3', 'Second wave over the saddle', 'pva', 110, -37, 156, 22, charge(at(92))), theirs('c1', 'Reserve assault company', 'pvasmg', 80, 60, 150, 20, charge(at(118))), theirs('mg', 'Maxim guns on the rocky ridge', 'pvamaxim', 6, 14, 118, 2), theirs('c2', 'Last company', 'pva', 110, -80, 140, 22, charge(at(146))),
       ],
       play: {
         who: 'The officers of the 59th Division', goal: { kind: 'take', zone: [0, 8, 26], t: 220 }, time: 222,

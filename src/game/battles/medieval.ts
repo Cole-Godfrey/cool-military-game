@@ -32,7 +32,7 @@ export const tours: Battle = {
     {
       name: 'The Umayyad army', short: 'Umayyads', color: '#c08a2c', flag: 'umayyad', music: 'saracen',
       units: [
-        theirs('abd', 'Guard of Abd al-Rahman', 'umayyad', 100, 0, 104, 25, { leader: { name: 'Abd al-Rahman', look: 'umayyad' } }, charge(at(80))), theirs('u1', 'Syrian horse', 'umayyad', 110, 40, 84, 28, charge(at(8))), theirs('u2', 'Yemeni horse', 'umayyad', 110, -40, 84, 28, charge(at(14))), theirs('u3', 'Horse of Andalusia', 'umayyad', 110, 0, 84, 28, charge(at(40))),
+        theirs('abd', 'Guard of Abd al-Rahman', 'umayyad', 100, 0, 104, 25, { leader: { name: 'Abd al-Rahman', look: 'umayyad' } }, charge(at(80))), theirs('u1', 'Syrian horse', 'umayyad', 110, 42, 84, 28, charge(at(8))), theirs('u2', 'Yemeni horse', 'umayyad', 110, -42, 84, 28, charge(at(14))), theirs('u3', 'Horse of Andalusia', 'umayyad', 110, 0, 84, 28, charge(at(40))),
         theirs('b1', 'Berbers of the Rif', 'berber', 100, 96, 80, 25, skirmish(at(4)), charge(at(90))), theirs('b2', 'Berbers of Tangier', 'berber', 100, -96, 80, 25, skirmish(at(4)), charge(at(100))), theirs('ft', 'Berber foot', 'saracen', 150, 0, 124, 38, advance(at(30))),
       ],
       play: {
@@ -129,7 +129,7 @@ export const hattin: Battle = {
       name: 'The army of Saladin', short: 'Saladin', color: '#2f7a52', flag: 'ayyubid', music: 'saracen',
       units: [
         theirs('sal', 'Saladin\'s guard', 'mamluk', 90, -10, 116, 23, { leader: { name: 'Saladin', look: 'saladin' }, note: 'He is said to have gone pale and pulled at his beard.' }, charge(near(60))), theirs('a1', 'Wing of Taqi al-Din', 'ayyubid', 100, -90, 70, 25, charge(near(70))), theirs('a2', 'Wing of Gökböri', 'ayyubid', 100, 90, 64, 25, charge(at(20))), theirs('a3', 'Ayyubid horse', 'ayyubid', 100, 36, 84, 25, charge(near(60))),
-        theirs('h1', 'Turkmen horse archers', 'horsearcher', 90, -60, 40, 23, skirmish(at(1))), theirs('h2', 'Kurdish horse archers', 'horsearcher', 90, 50, 36, 23, skirmish(at(1))), theirs('h3', 'Horse archers of Mosul', 'horsearcher', 80, -120, -40, 20, { face: 90 }, skirmish(at(4))),
+        theirs('h1', 'Turkmen horse archers', 'horsearcher', 90, -60, 40, 23, skirmish(at(1))), theirs('h2', 'Kurdish horse archers', 'horsearcher', 90, 50, 36, 23, skirmish(at(1))), theirs('h3', 'Horse archers of Mosul', 'horsearcher', 80, -122, -39, 20, { face: 90 }, skirmish(at(4))),
         theirs('f1', 'Foot of Syria', 'saracen', 150, -34, 88, 38, advance(near(60))), theirs('f2', 'Foot of Egypt', 'saracen', 150, 0, 96, 38, advance(near(60))), theirs('bow', 'Archers', 'saracenbow', 90, -20, 66, 45),
       ],
       play: {
@@ -331,7 +331,7 @@ export const mohi: Battle = {
         brief: 'An escaped slave swam over to warn you: they mean to take the bridge before dawn. Your barons do not like you and your camp is a trap of ropes and wagons. The enemy is faster than you and shoots further. Do not lose the whole kingdom in one morning.',
         tip: 'The river has more than one crossing. Someone should be watching the shallow part.',
         zone: [[-150, 10, 190, 176]],
-        start: { bela: plan(hold(), 0, 130), kal: plan(hold(), -36, 126), ug: plan(hold(), 40, 126), tem: plan(hold(), 0, 150), f1: plan(hold(), 0, 100, 30), f2: plan(hold(), -46, 112), f3: plan(hold(), 46, 112), xb: plan(hold(), 0, 114, 50) },
+        start: { bela: plan(hold(), 1, 128), kal: plan(hold(), -36, 126), ug: plan(hold(), 40, 126), tem: plan(hold(), 0, 150), f1: plan(hold(), 0, 100, 30), f2: plan(hold(), -46, 112), f3: plan(hold(), 46, 112), xb: plan(hold(), 0, 114, 50) },
         best: { bela: plan(charge(near(60)), 20, 90, 23), kal: plan(charge(near(56)), 90, 44, 25), ug: plan(charge(near(56)), 120, 60, 25), tem: plan(charge(near(50)), 60, 60, 13), f1: plan(hold(), 0, 14, 26), f2: plan(hold(), 130, 12, 30), f3: plan(hold(), 146, 30, 30), xb: plan(hold(), 30, 24, 50) },
       },
     },
@@ -370,7 +370,7 @@ export const stirling: Battle = {
       name: 'England', short: 'English', color: '#b0342b', flag: 'england', banners: { war: 'warenne' }, music: 'medieval',
       units: [
         theirs('cre', 'Knights of Cressingham', 'englishknight', 80, 0, 84, 8, { leader: { name: 'Hugh Cressingham', look: 'englishknight' }, note: 'The treasurer. He is worried about what all this costs.' }, advance(at(2), [0, 60], [0, 8], [0, -28])),
-        theirs('e1', 'Foot of Durham', 'englishfoot', 130, 0, 108, 14, advance(at(8), [0, 60], [0, 6], [20, -20])), theirs('wel', 'Welsh archers', 'longbow', 90, 0, 124, 14, advance(at(22), [0, 60], [0, 6], [-20, -14])), theirs('e2', 'Foot of Yorkshire', 'englishfoot', 130, 0, 144, 14, advance(at(36), [0, 60], [0, 6], [-30, -18])),
+        theirs('e1', 'Foot of Durham', 'englishfoot', 130, 3, 113, 14, advance(at(8), [0, 60], [0, 6], [20, -20])), theirs('wel', 'Welsh archers', 'longbow', 90, 0, 124, 14, advance(at(22), [0, 60], [0, 6], [-20, -14])), theirs('e2', 'Foot of Yorkshire', 'englishfoot', 130, 0, 144, 14, advance(at(36), [0, 60], [0, 6], [-30, -18])),
         theirs('e3', 'Foot of Lancashire', 'englishfoot', 130, 30, 126, 18, advance(at(70), [0, 60], [0, 8])), theirs('e4', 'Foot of Northumberland', 'englishfoot', 130, -30, 126, 18, advance(at(95), [0, 60], [0, 8])), theirs('war', 'Knights of Earl Warenne', 'englishknight', 80, 0, 170, 16, { note: 'The Earl overslept.' }, hold(start)),
       ],
       play: {

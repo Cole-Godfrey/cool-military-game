@@ -123,7 +123,6 @@ export const TACK: Record<string, Tack> = {
   h_roman: { parts: k => [k.bridle('#4a2418', gold), k.cloth({ mat: k.dye(0.6), trim: M.cloth(gold), low: 1.0 }), ...k.saddle('horned', '#6b3a22'), k.girth('#4a2418', { breast: true, crupper: true, bosses: gold })], props: [reins('#4a2418')] },
   h_war: { parts: k => [k.bridle(), k.cloth({ mat: k.dye(0.6), low: 1.06, z0: -0.34, z1: 0.27 }), ...k.saddle('war'), k.girth('#2f1f14', { breast: true, crupper: true })], props: [reins(), stirrups()] },
   h_capar: { mane: false, parts: k => [...k.caparison(k.dye(0.62), 0.5, { head: true }), k.bridle(), ...k.saddle('war', '#5a2a1c')], props: [reins(), stirrups()] },
-  h_plate: { mane: false, parts: k => [...k.caparison(k.dye(0.6), 0.62), k.chamfron(M.flat('#9ba0a6', 0.32), true), ...k.saddle('war', '#5a2a1c')], props: [reins(), stirrups()] },
   h_lamel: { mane: false, parts: k => [...k.barding(plates('#6d665c', '#7a2a1e'), { bump: plateBump, low: 0.8 }), k.chamfron(M.flat('#7d7f80', 0.45)), ...k.saddle('war', '#4a2418')], props: [reins(), stirrups()] },
   h_east: { parts: k => [k.bridle('#5a2418', gold), k.cloth({ mat: k.dye(0.6), trim: M.cloth(gold), low: 0.92, z0: -0.5, z1: 0.26, w: 0.04 }), ...k.saddle('hussar', '#6b2f1c'), k.girth('#5a2418', { breast: true, crupper: true, bosses: gold }), k.chanfeather(red)], props: [reins('#5a2418'), stirrups(gold)] },
   h_steppe: { parts: k => [k.bridle('#4a2e1a'), k.cloth({ mat: k.dye(0.55), low: 1.1 }), ...k.saddle('hussar', '#5a3420'), k.girth('#3a2416', { breast: true })], props: [reins('#4a2e1a'), stirrups()] },

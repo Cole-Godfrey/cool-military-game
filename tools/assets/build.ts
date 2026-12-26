@@ -121,7 +121,7 @@ export async function build(m: Model, lods: Lod[], log = false): Promise<BuiltLo
     const F = D.F, f: Sdf = (x, y, z) => F.at(x, y, z);
     // simplify in warped space so faces and hands keep more detail
     const nv = D.pos.length / 3, wp = new Float32Array(nv * 3), nr = new Float32Array(nv * 6); for (let i = 0; i < nv; i++) { const [x, y, z] = [D.pos[i * 3], D.pos[i * 3 + 1], D.pos[i * 3 + 2]]; wp.set(m.warp(x, y, z), i * 3); nr.set(gradient(f, x, y, z, 0.004), i * 6); f(x, y, z); for (let k = 0; k < 3; k++) nr[i * 6 + 3 + k] = hash(F.hit * 3.1 + k * 17); }
-    const [si] = MeshoptSimplifier.simplifyWithAttributes(D.tris, wp, 3, nr, 6, far ? [0.02, 0.02, 0.02, 0.02, 0.02, 0.02] : [0.12, 0.12, 0.12, 0.1, 0.1, 0.1], null, target * 3, 1, ['Prune'] as any);
+    const [si] = MeshoptSimplifier.simplifyWithAttributes(D.tris, wp, 3, nr, 6, far ? [0.02, 0.02, 0.02, 0.02, 0.02, 0.02] : [0.12, 0.12, 0.12, 0.1, 0.1, 0.1], null, target * 3, 0.1, ['Permissive', 'Prune'] as any); if (si.length < target * 2) throw new Error(`level ${L} lost its body: ${si.length / 3} triangles of ${target}`);
     const raw: Raw = { pos: [], tris: [], src: [], vb: [] }; const mp = new Map<number, number>();
     for (const i of si) { let k = mp.get(i); if (k === undefined) { k = raw.pos.length / 3; mp.set(i, k); raw.pos.push(D.pos[i * 3], D.pos[i * 3 + 1], D.pos[i * 3 + 2]); raw.src.push(-1); raw.vb.push(''); } raw.tris.push(k); }
     const props = m.props(L); props.forEach((p, pi) => { const b = raw.pos.length / 3; for (let i = 0; i < p.pos.length; i += 3) { const o = m.propAt(p.bones?.[i / 3] ?? p.bone); raw.vb.push(p.bones?.[i / 3] ?? p.bone); raw.pos.push(p.pos[i] + o[0], p.pos[i + 1] + o[1], p.pos[i + 2] + o[2]); raw.src.push(pi); } for (const t of p.tris) raw.tris.push(t + b); });
@@ -136,14 +136,14 @@ export async function build(m: Model, lods: Lod[], log = false): Promise<BuiltLo
       let w: [number, number][]; if (raw.src[r] >= 0) { const p = props[raw.src[r]]; w = [[m.boneIndex(raw.vb[r]), 1]]; vis[i] = p.vis; } else { F.at(x, y, z); const p = F.parts[F.hit]; w = p.w(x, y, z); vis[i] = p.vis ?? 0; }
       w = w.filter(e => e[1] > 0.01).sort((a, b) => b[1] - a[1]).slice(0, L >= 2 ? 2 : 4); const s = w.reduce((a, b) => a + b[1], 0); let left = 255; w.forEach(([b, k], j) => { const q = j === w.length - 1 ? left : Math.min(left, Math.round((k / s) * 255)); left -= q; bi[i * 4 + j] = b; bw[i * 4 + j] = q; });
     }
-    detail.ppm = tpu; const img = await bake(m, F, props, raw, nrm, idx, xr, uv, tex);
+    detail.ppm = tpu; const img = await bake(m, F, props, raw, nrm, idx, xr, uv, tex, L > 0);
     out.push({ pos, uv: quv, bi, bw, vis, idx: new Uint16Array(idx), img, tex });
     if (log) console.log(`  lod${L}: ${idx.length / 3} tris, ${V} verts, ${charts} charts, ${(tpu | 0)} px/m, ${(img.length / 1024) | 0} KB`);
   }
   return out;
 }
 
-async function bake(m: Model, F: Field, props: MeshPart[], raw: Raw, nrm: Float32Array, idx: Uint32Array, xr: Uint32Array, uv: Float32Array, size: number) {
+async function bake(m: Model, F: Field, props: MeshPart[], raw: Raw, nrm: Float32Array, idx: Uint32Array, xr: Uint32Array, uv: Float32Array, size: number, coarse: boolean) {
   const px = size * size, A = new Uint8Array(px * 3 * 3), done = new Uint8Array(px), s = {} as Surf, col = [0, 0, 0]; const flat: Sdf = (x, y, z) => F.at(x, y, z), rough: Sdf = (x, y, z) => F.at(x, y, z, true);
   s.skin = o => { m.skin(s.x, s.y, s.z, col); o[0] = col[0]; o[1] = col[1]; o[2] = col[2]; };
   const put = (q: number, n: V3, ao: number) => {
@@ -161,6 +161,8 @@ async function bake(m: Model, F: Field, props: MeshPart[], raw: Raw, nrm: Float3
         const p = props[src], o = m.propAt(p.bone); s.lx = s.x - o[0]; s.ly = s.y - o[1]; s.lz = s.z - o[2]; if (p.relief) { const r = p.relief, k = 0.0015, h = r(s.lx, s.ly, s.lz); let gx = (r(s.lx + k, s.ly, s.lz) - h) / k, gy = (r(s.lx, s.ly + k, s.lz) - h) / k, gz = (r(s.lx, s.ly, s.lz + k) - h) / k; const dn = gx * n[0] + gy * n[1] + gz * n[2]; gx -= dn * n[0]; gy -= dn * n[1]; gz -= dn * n[2]; n = [n[0] - gx, n[1] - gy, n[2] - gz]; const l = Math.hypot(...n); n = [n[0] / l, n[1] / l, n[2] / l]; }
         s.nx = n[0]; s.ny = n[1]; s.nz = n[2]; p.mat(s);
       } else {
+        // a coarse mesh cuts through the body, so go out to where two centimetres are free. otherwise the inside of the mouth lands on the face
+        if (coarse) for (let h = 0, free = 0, from = 0; h < 0.05; h += 0.004) { if (F.at(s.x + n[0] * h, s.y + n[1] * h, s.z + n[2] * h) <= 0) { free = 0; continue; } if (!free++) from = h; if (free === 5) { s.x += n[0] * from; s.y += n[1] * from; s.z += n[2] * from; break; } }
         for (let it = 0, back = 0; it < 3; it++) { const d = F.at(s.x, s.y, s.z); if (Math.abs(d) < 3e-4) break; const g2 = gradient(flat, s.x, s.y, s.z, 0.002), k = clamp(d, -0.02, 0.02);
           // past the middle of a thin sheet the nearest surface is the far side, so step back out first
           if (d < 0 && back < 5 && g2[0] * n[0] + g2[1] * n[1] + g2[2] * n[2] < -0.2) { s.x += n[0] * 0.0035; s.y += n[1] * 0.0035; s.z += n[2] * 0.0035; back++; it--; continue; }

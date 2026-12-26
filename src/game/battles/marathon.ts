@@ -34,7 +34,7 @@ export const marathon: Battle = {
         tip: 'The Greeks ran the last stretch to get under the arrows. They also thinned the middle and put their weight on the wings.',
         zone: [[-150, -130, 150, -30]],
         start: { kall: { x: -80, z: -56, files: 34, orders: { do: 'hold' } }, right: { x: -50, z: -56, files: 32, orders: { do: 'hold' } }, antiochis: { x: -20, z: -56, files: 26, orders: { do: 'hold' } }, leontis: { x: 6, z: -56, files: 26, orders: { do: 'hold' } }, left: { x: 34, z: -56, files: 32, orders: { do: 'hold' } }, plataea: { x: 64, z: -56, files: 30, orders: { do: 'hold' } } },
-        best: { kall: { orders: { do: 'charge' } }, right: { orders: { do: 'charge' } }, antiochis: { orders: { do: 'advance' } }, leontis: { orders: { do: 'advance' } }, left: { orders: { do: 'charge' } }, plataea: { orders: { do: 'charge' } } },
+        best: { kall: { x: -90, z: -46, files: 24, orders: { do: 'charge' } }, right: { x: -58, z: -46, files: 24, orders: { do: 'charge' } }, antiochis: { x: -20, z: -50, files: 32, orders: { do: 'advance' } }, leontis: { x: 16, z: -50, files: 32, orders: { do: 'advance' } }, left: { x: 52, z: -46, files: 24, orders: { do: 'charge' } }, plataea: { x: 84, z: -46, files: 22, orders: { do: 'charge' } } },
       },
     },
     {

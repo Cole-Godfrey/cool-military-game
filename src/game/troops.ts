@@ -254,7 +254,7 @@ export const TROOPS: Record<string, Troop> = {
   wehr: foot('German riflemen', 'wehr wehrsmg wehr', { low: 2, melee: W.butt, shot: M.bolt, armour: 0.05, skill: 0.68, nerve: 70, ranks: 2, file: 2.6, rank: 3 }),
   wehrcoat: foot('German infantry', 'wehrcoat wehr', { low: 2, melee: W.butt, shot: M.bolt, armour: 0.05, skill: 0.62, nerve: 62, ranks: 2, file: 2.4, rank: 3 }),
   volksgren: foot('Volksgrenadiers', 'volksgren wehrcoat', { low: 2, melee: W.butt, shot: { ...M.semi, range: 190, reload: 2.4 }, armour: 0.05, skill: 0.54, nerve: 60, ranks: 2, file: 2.6, rank: 3.2 }),
-  airborne: foot('Paratroopers', 'airbornewin airborne', { low: 2, melee: W.butt, shot: M.semi, armour: 0.05, skill: 0.78, nerve: 86, ranks: 1, file: 2.6 }),
+  airborne: foot('Paratroopers', 'airbornewin airborne airborneB', { low: 2, melee: W.butt, shot: M.semi, armour: 0.05, skill: 0.78, nerve: 86, ranks: 1, file: 2.6 }),
   gi: foot('American infantry', 'gi', { low: 2, melee: W.butt, shot: M.semi, armour: 0.05, skill: 0.64, nerve: 70, ranks: 2, file: 2.6, rank: 3 }),
   sovrifle: foot('Soviet riflemen', 'sovrifle', { low: 2, melee: W.bayonet, shot: M.bolt, armour: 0.04, skill: 0.58, nerve: 72, ranks: 2, file: 2.2, rank: 3 }),
   sovsmg: foot('Soviet submachine gunners', 'sovsmg', { low: 2, melee: W.butt, shot: M.smg, armour: 0.04, skill: 0.64, nerve: 76, ranks: 2, file: 2.0, rank: 2.6, run: 4.3 }),

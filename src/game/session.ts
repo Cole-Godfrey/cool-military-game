@@ -14,6 +14,7 @@ import { BATTLES } from './battles/index.ts';
 import { eye, type Lens, project, Rig, type View } from './camera.ts';
 import { dayNo, type Pick, recOf, record, save, type Rec, type Try } from './daily.ts';
 import { Director } from './director.ts';
+import { fits } from './fit.ts';
 import { applyPlan, groundOf, hash, newSim, sidesFor } from './setup.ts';
 import { TROOPS } from './troops.ts';
 
@@ -74,12 +75,8 @@ export class Session {
   set(id: string, p: Plan[string]) { const old = ui.plan.value[id] ?? {}, n = { ...old, ...p, orders: { ...old.orders, ...p.orders } }, plan = { ...ui.plan.value, [id]: n }; this.preview(plan); const ok = this.fits(id); ui.bad.value = !ok; if (ok) ui.plan.value = plan; return ok; }
   settle() { if (ui.bad.value) { ui.bad.value = false; this.preview(); } } // let go of a unit in a bad place and it goes back
   clearPlan() { ui.plan.value = {}; ui.bad.value = false; this.preview(); }
-  // inside the allowed ground, clear of water and walls, and not on top of anyone else
   private fits(id: string): boolean {
-    const spec = this.sides[0].units.find(u => u.id === id)!, sim = this.sim0, k = this.specs.findIndex(q => q.side === 0 && q.spec.id === id), u = sim.units[k]; const c = Math.cos(u.face), s = Math.sin(u.face), at = (a: number, b: number): Pt => [u.cx + a * u.hw * c + b * u.hd * s, u.cz - a * u.hw * s + b * u.hd * c]; const zones = spec.limit ? [spec.limit] : play().zone.map(([a, b, d, e]) => [[a, b], [d, b], [d, e], [a, e]] as Pt[]); const inP = (x: number, z: number, p: Pt[]) => { let q = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) q = !q; return q; };
-    const home = Math.hypot(u.cx - spec.x, u.cz - spec.z) < 1; // outposts and late arrivals may start outside the zone
-    let bad = 0, n = 0; for (let a = -1; a <= 1.01; a += 0.25) for (let b = -1; b <= 1.01; b += 1) { const [x, z] = at(a, b); n++; if ((!home && !zones.some(q => inP(x, z, q))) || !this.ground.open(x, z)) bad++; } if (bad > n * 0.12) return false;
-    for (let j = 0; j < sim.units.length; j++) { if (j === k || this.specs[j].side || (sim.units[j].spec.arrive ?? 0) !== (spec.arrive ?? 0)) continue; const o = sim.units[j]; if (overlap(u, o)) return false; } return true;
+    const own = this.sim0.units.filter((_, i) => !this.specs[i].side), me = own.findIndex(u => u.spec.id === id); return fits(own[me], this.specs[me].spec, own.map((box, i) => ({ box, spec: this.specs[i].spec })), play().zone, (x, z) => this.ground.open(x, z));
   }
   addPoint(id: string, g: Pt) { const o = this.specOf(id).orders ?? {}, path = [...(o.path ?? []), g].slice(-8); this.set(id, { orders: { path, do: o.do ?? 'hold' } }); }
   // where a point of the field shows on the screen
@@ -158,6 +155,4 @@ export class Session {
     this.marks.set(m, this.k);
   }
 }
-// two turned boxes, with a little give
-function overlap(a: { cx: number; cz: number; face: number; hw: number; hd: number }, b: { cx: number; cz: number; face: number; hw: number; hd: number }) { const ax = [Math.cos(a.face), -Math.sin(a.face)], az = [Math.sin(a.face), Math.cos(a.face)], bx = [Math.cos(b.face), -Math.sin(b.face)], bz = [Math.sin(b.face), Math.cos(b.face)], d = [b.cx - a.cx, b.cz - a.cz], e = 0.7, dot = (p: number[], q: number[]) => p[0] * q[0] + p[1] * q[1]; for (const n of [ax, az, bx, bz]) { const r = Math.abs(dot(ax, n)) * a.hw + Math.abs(dot(az, n)) * a.hd + Math.abs(dot(bx, n)) * b.hw + Math.abs(dot(bz, n)) * b.hd; if (Math.abs(dot(d, n)) > r - e) return false; } return true; }
 export { wrap, deg };

@@ -21,7 +21,7 @@ export const hydaspes: Battle = {
         { id: 'phal1', name: 'Phalanx of Kleitos', troop: 'phalanx', men: 208, x: 8, z: -84, face: 0, files: 26 },
         { id: 'phal2', name: 'Phalanx of Antigenes', troop: 'phalanx', men: 208, x: 38, z: -84, face: 0, files: 26 },
         { id: 'agr', name: 'Agrianians', troop: 'agrian', men: 90, x: 0, z: -54, face: 0, files: 30, note: 'Javelins. Elephants hate them.' },
-        { id: 'arch', name: 'Archers', troop: 'cretan', men: 90, x: 34, z: -54, face: 0, files: 30 },
+        { id: 'arch', name: 'Archers', troop: 'cretan', men: 90, x: 36, z: -54, face: 0, files: 30 },
       ],
       play: {
         who: 'Alexander, across the river by night', goal: { kind: 'rout', share: 0.75 }, time: 240,
