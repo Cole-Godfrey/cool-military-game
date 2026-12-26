@@ -17,6 +17,8 @@ then open http://localhost:5173. `?battle=waterloo&side=1` opens one battle and 
 
 `npm run build` puts the finished site in `dist`. it is all static files, so any web host will do. progress is kept in the browser and nothing is sent anywhere.
 
+links to the game only show a picture in chats if the build knows its address: `SITE=https://example.com npm run build`. on vercel that happens by itself.
+
 `npm test` checks the simulation and every battle.
 
 ## where things are
