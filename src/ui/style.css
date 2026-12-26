@@ -216,7 +216,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 26px; border: 0; bord
   @keyframes in { from { transform: translateY(28px); opacity: 0; } }
   .title { font-size: min(92px, calc(var(--w, 340px) / (var(--len) * .455))); }
   .brief .foot { bottom: calc(-18px - env(safe-area-inset-bottom)); margin-bottom: calc(-18px - env(safe-area-inset-bottom)); padding: 10px 0 calc(18px + env(safe-area-inset-bottom)); } .brief .foot .main { flex: 1; }
-  .head { margin-bottom: 4px; } .head .when { display: none; } .head nav { margin-left: auto; } .head .btn { margin-left: -6px; }
+  .head { margin-bottom: 4px; } .head .when:not(:has(.link)) { display: none; } .head nav { margin-left: auto; } .head .btn { margin-left: -6px; }
   .wide { display: none !important; }
   .goal { padding: 8px 11px; flex: 1; } .goal p { font-size: 13.5px; } .goal h1 { font-size: 15px; }
   .tools .btn { padding: 0 10px; font-size: 13.5px; height: 38px; } .tools .btn.icon { width: 38px; padding: 0; }

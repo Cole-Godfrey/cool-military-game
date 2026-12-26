@@ -12,7 +12,7 @@ import type { Field } from '../world/field.ts';
 import type { Battle, Plan, Play } from './battle.ts';
 import { BATTLES } from './battles/index.ts';
 import { eye, type Lens, project, Rig, type View } from './camera.ts';
-import { type Pick, recOf, record, save, type Rec, type Try } from './daily.ts';
+import { dayNo, type Pick, recOf, record, save, type Rec, type Try } from './daily.ts';
 import { Director } from './director.ts';
 import { applyPlan, groundOf, hash, newSim, sidesFor } from './setup.ts';
 import { TROOPS } from './troops.ts';
@@ -44,8 +44,9 @@ export class Session {
   constructor(private canvas: HTMLCanvasElement) {}
 
   // ---------- opening
+  private opened = dayNo();
   async open(p: Pick, day: number | null) {
-    const b = BATTLES.find(q => q.id === p.battle)!, rec = recOf(day, p); batch(() => { ui.phase.value = 'load'; ui.load.value = 0; ui.battle.value = b; ui.me.value = p.side; ui.day.value = day; ui.sel.value = null; ui.plan.value = rec.plan ?? {}; ui.out.value = null; ui.shown.value = false; ui.replay.value = false; ui.error.value = ''; });
+    this.opened = dayNo(); const b = BATTLES.find(q => q.id === p.battle)!, rec = recOf(day, p); batch(() => { ui.phase.value = 'load'; ui.load.value = 0; ui.battle.value = b; ui.me.value = p.side; ui.day.value = day; ui.sel.value = null; ui.plan.value = rec.plan ?? {}; ui.out.value = null; ui.shown.value = false; ui.replay.value = false; ui.error.value = ''; });
     this.worker = new Worker(new URL('../sim/worker.ts', import.meta.url), { type: 'module' }); const fieldReady = new Promise<Field>((ok, no) => { this.worker.onmessage = (e: MessageEvent<FromWorker>) => { const m = e.data; if (m.t === 'field') ok(m.field); else if (m.t === 'error') { no(new Error(m.why)); this.fail(m.why); } else this.take(m.run, m.list); }; this.worker.onerror = e => no(new Error(e.message)); }); this.send({ t: 'field', id: b.id }); this.field = await fieldReady; if (this.dead) return; ui.load.value = 0.1;
     this.ground = groundOf(this.field); this.sides = sidesFor(b, p.side, {}); let first = 0; this.specs = this.sides.flatMap((s, side) => s.units.map(spec => { const n = spec.men + (spec.leader ? 1 : 0), o = { spec, side, first, n }; first += n; return o; }));
     this.world = new World(this.canvas, b, this.field, this.quality()); this.fit(); await this.world.load(this.sides, f => (ui.load.value = 0.1 + f * 0.9)); if (this.dead) return this.close();
@@ -113,7 +114,7 @@ export class Session {
   private count(mine: boolean, st: Float32Array): Count { const o = { n: 0, dead: 0, fled: 0, stand: 0 }; this.specs.forEach((q, i) => { const foe = this.foe(q.side); if (foe === mine) return; const a = i * USTATE; o.n += q.n; o.dead += st[a + 14]; o.stand += (st[a + 5] & 1) ? 0 : st[a + 1]; }); o.fled = Math.max(0, o.n - o.dead - o.stand - (mine ? this.exited : 0)); return o; }
   private foe(side: number) { if (!side) return false; const b = ui.battle.value; if (b.hostile) { const o = [ui.me.value, ...b.sides.map((_, i) => i).filter(i => i !== ui.me.value)]; return b.hostile[o[0]][o[side]]; } const a = this.sides[0].ally; return !(a !== undefined && this.sides[side].ally === a); }
   private finish(q: Tick) {
-    this.overAt = performance.now(); this.exited = q.exited; const won = q.reason[0] === '+', t: Try = { won, share: won ? 1 : Math.min(0.97, q.progress), mine: 0, theirs: 0, secs: Math.round(q.tick / HZ), why: q.reason.slice(1) }, mine = this.count(true, q.units), theirs = this.count(false, q.units); t.mine = mine.dead; t.theirs = theirs.dead; const p = { battle: ui.battle.value.id, side: ui.me.value }, rec = ui.replay.value ? recOf(ui.day.value, p) : record(ui.day.value, p, t, ui.plan.value); this.views(q.units); ui.out.value = { won, why: t.why, secs: t.secs, mine, theirs, units: ui.units.value, broke: this.broke, rec, replay: ui.replay.value }; this.onPhase?.('over');
+    this.overAt = performance.now(); this.exited = q.exited; const won = q.reason[0] === '+', t: Try = { won, share: won ? 1 : Math.min(0.97, q.progress), mine: 0, theirs: 0, secs: Math.round(q.tick / HZ), why: q.reason.slice(1) }, mine = this.count(true, q.units), theirs = this.count(false, q.units); t.mine = mine.dead; t.theirs = theirs.dead; const p = { battle: ui.battle.value.id, side: ui.me.value }, rec = ui.replay.value ? recOf(ui.day.value, p) : record(ui.day.value, p, t, ui.plan.value, this.opened); this.views(q.units); ui.out.value = { won, why: t.why, secs: t.secs, mine, theirs, units: ui.units.value, broke: this.broke, rec, replay: ui.replay.value }; this.onPhase?.('over');
   }
   skip() { if (ui.phase.value === 'fight') ui.speed.value = ui.speed.value >= 4 ? 1 : ui.speed.value * 2; }
 

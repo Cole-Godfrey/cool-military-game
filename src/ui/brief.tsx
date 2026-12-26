@@ -1,8 +1,8 @@
 import { useLayoutEffect } from 'preact/hooks';
-import { dateOf, dayNo, recOf } from '../game/daily.ts';
+import { dateOf, recOf } from '../game/daily.ts';
 import { play, ui } from '../game/session.ts';
 import { TROOPS } from '../game/troops.ts';
-import { longDate, longest, session, sheet } from './app.tsx';
+import { longDate, longest, session, sheet, today, toToday } from './app.tsx';
 import { Btn, Flag, Mute, num, round, portion, span, Sym } from './bits.tsx';
 import { useCover } from './cover.ts';
 
@@ -12,7 +12,7 @@ export function Head() {
       <p class="mark">Muster</p>
       <nav><button type="button" class="link" onClick={() => (sheet.value = 'battles')}>Battles</button><button type="button" class="link" onClick={() => (sheet.value = 'help')}>How to play</button><button type="button" class="link" onClick={() => (sheet.value = 'settings')}>Settings</button></nav>
       <Mute />
-      <span class="when">{day ? (day === dayNo() ? longDate(new Date()) : longDate(dateOf(day))) : 'Free play'}</span>
+      <span class="when">{day ? longDate(dateOf(day)) : 'Free play'}{day !== today.value && <>. <button type="button" class="link" onClick={toToday}>Go to today's battle</button></>}</span>
     </header>);
 }
 const groups = (i: number) => { const s = ui.battle.value.sides[i], g = new Map<string, { kind: any; shot: boolean; n: number; late: boolean; name: string }>(); for (const u of s.units) { const T = TROOPS[u.troop], shot = !!T.shot && !T.shot.close && T.kind === 'foot', name = T.kind === 'crew' ? 'Artillery' : T.kind === 'horse' ? 'Cavalry' : T.kind === 'elephant' ? 'Elephants' : T.kind === 'tank' ? 'Tanks' : shot ? 'Shooters' : 'Foot', k = name + (u.arrive ? 1 : 0), o = g.get(k) ?? { kind: T.kind, shot, n: 0, late: !!u.arrive, name }; o.n += u.men + (u.leader ? 1 : 0); if (!(u.hidden && i !== ui.me.value)) g.set(k, o); } return [...g.values()]; };

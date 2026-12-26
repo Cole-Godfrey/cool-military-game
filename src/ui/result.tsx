@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
-import { dayNo, msToNext, shareText, stats } from '../game/daily.ts';
+import { msToNext, shareText, stats } from '../game/daily.ts';
 import { type Count, type Outcome, play, ui } from '../game/session.ts';
-import { session, sheet } from './app.tsx';
+import { session, sheet, today, toToday } from './app.tsx';
 import { Btn, Flag, mmss, num, round, span, Sym } from './bits.tsx';
 import { useCover } from './cover.ts';
 
@@ -13,8 +13,8 @@ const Units = ({ o }: { o: Outcome }) => { const k = ui.battle.value.men, n = (v
 async function copy(text: string) { try { await navigator.clipboard.writeText(text); return true; } catch { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } }
 
 export function Result() {
-  const o = ui.out.value, box = useCover<HTMLElement>('left'); if (!o) return null; const b = ui.battle.value, me = b.sides[ui.me.value], foe = b.sides.find((s, i) => i !== ui.me.value && s.play) ?? b.sides.find((_, i) => i !== ui.me.value)!, day = ui.day.value, today = day === dayNo(), s = stats(), P = play(), n = o.rec.tries.length, known = o.rec.won > 0 || n >= 3 || o.replay, [said, say] = useState('');
-  const share = async () => { const url = location.origin + (day && !today ? `/?day=${day}` : '/'), text = shareText(day, b.name, me.short, o.rec, url); try { if (navigator.share && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) { await navigator.share({ text }); return; } say((await copy(text)) ? 'Copied' : 'Could not copy'); } catch { say(''); return; } setTimeout(() => say(''), 1800); };
+  const o = ui.out.value, box = useCover<HTMLElement>('left'); if (!o) return null; const b = ui.battle.value, me = b.sides[ui.me.value], foe = b.sides.find((s, i) => i !== ui.me.value && s.play) ?? b.sides.find((_, i) => i !== ui.me.value)!, day = ui.day.value, now = day === today.value, s = stats(), P = play(), n = o.rec.tries.length, known = o.rec.won > 0 || n >= 3 || o.replay, [said, say] = useState('');
+  const share = async () => { const url = location.origin + (day && !now ? `/?day=${day}` : '/'), text = shareText(day, b.name, me.short, o.rec, url); try { if (navigator.share && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) { await navigator.share({ text }); return; } say((await copy(text)) ? 'Copied' : 'Could not copy'); } catch { say(''); return; } setTimeout(() => say(''), 1800); };
   return (
     <main class={`panel result ${o.won ? 'won' : 'lost'}`} ref={box}>
       <h1 class="title" style={{ '--len': 7 }}>{o.replay ? 'As it was' : o.won ? 'Victory' : 'Defeat'}</h1>
@@ -30,7 +30,7 @@ export function Result() {
       </div>
       {(o.rec.won > 0 || o.replay) && <div class="after"><h2>What really happened</h2><p>{b.after}</p><p>{b.numbers}</p></div>}
       {(o.won || o.replay) && <Units o={o} />}
-      {day && o.rec.won > 0 && <div class="next"><p><b>{s.won}</b> {s.won === 1 ? 'battle' : 'battles'} won, <b>{s.cur}</b> {s.cur === 1 ? 'day' : 'days'} in a row, best run <b>{s.best}</b>.</p>{today && <Countdown />}<button type="button" class="link" onClick={() => (sheet.value = 'battles')}>Fight an earlier battle</button></div>}
+      {o.rec.won > 0 && <div class="next">{day && <p><b>{s.won}</b> {s.won === 1 ? 'battle' : 'battles'} won, <b>{s.cur}</b> {s.cur === 1 ? 'day' : 'days'} in a row, best run <b>{s.best}</b>.</p>}{now ? <Countdown /> : <button type="button" class="link" onClick={toToday}>Go to today's battle</button>}<button type="button" class="link" onClick={() => (sheet.value = 'battles')}>Fight an earlier battle</button></div>}
     </main>);
 }
 export function Tries() { const r = ui.out.value!.rec; return <ol class="tries" aria-label="Your attempts">{r.tries.slice(-8).map((t, i) => { const n = t.won ? 10 : Math.max(0, Math.min(9, Math.round(t.share * 10))); return <li key={i} class={t.won ? 'won' : ''} aria-label={t.won ? 'Won' : `Lost, ${n * 10}% of the way`}>{[...Array(10)].map((_, k) => <i key={k} class={k < n ? 'on' : ''} />)}</li>; })}</ol>; }

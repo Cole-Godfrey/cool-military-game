@@ -1,6 +1,6 @@
 import { effect, signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { dayNo, dateOf, keep, type Pick, pickFor, save } from '../game/daily.ts';
+import { dayNo, dateOf, type Pick, pickFor, recOf } from '../game/daily.ts';
 import { Sound } from '../audio/sound.ts';
 import { Input } from '../game/input.ts';
 import { play, Session, ui } from '../game/session.ts';
@@ -18,6 +18,9 @@ export const sheet = signal<'' | 'battles' | 'help' | 'settings'>('');
 export const session = signal<Session | null>(null);
 export const longDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 function first() { const q = new URLSearchParams(location.search), b = q.get('battle'), t = dayNo(), d = q.get('day'); if (b) return { pick: { battle: b, side: +(q.get('side') ?? 0) }, day: null, n: 0 }; const day = d ? Math.max(1, Math.min(t, +d)) : t; return { pick: pickFor(day), day, n: 0 }; }
+export const today = signal(dayNo()), toToday = () => go(pickFor(today.value), today.value);
+// the page may stay open past midnight. a briefing nobody has acted on turns to the new battle, anything else waits for the player
+setInterval(() => { const n = dayNo(), old = today.value, r = route.value; if (n === old) return; today.value = n; if (r.day === old && ui.phase.value === 'brief' && !sheet.value && !recOf(old, r.pick).tries.length) toToday(); }, 1000);
 export const go = (pick: Pick, day: number | null) => { sheet.value = ''; route.value = { pick, day, n: route.value.n + 1 }; };
 
 export function App() {
@@ -54,4 +57,3 @@ function Loading() {
     </div>);
 }
 export const longest = (s: string) => Math.max(...s.split(' ').map(w => w.length), Math.ceil(s.length / 2) - 1);
-if (!save.value.seen) { sheet.value = ''; } void keep;
