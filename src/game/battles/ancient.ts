@@ -4,10 +4,10 @@ import { advance, at, charge, hold, mine, near, once, plan, props, shaped, skirm
 export const thermopylae: Battle = {
   id: 'thermopylae', name: 'Thermopylae', date: 'August 480 BC', day: [8, 20], year: -480, place: 'The Hot Gates, Greece', era: 'Greek and Persian Wars', men: 8,
   field: {
-    size: 400, geo: [38.796, 22.536, 275, 3], relief: 0.15, biome: 'greece', sky: 'hot', hours: [14.5, 18.9], skies: [{ h: 14.5, sky: 'hot' }, { h: 17.6, sky: 'gold' }, { h: 18.9, sky: 'dusk', k: 0.8 }], wind: 0.6, forest: 0.3, forestKind: ['pine', 'olive'], bushes: 5, rocks: 6,
+    size: 400, geo: [38.796, 22.536, 275, 3], relief: 0.15, biome: 'greece', sky: 'hot', hours: [14.5, 18.9], skies: [{ h: 14.5, sky: 'hot' }, { h: 17.6, sky: 'gold' }, { h: 18.9, sky: 'dusk', k: 0.8 }], wind: 0.6, forest: 0.3, forestKind: ['pine', 'olive'], bushes: 5, rocks: 6, climb: 0.45,
     edits: [{ t: 'level', at: [0, 0], r: 280, k: 0.95 }, { t: 'cliff', pts: [[104, 210], [92, 130], [64, 74], [28, 34], [20, -8], [44, -56], [74, -120], [96, -210]], h: 52, w: 30 }, { t: 'hill', at: [30, -92], r: 24, h: 8 }],
     paint: [
-      { t: 'sea', edge: 'e', at: 34, wob: 5 }, { t: 'road', pts: [[10, -210], [6, -110], [-6, -40], [-8, 20], [10, 90], [24, 210]], w: 5 }, { t: 'wall', pts: [[-33, -20], [-14, -19], [6, -21]], gaps: [[-12, -19, 4]] },
+      { t: 'sea', edge: 'e', at: 24, wob: 4 }, { t: 'road', pts: [[10, -210], [5, -110], [-10, -46], [-15, -19], [-17, 8], [-10, 40], [8, 90], [24, 210]], w: 5 }, { t: 'wall', pts: [[-25, -20], [-14, -19], [6, -21]], gaps: [[-15, -19, 4]] },
       { t: 'prop', at: [-14, -128], kind: 'tent', rot: 10 }, { t: 'prop', at: [-4, -136], kind: 'tent', rot: -14 }, { t: 'prop', at: [24, -140], kind: 'tent', rot: 20 }, { t: 'prop', at: [38, -128], kind: 'tent', rot: 70 }, { t: 'prop', at: [16, -122], kind: 'campfire' }, { t: 'prop', at: [44, -146], kind: 'cart', rot: 40 },
       { t: 'trees', at: [[52, -150], [60, -132], [66, 118], [74, 150]], kind: 'pine' }, { t: 'trees', at: [[-20, 160], [30, 176]], kind: 'olive' },
     ],
@@ -16,7 +16,7 @@ export const thermopylae: Battle = {
     {
       name: 'The Greek allies', short: 'Greeks', color: '#a8362e', flag: 'sparta', music: 'greek',
       units: [
-        mine('leo', 'Lakedaimonians', 'spartan', 125, -21, 4, 27, { leader: { name: 'Leonidas', look: 'spartanking' }, note: 'Three hundred Spartiates with their neighbours and servants.' }),
+        mine('leo', 'Lakedaimonians', 'spartan', 125, -18, 4, 28, { leader: { name: 'Leonidas', look: 'spartanking' }, note: 'Three hundred Spartiates with their neighbours and servants.' }),
         mine('thes', 'Thespians', 'hoplite', 90, 6, -30, 24, { note: 'Every hoplite their town had.' }),
         mine('tegea', 'Tegea and Mantinea', 'hoplite', 125, -10, -40, 25),
         mine('ark', 'Arkadians', 'hoplite', 120, 12, -60, 24),
@@ -28,9 +28,9 @@ export const thermopylae: Battle = {
         task: 'Hold the narrows until nightfall.',
         brief: 'The road south runs between a cliff and the sea. At the middle gate it is barely wide enough for thirty men, and an old wall crosses it. Xerxes will send his Medes first, then the Kissians, then the Immortals. The Greek fleet needs the day.',
         tip: 'Numbers count for nothing where the pass is narrow. Out in the wide part they count for everything. Keep fresh men behind the front, ready for when it gives.',
-        zone: [[-32, -150, 60, 66]],
+        zone: [[-32, -150, 60, -46], [-32, -46, 10, 66]],
         start: { leo: plan(hold(), -16, 58, 32), thes: plan(hold(), 14, 58, 24), tegea: plan(hold(), -16, 34, 32), ark: plan(hold(), -8, -60, 24), kor: plan(hold(), -14, -84, 19), theb: plan(hold(), 10, -90, 17) },
-        best: { leo: plan(hold(), -21, 4, 27), tegea: plan(advance(once('leo', 'breaks')), -21, -8, 27), thes: plan(advance(once('leo', 'breaks')), -20, -28, 25), ark: plan(advance(once('tegea', 'breaks')), -16, -44, 25), kor: plan(advance(once('tegea', 'breaks')), -16, -60, 19), theb: plan(advance(once('tegea', 'breaks')), 6, -60, 17) },
+        best: { leo: plan(hold(), -18, 4, 28), tegea: plan(advance(once('leo', 'breaks')), -17, -8, 27), thes: plan(advance(once('leo', 'breaks')), -16, -28, 25), ark: plan(advance(once('tegea', 'breaks')), -14, -44, 25), kor: plan(advance(once('tegea', 'breaks')), -14, -60, 19), theb: plan(advance(once('tegea', 'breaks')), 6, -60, 17) },
       },
     },
     {

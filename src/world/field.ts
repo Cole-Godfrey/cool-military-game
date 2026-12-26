@@ -32,6 +32,7 @@ export interface FieldSpec {
   size: number; geo: [number, number, number, number]; // lat, lon, compass bearing the player faces, how many real metres one game metre stands for
   relief?: number;      // how much of the real relief to keep on the field itself
   lift?: number;        // vertical exaggeration of the far landscape
+  climb?: number;       // steepest slope a man can stand on, in metres up for each metre along
   edits?: Edit[]; paint?: Paint[]; bumps?: number; earthy?: boolean; // hills of soil, where no rock shows
   biome: string; sky: string; hours?: [number, number]; skies?: Turn[]; // the hours the fight lasts, which put the sun where it was, and other skies on the way
   haze?: number; weather?: 'rain' | 'snow' | 'dust' | 'ash'; wind?: number; flares?: [number, number][]; // places where parachute flares are lit one after the other
@@ -128,7 +129,7 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i * step - span / 2, z = j * step - span / 2, e = apart(x, z); const k = sm(span * 0.4, span * 0.495, e); if (k > 0) h[i + j * n] = mix(h[i + j * n], F(x, z), k); }
 
   // ---------- footing and cover
-  const kn = Math.round(size / 1.25), kind = new Uint8Array(kn * kn), sn = 512, splat = new Uint8Array(sn * sn * 4), grass = new Uint8Array(sn * sn * 4), trees: Tree[] = [], walls: Wall[] = []; const crops = ['', 'wheat', 'plough', 'stubble', 'reeds', 'scrub', 'heather', 'flowers', 'bare', 'snow'];
+  const tooSteep = spec.climb ? (8 * spec.climb) * (8 * spec.climb) : 42, kn = Math.round(size / 1.25), kind = new Uint8Array(kn * kn), sn = 512, splat = new Uint8Array(sn * sn * 4), grass = new Uint8Array(sn * sn * 4), trees: Tree[] = [], walls: Wall[] = []; const crops = ['', 'wheat', 'plough', 'stubble', 'reeds', 'scrub', 'heather', 'flowers', 'bare', 'snow'];
   const cell = (x: number, z: number, k: number) => { const i = Math.floor((x / size + 0.5) * kn), j = Math.floor((z / size + 0.5) * kn); if (i >= 0 && j >= 0 && i < kn && j < kn) kind[i + j * kn] = k; };
   const gapAt = (g: [number, number, number][] | undefined, x: number, z: number) => (g ?? []).some(q => len(x - q[0], z - q[1]) < q[2]);
   const rules = [...paint.filter(p => p.t !== 'bridge'), ...paint.filter(p => p.t === 'bridge')].filter(p => p.t !== 'house' && p.t !== 'prop' && p.t !== 'trees'), fb = rules.map(p => reach(p, false)); for (let j = 0; j < kn; j++) for (let i = 0; i < kn; i++) {
@@ -144,7 +145,7 @@ export function buildField(spec: FieldSpec, land: Land | null, seed = 1): Field 
       else if (p.t === 'trench') { if (lineD(x, z, p.pts)[0] < (p.w ?? 2) / 2 + 0.3) k = G.trench; }
       else if (p.t === 'bridge') { if (segD(x, z, p.from, p.to)[0] < p.w / 2) k = G.road; }
       else if ((p.t === 'wall' || p.t === 'hedge' || p.t === 'fence' || p.t === 'stakes' || p.t === 'wire' || p.t === 'wagons' || p.t === 'breastwork') && !gapAt(p.gaps, x, z)) { const d = lineD(x, z, p.pts)[0]; if (d < (p.t === 'wagons' ? 1.5 : p.t === 'stakes' ? 1.3 : 0.75)) k = p.t === 'stakes' || p.t === 'wire' ? G.stakes : p.t === 'wagons' ? G.block : G.ditch; else if ((p.t === 'wall' || p.t === 'breastwork') && d < 2.2 && k === G.open) k = G.trench; } }
-    for (const e of edits) if (e.t === 'cut' && !e.grade && lineD(x, z, e.pts)[0] < e.w / 2 && e.d > 1.1) k = G.ditch; if (k === G.open || k === G.rough || k === G.wood) { const sx = Y(x + 4, z) - Y(x - 4, z), sz = Y(x, z + 4) - Y(x, z - 4); if (sx * sx + sz * sz > 42) k = G.block; } kind[i + j * kn] = k; } // too steep to climb
+    for (const e of edits) if (e.t === 'cut' && !e.grade && lineD(x, z, e.pts)[0] < e.w / 2 && e.d > 1.1) k = G.ditch; if (k === G.open || k === G.rough || k === G.wood) { const sx = Y(x + 4, z) - Y(x - 4, z), sz = Y(x, z + 4) - Y(x, z - 4); if (sx * sx + sz * sz > tooSteep) k = G.block; } kind[i + j * kn] = k; } // too steep to climb
   for (const c of holes) around(c, kn, 1, size, (o, d) => { if (d < 0.85 && (kind[o] === G.open || kind[o] === G.road)) kind[o] = G.rough; });
   const put = (x: number, z: number, r: number) => { for (let a = -r; a <= r; a += 0.8) for (let b = -r; b <= r; b += 0.8) if (a * a + b * b <= r * r) cell(x + a, z + b, G.block); };
   const houses = paint.filter(p => p.t === 'house') as Extract<Paint, { t: 'house' }>[]; for (const b of houses) { const a = ((b.rot ?? 0) * PI) / 180, c = cos(a), s = sin(a); for (let u = -b.w / 2; u <= b.w / 2; u += 0.6) for (let v = -b.l / 2; v <= b.l / 2; v += 0.6) cell(b.at[0] + u * c + v * s, b.at[1] - u * s + v * c, G.block); }
