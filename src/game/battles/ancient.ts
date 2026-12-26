@@ -29,7 +29,7 @@ export const thermopylae: Battle = {
         brief: 'The road south runs between a cliff and the sea. At the middle gate it is barely wide enough for thirty men, and an old wall crosses it. Xerxes will send his Medes first, then the Kissians, then the Immortals. The Greek fleet needs the day.',
         tip: 'Numbers count for nothing where the pass is narrow. Out in the wide part they count for everything. Keep fresh men behind the front, ready for when it gives.',
         zone: [[-32, -150, 60, -46], [-32, -46, 10, 66]],
-        start: { leo: plan(hold(), -16, 58, 32), thes: plan(hold(), 14, 58, 24), tegea: plan(hold(), -16, 34, 32), ark: plan(hold(), -8, -60, 24), kor: plan(hold(), -14, -84, 19), theb: plan(hold(), 10, -90, 17) },
+        start: { leo: plan(hold(), -16, 58, 32), thes: plan(hold(), -14, 47, 28), tegea: plan(hold(), -16, 34, 32), ark: plan(hold(), -8, -60, 24), kor: plan(hold(), -14, -84, 19), theb: plan(hold(), 10, -90, 17) },
         best: { leo: plan(hold(), -18, 4, 28), tegea: plan(advance(once('leo', 'breaks')), -17, -8, 27), thes: plan(advance(once('leo', 'breaks')), -16, -28, 25), ark: plan(advance(once('tegea', 'breaks')), -14, -44, 25), kor: plan(advance(once('tegea', 'breaks')), -14, -60, 19), theb: plan(advance(once('tegea', 'breaks')), 6, -60, 17) },
       },
     },
