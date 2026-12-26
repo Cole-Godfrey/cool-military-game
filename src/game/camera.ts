@@ -25,5 +25,5 @@ export class Rig {
     if (this.shake > 0.0002) { this.t += dt; const a = this.shake, t = this.t; c.rotateX(Math.sin(t * 61) * a); c.rotateY(Math.sin(t * 47 + 1) * a * 0.6); c.rotateZ(Math.sin(t * 39 + 2) * a * 0.5); this.shake *= Math.exp(-dt * 6.5); }
   }
   // the ground jumps a little when something blows up nearby
-  jolt(x: number, z: number, size: number) { if (!this.still) this.shake = Math.min(0.013, this.shake + (size * 0.018) / (9 + Math.hypot(x - this.cam.position.x, z - this.cam.position.z, this.cam.position.y - this.gy))); }
+  jolt(x: number, z: number, size: number) { if (!this.still) this.shake = Math.min(0.013, this.shake + (size * 0.04) / (9 + Math.hypot(x - this.cam.position.x, z - this.cam.position.z, this.cam.position.y - this.gy))); }
 }
