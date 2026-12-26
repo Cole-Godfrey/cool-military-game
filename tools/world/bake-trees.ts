@@ -4,38 +4,39 @@ import fs from 'node:fs';
 import sharp from 'sharp';
 import { save } from '../squeeze.ts';
 import { grab, pool } from './fetch.ts';
+import { sprig as photo, type Sprig } from './leaves.ts';
 
 type V = [number, number, number];
 class Rnd { constructor(private s: number) {} n() { let t = (this.s = (this.s + 0x6d2b79f5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; } r(a: number, b: number) { return a + (b - a) * this.n(); } }
 const add = (a: V, b: V, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = (a: V) => Math.hypot(...a), norm = (a: V): V => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 interface Kind {
   h: number; trunk: number; r: number; crown: (R: Rnd) => V; // points inside the crown, unit height
-  leaf: 'oval' | 'lobed' | 'narrow' | 'needle' | 'scale' | 'frond' | 'tiny' | 'maple' | 'none'; col: string[]; bark: string; card: number; cards: number; droop?: number; points?: number; step?: number; lean?: number; layers?: boolean; bent?: number;
+  leaf: 'oval' | 'lobed' | 'narrow' | 'needle' | 'scale' | 'frond' | 'tiny' | 'maple' | 'none'; col: string[]; bark: string; card: number; cards: number; droop?: number; points?: number; step?: number; lean?: number; layers?: boolean; bent?: number; photo?: Omit<Sprig, 'col'>; // made of photographed leaves instead of drawn ones
 }
 const ball = (y: number, rx: number, ry: number, bias = 0.55) => (R: Rnd): V => { for (;;) { const a: V = [R.r(-1, 1), R.r(-1, 1), R.r(-1, 1)], l = len(a); if (l > 1 || l < bias * R.n()) continue; return [a[0] * rx, y + a[1] * ry, a[2] * rx]; } };
 const cone = (y0: number, y1: number, r: number, top = 0.05) => (R: Rnd): V => { const t = R.n() ** 1.35, a = R.r(0, 6.283), q = Math.sqrt(R.r(0.25, 1)) * (r * (1 - t) + top * t); return [Math.cos(a) * q, y0 + (y1 - y0) * t, Math.sin(a) * q]; };
 const disc = (y: number, r: number, th: number) => (R: Rnd): V => { const a = R.r(0, 6.283), q = Math.sqrt(R.n()) * r; return [Math.cos(a) * q, y + R.r(-th, th) + (1 - q / r) * th * 1.4, Math.sin(a) * q]; };
 const KINDS: Record<string, Kind> = {
-  oak: { h: 11, trunk: 0.27, r: 0.36, crown: ball(0.62, 0.52, 0.37), leaf: 'lobed', col: ['#4c6428', '#5f7a30', '#3d5422', '#6f8638'], bark: 'bark_brown_02', card: 1.5, cards: 330 },
-  beech: { h: 13, trunk: 0.3, r: 0.32, crown: ball(0.62, 0.4, 0.38), leaf: 'oval', col: ['#55702c', '#6a8636', '#456024', '#7c943e'], bark: 'bark_willow_02', card: 1.5, cards: 320 },
-  autumn: { h: 11, trunk: 0.28, r: 0.32, crown: ball(0.62, 0.45, 0.36), leaf: 'maple', col: ['#a8601c', '#c48428', '#8a4218', '#b89a38', '#7c6a28'], bark: 'bark_brown_02', card: 1.4, cards: 250 },
-  maple: { h: 7, trunk: 0.2, r: 0.2, crown: ball(0.64, 0.56, 0.32), leaf: 'maple', col: ['#a83a20', '#c4562a', '#8c2c1c', '#d07a34'], bark: 'bark_willow_02', card: 1.05, cards: 280 },
-  birch: { h: 12, trunk: 0.3, r: 0.17, crown: ball(0.64, 0.27, 0.36), leaf: 'oval', col: ['#6f8a38', '#88a044', '#5c7830', '#9aac52'], bark: 'birch', card: 1.15, cards: 250, droop: 0.4 },
-  poplar: { h: 15, trunk: 0.12, r: 0.24, crown: ball(0.54, 0.115, 0.45, 0.3), leaf: 'oval', col: ['#5a7630', '#6f8a3a', '#4a6428', '#82984a'], bark: 'bark_brown_02', card: 1.1, cards: 270 },
-  willow: { h: 9, trunk: 0.24, r: 0.4, crown: ball(0.62, 0.56, 0.36), leaf: 'narrow', col: ['#7a8c48', '#8fa058', '#66783a', '#a4b06c'], bark: 'bark_willow_02', card: 1.5, cards: 290, droop: 0.9 },
-  olive: { h: 5.2, trunk: 0.22, r: 0.28, crown: ball(0.64, 0.56, 0.34), leaf: 'narrow', col: ['#6e7a56', '#838d68', '#5b6748', '#98a07c'], bark: 'bark_willow_02', card: 0.95, cards: 260, lean: 0.3 },
-  cypress: { h: 11, trunk: 0.05, r: 0.16, crown: ball(0.52, 0.085, 0.48, 0.2), leaf: 'scale', col: ['#2f4224', '#3c522c', '#26361e', '#4a6034'], bark: 'bark_brown_02', card: 0.85, cards: 300 },
+  oak: { h: 11, trunk: 0.27, r: 0.36, crown: ball(0.62, 0.52, 0.37), leaf: 'lobed', col: ['#4c6428', '#5f7a30', '#3d5422', '#6f8638'], bark: 'bark_brown_02', card: 1.3, cards: 440, photo: { sets: [16], size: 0.105 } },
+  beech: { h: 13, trunk: 0.3, r: 0.32, crown: ball(0.62, 0.4, 0.38), leaf: 'oval', col: ['#55702c', '#6a8636', '#456024', '#7c943e'], bark: 'bark_willow_02', card: 1.3, cards: 430, photo: { sets: [24], size: 0.085 } },
+  autumn: { h: 11, trunk: 0.28, r: 0.32, crown: ball(0.62, 0.45, 0.36), leaf: 'maple', col: ['#a8601c', '#c48428', '#8a4218', '#b89a38', '#7c6a28'], bark: 'bark_brown_02', card: 1.25, cards: 350, photo: { sets: [12, 21, 27, 8], size: 0.11, own: 0.75 } },
+  maple: { h: 7, trunk: 0.2, r: 0.2, crown: ball(0.64, 0.56, 0.32), leaf: 'maple', col: ['#a83a20', '#c4562a', '#8c2c1c', '#d07a34'], bark: 'bark_willow_02', card: 0.95, cards: 360, photo: { sets: [10, 28], size: 0.07 } },
+  birch: { h: 12, trunk: 0.3, r: 0.17, crown: ball(0.64, 0.27, 0.36), leaf: 'oval', col: ['#6f8a38', '#88a044', '#5c7830', '#9aac52'], bark: 'birch', card: 1, cards: 340, photo: { sets: [14], size: 0.058 }, droop: 0.4 },
+  poplar: { h: 15, trunk: 0.12, r: 0.24, crown: ball(0.54, 0.115, 0.45, 0.3), leaf: 'oval', col: ['#5a7630', '#6f8a3a', '#4a6428', '#82984a'], bark: 'bark_brown_02', card: 1, cards: 350, photo: { sets: [4], size: 0.075 } },
+  willow: { h: 9, trunk: 0.24, r: 0.4, crown: ball(0.62, 0.56, 0.36), leaf: 'narrow', col: ['#7a8c48', '#8fa058', '#66783a', '#a4b06c'], bark: 'bark_willow_02', card: 1.4, cards: 380, photo: { sets: [13], size: 0.13, spread: [14, 48], gap: 0.17 }, droop: 0.9 },
+  olive: { h: 5.2, trunk: 0.22, r: 0.28, crown: ball(0.64, 0.56, 0.34), leaf: 'narrow', col: ['#6e7a56', '#838d68', '#5b6748', '#98a07c'], bark: 'bark_willow_02', card: 0.85, cards: 360, photo: { sets: [22], size: 0.062, thin: 0.55, gap: 0.2 }, lean: 0.3 },
+  cypress: { h: 11, trunk: 0.05, r: 0.16, crown: ball(0.52, 0.085, 0.48, 0.2), leaf: 'scale', col: ['#2f4224', '#3c522c', '#26361e', '#4a6034'], bark: 'bark_brown_02', card: 0.85, cards: 320, photo: { sets: [19], size: 0.3, spread: [8, 26], gap: 0.16, twigs: [6] } },
   pine: { h: 9, trunk: 0.44, r: 0.24, crown: disc(0.8, 0.46, 0.13), leaf: 'needle', col: ['#4c6430', '#5f783a', '#3f5428', '#6f8646'], bark: 'pine_bark', card: 1.15, cards: 250, lean: 0.35 },
   spruce: { h: 15, trunk: 0.06, r: 0.21, crown: cone(0.08, 1, 0.24), leaf: 'needle', col: ['#2c4028', '#385030', '#223420', '#466038'], bark: 'pine_bark', card: 1.35, cards: 330, droop: 0.35, layers: true },
   snowpine: { h: 14, trunk: 0.06, r: 0.21, crown: cone(0.08, 1, 0.24), leaf: 'needle', col: ['#3a4c3c', '#8c9aa0', '#d8e2ea', '#e8f0f6', '#4a5c4a'], bark: 'pine_bark', card: 1.35, cards: 320, droop: 0.45, layers: true },
-  acacia: { h: 6, trunk: 0.42, r: 0.2, crown: disc(0.86, 0.72, 0.07), leaf: 'tiny', col: ['#6c7a38', '#828e46', '#59662c', '#98a05a'], bark: 'bark_brown_02', card: 1.15, cards: 240, lean: 0.5 },
+  acacia: { h: 6, trunk: 0.42, r: 0.2, crown: disc(0.86, 0.72, 0.07), leaf: 'tiny', col: ['#6c7a38', '#828e46', '#59662c', '#98a05a'], bark: 'bark_brown_02', card: 1.1, cards: 280, photo: { sets: [2], size: 0.13, gap: 0.3 }, lean: 0.5 },
   palm: { h: 9, trunk: 0.86, r: 0.17, crown: ball(0.96, 0.1, 0.04), leaf: 'frond', col: ['#5c7434', '#748a40', '#4a6028', '#96984e'], bark: 'palm', card: 3.3, cards: 26, lean: 0.5, bent: 1, points: 26 },
-  mango: { h: 9, trunk: 0.24, r: 0.34, crown: ball(0.62, 0.52, 0.36), leaf: 'narrow', col: ['#3c5626', '#4e6a2e', '#30461e', '#64803a'], bark: 'bark_brown_02', card: 1.35, cards: 310 },
+  mango: { h: 9, trunk: 0.24, r: 0.34, crown: ball(0.62, 0.52, 0.36), leaf: 'narrow', col: ['#3c5626', '#4e6a2e', '#30461e', '#64803a'], bark: 'bark_brown_02', card: 1.25, cards: 380, photo: { sets: [18], size: 0.19, thin: 0.72, gap: 0.2 } },
   bare: { h: 10, trunk: 0.3, r: 0.26, crown: ball(0.64, 0.4, 0.36), leaf: 'none', col: ['#5a4c3c'], bark: 'bark_brown_02', card: 0, cards: 0, points: 420 },
   snag: { h: 5, trunk: 0.6, r: 0.24, crown: ball(0.78, 0.22, 0.2), leaf: 'none', col: ['#3c342c'], bark: 'bark_brown_02', card: 0, cards: 0, points: 46, lean: 0.4 },
-  bush: { h: 1.15, trunk: 0.05, r: 0.05, crown: ball(0.42, 0.72, 0.42, 0.4), leaf: 'oval', col: ['#5c6a34', '#707e40', '#4b582a', '#868e54'], bark: 'bark_willow_02', card: 0.52, cards: 120, step: 0.09 },
-  hedge: { h: 1.7, trunk: 0.05, r: 0.05, crown: ball(0.46, 0.6, 0.48, 0.55), leaf: 'oval', col: ['#3f5428', '#4f6632', '#34461f', '#5f763c'], bark: 'bark_willow_02', card: 0.62, cards: 210, step: 0.07 },
-  scrub: { h: 0.9, trunk: 0.05, r: 0.04, crown: ball(0.42, 0.85, 0.44, 0.4), leaf: 'tiny', col: ['#7a7a48', '#8e8a56', '#666838', '#a09a6a'], bark: 'bark_willow_02', card: 0.48, cards: 110, step: 0.08 },
+  bush: { h: 1.15, trunk: 0.05, r: 0.05, crown: ball(0.42, 0.72, 0.42, 0.4), leaf: 'oval', col: ['#5c6a34', '#707e40', '#4b582a', '#868e54'], bark: 'bark_willow_02', card: 0.5, cards: 140, photo: { sets: [14], size: 0.05 }, step: 0.09 },
+  hedge: { h: 1.7, trunk: 0.05, r: 0.05, crown: ball(0.46, 0.6, 0.48, 0.55), leaf: 'oval', col: ['#3f5428', '#4f6632', '#34461f', '#5f763c'], bark: 'bark_willow_02', card: 0.6, cards: 230, photo: { sets: [1], size: 0.05 }, step: 0.07 },
+  scrub: { h: 0.9, trunk: 0.05, r: 0.04, crown: ball(0.42, 0.85, 0.44, 0.4), leaf: 'tiny', col: ['#7a7a48', '#8e8a56', '#666838', '#a09a6a'], bark: 'bark_willow_02', card: 0.48, cards: 120, photo: { sets: [2], size: 0.09, gap: 0.3 }, step: 0.08 },
 };
 const pine_h = 1;
 // ---------- leafy card, drawn as vector art. four different sprigs on one sheet
@@ -54,7 +55,7 @@ function sprig(k: Kind, R: Rnd): string { // drawn in a 512 box, stem at the bot
   const saved = k.leaf; if (saved === 'tiny') k = { ...k, leaf: 'oval' }; twig(256, 505, R.r(-8, 8), 330, 0); return back + front;
 }
 async function sheet(k: Kind, R: Rnd): Promise<{ rgb: Buffer; mean: number[] }> {
-  const S = 1024; let g = ''; for (let i = 0; i < 4; i++) g += `<svg x="${(i & 1) * 512 + 4}" y="${(i >> 1) * 512 + 4}" width="504" height="504" viewBox="0 0 512 512">${sprig(k, R)}</svg>`; const { data } = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}">${g}</svg>`), { limitInputPixels: false, unlimited: true }).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); const n = S * S, out = Buffer.alloc(n * 6), m = [0, 0, 0]; let c = 0; for (let i = 0; i < n; i++) if (data[i * 4 + 3] > 200) { for (let q = 0; q < 3; q++) m[q] += data[i * 4 + q]; c++; } const mean = m.map(v => v / Math.max(1, c));
+  const S = 1024; let data: Buffer; if (k.photo) { data = Buffer.alloc(S * S * 4); for (let i = 0; i < 4; i++) { const b = await photo({ ...k.photo, col: k.col }, k.card, 504, R), x0 = (i & 1) * 512 + 4, y0 = (i >> 1) * 512 + 4; for (let y = 0; y < 504; y++) b.copy(data, ((y + y0) * S + x0) * 4, y * 504 * 4, (y + 1) * 504 * 4); } } else { let g = ''; for (let i = 0; i < 4; i++) g += `<svg x="${(i & 1) * 512 + 4}" y="${(i >> 1) * 512 + 4}" width="504" height="504" viewBox="0 0 512 512">${sprig(k, R)}</svg>`; data = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}">${g}</svg>`), { limitInputPixels: false, unlimited: true }).ensureAlpha().raw().toBuffer(); } const n = S * S, out = Buffer.alloc(n * 6), m = [0, 0, 0]; let c = 0; for (let i = 0; i < n; i++) if (data[i * 4 + 3] > 200) { for (let q = 0; q < 3; q++) m[q] += data[i * 4 + q]; c++; } const mean = m.map(v => v / Math.max(1, c));
   // bleed leaf colour outwards so edges don't go dark
   const b = await sharp(data, { raw: { width: S, height: S, channels: 4 } }).blur(9).raw().toBuffer(); for (let i = 0; i < n; i++) { const a = data[i * 4 + 3] / 255, ba = b[i * 4 + 3]; for (let q = 0; q < 3; q++) { const f = ba > 6 ? Math.min(255, b[i * 4 + q]) : mean[q]; out[i * 3 + q] = Math.round(data[i * 4 + q] * a + f * (1 - a)); out[(n + i) * 3 + q] = data[i * 4 + 3]; } } return { rgb: out, mean };
 }

@@ -89,7 +89,7 @@ export const gettysburg: Battle = {
         tip: 'Shoot from the wall, not in front of it. The regiments on the ends can swing out and fire along the enemy line.',
         zone: [[-210, -210, 210, -80], [-210, -80, -150, -10]],
         start: { webb: plan(hold(), 18, -150, 13), hall: plan(hold(), 84, -150, 12), harrow: plan(hold(), 146, -150, 11), smyth: plan(hold(), -60, -150, 13), cush: plan(hold(), 0, -186), cowan: plan(hold(), 60, -186), res: plan(hold(), 20, -200, 10) },
-        best: { ohio: { orders: { do: 'advance', when: { on: 'time', t: 70 }, path: [[-120, 10]] } }, res: { x: 0, z: -140 } },
+        best: { webb: plan(hold(), 22, -94, 60), hall: plan(hold(), 97, -97, 56), harrow: plan(hold(), 150, -100, 55), smyth: plan(hold(), -64, -114, 64), cush: plan(hold(), -22, -96), cowan: plan(hold(), 60, -96), ohio: { orders: { do: 'advance', when: { on: 'time', t: 70 }, path: [[-120, 10]] } }, res: plan(hold(), 0, -140, 50) },
       },
     },
     {

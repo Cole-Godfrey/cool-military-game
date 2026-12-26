@@ -473,7 +473,7 @@ export const cowpens: Battle = {
     {
       name: 'Tarleton\'s force', short: 'British', color: '#b0342b', flag: 'britain', music: 'grenadiers',
       units: [
-        theirs('leg', 'British Legion infantry', 'british76', 110, 0, 84, 55, { note: 'Americans too. Nobody hates them more.' }, advance(at(4))), theirs('ful', '7th Royal Fusiliers', 'british76', 90, 50, 84, 45, { note: 'New recruits, mostly.' }, advance(at(5))), theirs('lig', 'Light infantry', 'british76', 80, -48, 84, 40, advance(at(4))), theirs('hig', '71st Highlanders', 'british76', 120, 50, 120, 60, advance(at(34), [60, 0]), charge(at(70))), theirs('dr1', '17th Light Dragoons', 'legion76', 45, -90, 90, 12, charge(at(30))), theirs('dr2', 'Legion dragoons', 'legion76', 90, 0, 140, 23, { leader: { name: 'Banastre Tarleton', look: 'hussar18' }, note: 'Twenty-six, in a hurry, and has not let anyone eat breakfast.' }, charge(at(80))), theirs('gun', 'Two grasshoppers', 'brit18gun', 10, 24, 76, 2, { note: 'Small guns that jump when they fire.' }),
+        theirs('leg', 'British Legion infantry', 'british76', 110, 0, 84, 55, { note: 'Americans too. Nobody hates them more.' }, advance(at(4))), theirs('ful', '7th Royal Fusiliers', 'british76', 90, 50, 84, 45, { note: 'New recruits, mostly.' }, advance(at(5))), theirs('lig', 'Light infantry', 'british76', 80, -48, 84, 40, advance(at(4))), theirs('hig', '71st Highlanders', 'british76', 120, 50, 120, 60, advance(at(34), [60, 0]), charge(at(70))), theirs('dr1', '17th Light Dragoons', 'legion76', 45, -90, 90, 12, charge(at(30))), theirs('dr2', 'Legion dragoons', 'legion76', 90, 0, 140, 23, { leader: { name: 'Banastre Tarleton', look: 'hussar18' }, note: 'Twenty-six, in a hurry, and has not let anyone eat breakfast.' }, charge(at(80))), theirs('gun', 'Two grasshoppers', 'brit18gun', 10, 84, 112, 2, { note: 'Small guns that jump when they fire.' }, hold(start)),
       ],
       play: {
         who: 'Lieutenant Colonel Banastre Tarleton', goal: { kind: 'rout', share: 0.65 }, time: 190,
@@ -482,7 +482,7 @@ export const cowpens: Battle = {
         tip: 'He has left the flanks open on purpose, or by mistake. Send the horse to find out, and keep the Highlanders in hand.',
         zone: [[-130, 50, 130, 170]],
         start: { leg: plan(hold()), ful: plan(hold()), lig: plan(hold()), hig: plan(hold()), dr1: plan(hold()), dr2: plan(hold()), gun: plan(hold()) },
-        best: { leg: plan(advance(at(8)), 0, 62, 55), ful: plan(advance(at(8)), 48, 62, 45), lig: plan(advance(at(8)), -46, 62, 40), hig: plan(advance(at(40)), 20, 90, 60), dr1: plan(charge(at(24), [120, -20], [70, -90]), 120, 60, 10), dr2: plan(charge(at(24), [-120, -20], [-60, -90]), -118, 60, 14), gun: plan(hold(), 84, 66, 2) },
+        best: { leg: plan(advance(at(8)), 0, 62, 55), ful: plan(advance(at(8)), 48, 62, 45), lig: plan(advance(at(8)), -46, 62, 40), hig: plan(advance(at(40)), 20, 90, 60), dr1: plan(charge(at(24), [120, -20], [70, -90]), 120, 60, 10), dr2: plan(charge(at(24), [-120, -20], [-60, -90]), -118, 60, 14), gun: plan(hold(), 84, 108, 2) },
       },
     },
   ],
