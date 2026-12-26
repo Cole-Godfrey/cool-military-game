@@ -73,7 +73,7 @@ export class Army {
       if (foot && W.kind === 2) { if (W.deep > (was ? -0.1 : 0.1)) { inn = 2; const q = Math.max(0, 0.5 - W.deep) / (0.3 + W.deep); tx *= -q; tz *= -q; } } // between bare walls he stays in sight
       else if (foot && W.kind === 1 && !this.bear[i] && !(u.leader && u.first === i) && W.deep > (first ? 0.5 : was ? 0.45 : 1)) { inn = 1; tx = tz = 0; }
     }
-    this.indoors[i] = inn; if (first) { this.sx[i] = tx; this.sz[i] = tz; } else if (tx || tz || this.sx[i] || this.sz[i]) { const k = 1 - Math.exp(-dt * (foot ? 10 : kind === 'horse' ? 7 : 3)); this.sx[i] += (tx - this.sx[i]) * k; this.sz[i] += (tz - this.sz[i]) * k; if (!tx && !tz && Math.abs(this.sx[i]) + Math.abs(this.sz[i]) < 0.002) this.sx[i] = this.sz[i] = 0; }
+    this.indoors[i] = inn; if (first) { this.sx[i] = tx; this.sz[i] = tz; } else if (tx || tz || this.sx[i] || this.sz[i]) { const k = 1 - Math.exp(-dt * (foot ? 10 : 7)); this.sx[i] += (tx - this.sx[i]) * k; this.sz[i] += (tz - this.sz[i]) * k; if (!tx && !tz && Math.abs(this.sx[i]) + Math.abs(this.sz[i]) < 0.002) this.sx[i] = this.sz[i] = 0; }
   }
   // alpha = how far between the last two ticks we are
   clock = 0; fresh = 0;
@@ -87,7 +87,7 @@ export class Army {
       this.shownAt[i] = 0; if (s === S.wait || (s === S.gone && !corpse)) { this.hpv[i] = -1; if (s === S.gone && this.hs[i] === 1) this.hs[i] = 4; if (!corpse) continue; }
       let nx = prev[a] + (cur[a] - prev[a]) * alpha, nz = prev[a + 1] + (cur[a + 1] - prev[a + 1]) * alpha; const first = this.hpv[i] < 0; let yaw = prev[a + 2] + wrap(cur[a + 2] - prev[a + 2]) * alpha; const vx = (cur[a] - prev[a]) / DT, vz = (cur[a + 1] - prev[a + 1]) / DT; if (first) { this.vx[i] = vx; this.vz[i] = vz; this.yaw[i] = yaw; } else { this.vx[i] += (vx - this.vx[i]) * kv; this.vz[i] += (vz - this.vz[i]) * kv; }
       const v = Math.sqrt(this.vx[i] * this.vx[i] + this.vz[i] * this.vz[i]), t = now - cur[a + 4] * DT; yaw = this.yaw[i] + wrap(yaw - this.yaw[i]) * (first ? 1 : ks);
-      if (this.walls && !T.gun) { this.aside(i, nx, nz, yaw, T.kind, first, dt); nx += this.sx[i]; nz += this.sz[i]; } const gy = this.height(nx, nz);
+      if (this.walls && !T.gun) { if (s < S.dead || !this.big[i]) this.aside(i, nx, nz, yaw, T.kind, first, dt); nx += this.sx[i]; nz += this.sz[i]; } const gy = this.height(nx, nz);
       if (this.big[i]) { this.x[i] = nx; this.z[i] = nz; this.y[i] = gy; this.yaw[i] = yaw; this.hpv[i] = Math.max(0, cur[a + 5]); if (!corpse) this.st[i] = s; this.aim[i] = prev[a + 6] + wrap(cur[a + 6] - prev[a + 6]) * alpha; this.shownAt[i] = 1; continue; }
       // ---------- the horse
       let hy = 0; if (hid >= 0 && this.hs[i] !== 4) {

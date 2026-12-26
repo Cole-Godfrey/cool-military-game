@@ -4,7 +4,7 @@ import { eye, project, type View } from './camera.ts';
 import type { Session, UnitView } from './session.ts';
 import { play, ui } from './session.ts';
 
-type Shot = { kind: 'side' | 'over' | 'face' | 'chase' | 'gun' | 'high'; u: number; t: number; for: number; side: 1 | -1 };
+type Shot = { kind: 'side' | 'over' | 'face' | 'chase' | 'gun' | 'high'; u: number; t: number; for: number; side: 1 | -1; m: number }; // m: the one tank or elephant it stays with, or -1
 export class Director {
   private t = 0; private shot: Shot | null = null; private after = ""; private seed = 7;
   constructor(private s: Session) {}
@@ -16,10 +16,12 @@ export class Director {
   // how much further the camera has to tilt down to see over what stands in the way
   private look4 = 0; private over(v: View): number { for (const trees of [true, false]) for (let r = 0; r < 1.2; r += 0.1) { const p = v.pitch + r; if (p > 1.4) break; if (this.clear({ ...v, pitch: p }, trees)) return r; } return 0; }
   // nothing tall between the camera and what it looks at
-  private clear(v: View, trees = true): boolean {
+  private clear(v: View, trees = true, m = -1): boolean {
     const f = this.s.field, H = this.s.world.height, [x, y, z, ty] = eye(v, H), n = Math.ceil(v.dist / 0.8);
     for (let i = 0; i <= n; i++) { const t = i / n, px = x + (v.x - x) * t, pz = z + (v.z - z) * t, py = y + (ty - y) * t; if (t < 0.92 && py < H(px, pz) + 0.35) return false;
       for (const b of f.houses) { const a = ((b.rot ?? 0) * Math.PI) / 180, dx = px - b.at[0], dz = pz - b.at[1]; const m = i < 6 ? 3.5 : i > n - 5 ? 0.2 : 1.2; if (Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < b.w / 2 + m && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < b.l / 2 + m && py < H(b.at[0], b.at[1]) + (b.h ?? 5) + b.w * 0.6 + 1) return false; } }
+    for (const b of this.s.world.banners.list) { const dx = b.foot.x - x, dz = b.foot.z - z, d = Math.hypot(dx, dz); if (b.b >= 0 && d < 7 && (d < 1.5 || dx * (v.x - x) + dz * (v.z - z) > 0.5 * d * Math.hypot(v.x - x, v.z - z))) return false; } // no flag right in front of the lens
+    const A = this.s.world.army, ex = v.x - x, ez = v.z - z, el = Math.hypot(ex, ez) || 1; for (const u of ui.units.value) if (!u.waiting && this.big(u)) for (let i = u.first; i < u.first + u.n; i++) { if (i === m || A.hpv[i] < 0) continue; const dx = A.x[i] - x, dz = A.z[i] - z, k = (dx * ex + dz * ez) / el; if (Math.hypot(dx, dz) < 6.5 || (k > 0 && k < el - 5 && Math.abs(dx * ez - dz * ex) / el < 3)) return false; } // nor another tank
     if (trees) for (const q of f.trees) { const dx = v.x - x, dz = v.z - z, k = Math.max(0, Math.min(0.85, ((q.x - x) * dx + (q.z - z) * dz) / (dx * dx + dz * dz))); const d = Math.hypot(x + dx * k - q.x, z + dz * k - q.z) / q.s; if (d > 4.4) continue; const h = (y + (ty - y) * k - H(q.x, q.z)) / q.s; if (/bush|hedge|scrub/.test(q.kind) ? h < 3 && d < 2 : h > 3.2 ? h < 13 : d < 1.3) return false; } return true; // a tree is a trunk with a wide crown from about three metres up
   }
   // look for the spot with the most soldiers in front of it, ours close by and theirs behind them
@@ -42,7 +44,7 @@ export class Director {
   // events warm up the units they happen to, so the camera knows where the fighting is
   note(ev: Float32Array) {
     const specs = this.s.specs, of = (e: number) => { for (let i = specs.length - 1; i >= 0; i--) if (e >= specs[i].first) return i; return 0; }, add = (i: number, k: number) => (this.heat[i] = Math.min(12, (this.heat[i] ?? 0) + k));
-    for (let k = 0; k < ev.length; k += ESTRIDE) { const e = ev[k]; if (e === E.death) add(of(ev[k + 1]), 0.5); else if (e === E.shot) add(of(ev[k + 8]), 0.06); else if (e === E.unit && ev[k + 2] === U.breaks) add(ev[k + 1], 3); }
+    for (let k = 0; k < ev.length; k += ESTRIDE) { const e = ev[k]; if (e === E.death) { const i = of(ev[k + 1]); add(i, this.big(ui.units.value[i]) ? 4 : 0.5); } else if (e === E.tank) add(of(ev[k + 1]), 1.5); else if (e === E.shot) add(of(ev[k + 8]), 0.06); else if (e === E.unit && ev[k + 2] === U.breaks) add(ev[k + 1], 3); }
   }
   update(dt: number) {
     const L = ui.units.value, live = L.filter(u => !u.gone && !u.waiting), rig = this.s.rig; if (!live.length) return; const cool = Math.exp(-dt / 3); for (let i = 0; i < this.heat.length; i++) this.heat[i] *= cool;
@@ -55,8 +57,9 @@ export class Director {
     const q = this.last; if (!q.v) return; q.t += dt; this.s.rig.stiff = 1.3; const u = ui.units.value[q.u]; if (!u.gone) { q.v.x = u.x; q.v.z = u.z; } this.s.rig.set({ ...q.v, yaw: q.v.yaw + Math.sin(q.t * 0.07) * 0.25 });
   }
   private last: { v: View | null; u: number; t: number } | null = null;
-  private frame(q: Pick<Shot, 'kind' | 'u' | 'side'>, p: number): View {
-    const u = ui.units.value[q.u], f = u.yaw, s = Math.sin(f), c = Math.cos(f), edge = { x: u.x + s * (u.hd + 0.8), z: u.z + c * (u.hd + 0.8) }, k = q.side, big = u.kind === 'horse' || u.kind === 'elephant' || u.kind === 'tank' ? 4 : 0;
+  private big(u: UnitView) { return u.kind === 'tank' || u.kind === 'elephant'; }
+  private frame(q: Pick<Shot, 'kind' | 'u' | 'side' | 'm'>, p: number): View {
+    const A = this.s.world.army, o = ui.units.value[q.u], u = q.m < 0 ? o : { ...o, x: A.x[q.m], z: A.z[q.m], yaw: A.yaw[q.m], hw: 5, hd: 3.2 }, f = u.yaw, s = Math.sin(f), c = Math.cos(f), edge = { x: u.x + s * (u.hd + 0.8), z: u.z + c * (u.hd + 0.8) }, k = q.side, big = u.kind === 'horse' || this.big(u) ? 4 : 0;
     if (q.kind === 'side') return { ...edge, yaw: f + k * (1.2 - p * 0.35), pitch: 0.1 + p * 0.05, dist: 10 + big + Math.min(9, u.hw * 0.3) + p * 3, lift: 0.3 };
     if (q.kind === 'over') return { ...edge, yaw: f + k * (0.42 - p * 0.3), pitch: 0.2, dist: 11 + big + u.hd * 1.6 + p * 3, lift: 0.7 };
     if (q.kind === 'face') return { x: u.x + s * u.hd - k * c * u.hw * 0.3, z: u.z + c * u.hd + k * s * u.hw * 0.3, yaw: f + Math.PI + k * (0.55 - p * 0.3), pitch: 0.1, dist: 13 + big + Math.min(6, u.hw * 0.2), lift: 0.3 };
@@ -69,12 +72,13 @@ export class Director {
   private cut(live: UnitView[]) {
     this.away = this.homeYaw(live); let best = -1e9, got: Shot | null = null; const was = this.shot; for (const [k, v] of this.seen) this.seen.set(k, v * 0.62); const hot = live.reduce((a, b) => ((this.heat[b.i] ?? 0) + b.contact * 4 > (this.heat[a.i] ?? 0) + a.contact * 4 ? b : a));
     for (const u of live) for (const kind of ['side', 'over', 'face', 'chase', 'gun', 'high'] as const) {
-      const busy = u.contact > 0.12, crew = u.kind === 'crew'; if ((kind === 'gun') !== crew && kind !== 'high') continue; if (kind === 'high' && u !== hot) continue; let q = Math.min(8, this.heat[u.i] ?? 0) * 1.3 + (busy ? 6 : 0) + (u.charging ? 5 : 0) + (u.moving ? 2 : 0) + (u.mine ? 1.5 : 0) + (u.boss ? 1 : 0) - (u.broken ? 8 : 0) - (this.seen.get(u.i) ?? 0) * 5 - (was?.kind === kind ? 3 : 0);
-      if (kind === 'side') q += busy ? 3 : -1; else if (kind === 'over') q += busy ? 1 : 1.5; else if (kind === 'face') q += u.moving && !busy ? 3 : -5; else if (kind === 'chase') q += u.kind === 'horse' && u.moving && !busy ? 4 : -7; else if (kind === 'high') q = 4 + (this.cuts % 5 === 0 ? 14 : -8);
-      if (kind !== 'high' && !crew) { const n = this.near(u, this.frame({ kind, u: u.i, side: 1 }, 0)); q += n < 4 ? -12 : Math.min(3, n / 8); }
-      for (const side of [1, -1] as const) { const s = q + this.r() * 3; if (s <= best || !this.clear(this.frame({ kind, u: u.i, side }, 0)) || !this.clear(this.frame({ kind, u: u.i, side }, 1))) continue; best = s; got = { kind, u: u.i, side, t: 0, for: (kind === 'high' ? 6.5 : 5) + this.r() * 2.5 }; }
+      const busy = u.contact > 0.12, crew = u.kind === 'crew'; if ((kind === 'gun') !== crew && kind !== 'high') continue; if (kind === 'high' && u !== hot) continue; let q = Math.min(8, this.heat[u.i] ?? 0) * 1.3 + (busy ? 6 : 0) + (u.charging ? 5 : 0) + (u.moving ? 2 : 0) + (u.mine ? (was ? 1.5 : 6) : 0) + (u.boss ? 1 : 0) + (this.big(u) ? 2 : 0) - (u.broken ? 8 : 0) - (this.seen.get(u.i) ?? 0) * 5 - (was?.kind === kind ? 3 : 0);
+      if (kind === 'side') q += busy ? 3 : -1; else if (kind === 'over') q += busy ? 1 : 1.5; else if (kind === 'face') q += u.moving && !busy ? 3 : -5; else if (kind === 'chase') q += (u.kind === 'horse' || u.kind === 'tank') && u.moving && !busy ? 4 : -7; else if (kind === 'high') q = 4 + (this.cuts % 5 === 0 ? 14 : -8);
+      let m = -1; if (this.big(u) && kind !== 'high') { const A = this.s.world.army; let k = 0; for (let i = u.first; i < u.first + u.n; i++) if (A.st[i] < S.flee && this.r() * ++k < 1) m = i; if (m < 0) continue; }
+      else if (kind !== 'high' && !crew) { const n = this.near(u, this.frame({ kind, u: u.i, side: 1, m }, 0)); q += n < 4 ? -12 : Math.min(3, n / 8); }
+      for (const side of [1, -1] as const) { const s = q + this.r() * 3; if (s <= best || !this.clear(this.frame({ kind, u: u.i, side, m }, 0), true, m) || !this.clear(this.frame({ kind, u: u.i, side, m }, 1), true, m)) continue; best = s; got = { kind, u: u.i, side, m, t: 0, for: (kind === 'high' ? 6.5 : 5) + this.r() * 2.5 }; }
     }
-    this.cuts++; this.shot = got ?? { kind: 'high', u: live[0].i, side: 1, t: 0, for: 5 }; if (this.shot.kind !== 'high') this.seen.set(this.shot.u, (this.seen.get(this.shot.u) ?? 0) + 1); this.s.rig.set(this.frame(this.shot, 0), true);
+    this.cuts++; this.shot = got ?? { kind: 'high', u: live[0].i, side: 1, m: -1, t: 0, for: 5 }; if (this.shot.kind !== 'high') this.seen.set(this.shot.u, (this.seen.get(this.shot.u) ?? 0) + 1); this.s.rig.set(this.frame(this.shot, 0), true);
   }
   private homeYaw(l: UnitView[]) { let x = 0, z = 0, a = 0, b = 0; for (const u of l) { if (u.mine) a += u.n; else b += u.n; } for (const u of l) { const w = u.mine ? -u.n / Math.max(1, a) : u.n / Math.max(1, b); x += u.x * w; z += u.z * w; } return Math.hypot(x, z) > 4 ? Math.atan2(x, z) : this.away; }
 }
