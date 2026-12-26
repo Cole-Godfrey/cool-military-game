@@ -248,7 +248,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 26px; border: 0; bord
   .brief .foot { bottom: -14px; margin-bottom: -14px; padding: 8px 0 calc(12px + var(--sb)); } .brief .foot .main { height: 44px; }
   .row { gap: 6px; } .row .main { height: 48px; padding: 0 18px; font-size: 16px; } .roster button { min-height: 48px; padding: 4px 12px 4px 10px; }
   .card { position: absolute; left: 0; bottom: calc(100% + 6px); width: min(46vw, 330px); max-height: calc(100dvh - 74px - var(--sb)); padding: 12px 14px; }
-  .hint { position: absolute; left: 0; bottom: calc(100% + 6px); margin: 0; font-size: 14px; }
+  .goal { max-width: none; } .goal p { white-space: nowrap; } .hint { position: fixed; left: calc(var(--gap) + var(--sl)); top: calc(var(--gap) + var(--st) + 54px); margin: 0; padding: 6px 11px 7px; font-size: 13.5px; line-height: 1.35; max-width: 250px; }
   .app:has(.card) .goal, .app:has(.result) .score { display: none; } .tools { margin-left: auto; }
   .feed { bottom: calc(var(--gap) + 54px + var(--sb)); }
 }
