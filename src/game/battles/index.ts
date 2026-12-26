@@ -15,4 +15,4 @@ export const BATTLES: Battle[] = [
   balaclava, gettysburg, littlebighorn, isandlwana, rorkesdrift, adwa, beersheba, cambrai, edsonsridge, stalingrad, snipe, prokhorovka, omaha, bastogne, foxhill,
 ];
 // the historical plans, polished by tools/sim/balance.ts until they work
-for (const b of BATTLES) b.sides.forEach((s, i) => { const p = (PLANS as unknown as Record<string, Plan>)[b.id + ':' + i]; if (p && s.play) { s.play.past = s.play.best; s.play.best = p; } });
+for (const b of BATTLES) b.sides.forEach((s, i) => { const p = (PLANS as unknown as Record<string, Plan>)[b.id + ':' + i]; if (p && s.play) { s.play.past ??= s.play.best; s.play.best = p; } });

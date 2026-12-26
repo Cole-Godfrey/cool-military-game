@@ -780,7 +780,7 @@ export const alamo: Battle = {
         brief: 'You could wait two days for the heavy guns and knock the walls flat. Your officers would like to wait. You have marched this army six hundred miles through snow to make an example, and you would like it to be a loud one. Four columns go in from four sides before it is light. They have orders not to shout. Somebody will shout.',
         tip: 'Men bunch up under a wall and get shot there. Hit several sides at the same moment so that there are not enough rifles for all of them, then send the reserve in where the first men get over.',
         zone: [[-120, 74, 110, 164], [-160, -60, -84, 74], [50, -164, 110, 74], [-90, -164, 50, -110]],
-        start: { duq: plan(charge(), -6, 124, 60), cos: plan(charge(at(30)), 60, 124, 60, 180), rom: plan(charge(at(60)), -72, 124, 60, 180), mor: plan(charge(at(80)), -1, 144, 40, 180), zap: plan(hold()), dra: plan(hold()) },
+        start: { duq: plan(charge(), -6, 116, 20), cos: plan(charge(at(45)), -6, 146, 18, 180), rom: plan(charge(at(90)), -50, 130, 18, 160), mor: plan(hold()), zap: plan(hold(), 44, 146, 20), dra: plan(hold()) },
         best: { duq: plan(charge(start, [-8, 58]), -8, 90, 20), cos: plan(charge(start, [22, 58]), 34, 90, 20, 200), rom: plan(charge(at(2), [-40, 34]), -90, 40, 18, 100), mor: plan(charge(at(2), [-24, -84]), -24, -118, 16, 0), zap: plan(charge(at(10), [6, 58]), 8, 120, 24), dra: plan(charge(at(60), [-40, -100])) },
       },
     },
