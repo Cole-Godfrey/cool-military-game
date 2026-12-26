@@ -29,7 +29,7 @@ export interface Troop {
   looks: string[];
   horse?: string;       // tack model
   coat?: number[];      // horse colours
-  cloth?: number;       // saddle cloth or housing colour
+  cloth?: number[];     // colours for the saddle cloths or housings, one of them for each horse
   tint?: number[];      // clothing colours handed out at random
   kind: Kind;
   hp: number;

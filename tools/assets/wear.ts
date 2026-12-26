@@ -165,8 +165,8 @@ export class Kit {
     return [this.part('legs', (x, y, z) => (Math.abs(x) > 0.32 ? 0.1 : smin(smax(c(x, y, z) - 0.013, Math.max(0.09 - y, y - 0.9), 0.006), Math.min(knee(x, y, z), fan(x, y, z)), 0.004)), mat), this.shoes(mat, 0.12, 0.012, (_x, y, z) => 0.003 * (((z * 28) % 1) + 1) * smooth(0.02, 0.05, y))];
   }
   breastplate(mat: Mat, o: { low?: number; belly?: number; ridge?: number; back?: boolean; over?: number } = {}): Part {
-    const c = this.f.clothD, low = o.low ?? 1.0, bl = ellipsoid([0, 1.215, 0.052], [0.162, 0.24, 0.112 + (o.belly ?? 0)]), sl = this.sleeve(0.0), n = this.neck(1.462, 0.45);
-    return this.part('breastplate', (x, y, z) => { let d = smin(c(x, y, z) - 0.02 - (o.over ?? 0), z > 0.03 ? bl(x, y, z) + Math.abs(x) * (o.ridge ?? 0.05) : 0.1, 0.03); d = smax(smax(d, sl(x, y, z), 0.012), n(x, y, z), 0.008); return smax(d, low - y, 0.006); }, mat, this.body, { bump: (_x, y) => 0.002 * M.band(y, low, low + 0.018) });
+    const c = this.f.clothD, low = o.low ?? 1.0, bl = ellipsoid([0, 1.215, 0.052], [0.162, 0.24, 0.112 + (o.belly ?? 0)]), sl = this.sleeve(0.0), n: Sdf = (x, y, z) => (y > 1.36 ? 0.09 - Math.hypot(x * 0.96, z - 0.034) : -1);
+    return this.part('breastplate', (x, y, z) => { let d = smin(c(x, y, z) - 0.02 - (o.over ?? 0), z > 0.03 ? bl(x, y, z) + Math.abs(x) * (o.ridge ?? 0.05) : 0.1, 0.03); const N = n(x, y, z), roll = Math.hypot(N, d) - 0.0095; d = Math.min(smax(smax(d, sl(x, y, z), 0.012), N, 0.008), roll); return smax(d, Math.max(low - y, y - 1.49 + Math.max(0, z - 0.04) * 0.6), 0.006); }, mat, this.body, { bump: (_x, y) => 0.002 * M.band(y, low, low + 0.018) });
   }
   fauld(mat: Mat, hem = 0.82, n = 4): Part { return this.part('fauld', this.bell(1.03, hem, 0.172, 0.13, 0.212, 0.17, 0, 0), mat, this.skirt, { bump: (_x, y) => { const t = (y - hem) / ((1.03 - hem) / n); return 0.005 * (1 - (t - Math.floor(t))); } }); }
 
