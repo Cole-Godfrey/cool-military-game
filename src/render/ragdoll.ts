@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { MAXB } from './crowd.ts';
 import { mul3 } from './pose.ts';
+import type { Bars } from './climb.ts';
 import type { Walls } from './walls.ts';
 
 const PER_ROW = 14, W = PER_ROW * MAXB * 3;
@@ -13,7 +14,7 @@ const RODS: [P, P][] = [[P.hipL, P.hipR], [P.shL, P.shR], [P.hipL, P.shL], [P.hi
 const TONE: [P, P][] = [[P.hipL, P.anL], [P.hipR, P.anR], [P.shL, P.wrL], [P.shR, P.wrR], [P.head, P.shL], [P.head, P.shR], [P.anL, P.anR], [P.shL, P.knL], [P.shR, P.knR]]; // muscles give out over the first half second
 const APART: [P, P, number][] = [[P.knL, P.knR, 0.17], [P.anL, P.anR, 0.14], [P.hipL, P.anL, 0.42], [P.hipR, P.anR, 0.42], [P.shL, P.wrL, 0.24], [P.shR, P.wrR, 0.24], [P.head, P.shL, 0.21], [P.head, P.shR, 0.21], [P.elL, P.hipR, 0.34], [P.elR, P.hipL, 0.34], [P.wrL, P.hipR, 0.26], [P.wrR, P.hipL, 0.26], [P.elL, P.shR, 0.4], [P.elR, P.shL, 0.4], [P.knL, P.shL, 0.36], [P.knR, P.shR, 0.36], [P.knL, P.neck, 0.4], [P.knR, P.neck, 0.4]];
 
-interface Rag { i: number; t: number; still: number; p: Float32Array; o: Float32Array; len: Float32Array; tone: Float32Array; M0: Float32Array; J0: Float32Array; ax: number; ay: number; az: number; pB: number[]; cB: number[]; rest: Float32Array; hasW: boolean; hasO: boolean; wall: boolean }
+interface Rag { i: number; t: number; still: number; p: Float32Array; o: Float32Array; len: Float32Array; tone: Float32Array; M0: Float32Array; J0: Float32Array; ax: number; ay: number; az: number; pB: number[]; cB: number[]; rest: Float32Array; hasW: boolean; hasO: boolean; wall: boolean; bar: boolean }
 const V = (a: Float32Array, i: number): [number, number, number] => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]];
 const sub = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], norm = (a: number[]) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const frame = (up: number[], right: number[]) => { const y = norm(up), z = norm(cross(right, y)), x = cross(y, z); return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]; };
@@ -23,7 +24,7 @@ const arc = (a: number[], b: number[]) => { const c = dot(a, b), v = cross(a, b)
 const half = (a: number[], b: number[]) => { const m = a.map((v, i) => v + b[i]), y = norm([m[1], m[4], m[7]]), z = norm(cross([m[0], m[3], m[6]], y)), x = cross(y, z); return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]; };
 
 export class Fallen {
-  private whole = true; walls: Walls | null = null;
+  private whole = true; walls: Walls | null = null; bars: Bars | null = null;
   data: Float32Array; tex: THREE.DataTexture; live: Rag[] = []; private mark = new Set<number>(); down: { i: number; x: number; y: number; z: number; r: number }[] = [];
   constructor(max: number, private joints: Float32Array, private height: (x: number, z: number) => number) { const h = Math.ceil(max / PER_ROW); this.data = new Float32Array(W * h * 4); this.tex = new THREE.DataTexture(this.data, W, h, THREE.RGBAFormat, THREE.FloatType); this.tex.needsUpdate = true; this.tex.onUpdate = () => { this.whole = false; }; }
   // M = bones at the moment of death, about a point at x y z on the ground. v = how the body was moving, k = the blow
@@ -32,7 +33,7 @@ export class Fallen {
     const p = new Float32Array(P.N * 3); JOINT.forEach((b, q) => { for (let r = 0; r < 3; r++) p[q * 3 + r] = J0[b * 3 + r]; }); for (let r = 0; r < 3; r++) { p[P.head * 3 + r] += M[4 * 12 + r * 4 + 1] * 0.13; p[P.wpn * 3 + r] = J0[19 * 3 + r]; p[P.tip * 3 + r] = J0[19 * 3 + r] + M[19 * 12 + r * 4 + 1] * 0.9; p[P.off * 3 + r] = J0[20 * 3 + r]; p[P.nrm * 3 + r] = J0[20 * 3 + r] + M[20 * 12 + r * 4 + 2] * 0.3; }
     const o = p.slice(), dt = 1 / 60, c = k.cause, blast = c === 6, ram = c === 1 || c === 5, f = k.force, side = (rnd() - 0.5) * 1.4; for (let q = 0; q < P.N; q++) { const h = Math.min(1.25, p[q * 3 + 1] / 1.4), top = q === P.head || q === P.neck || q === P.shL || q === P.shR, loose = q >= P.wpn; let vx = v[0], vz = v[1], vy = 0; const push = blast ? 1.4 + f * 0.6 : ram ? 1.6 + f * 0.9 : 0.5 + f * 0.8; vx += k.dx * push * (blast || ram ? 0.6 + 0.4 * h : h) + -k.dz * side * h * 0.5; vz += k.dz * push * (blast || ram ? 0.6 + 0.4 * h : h) + k.dx * side * h * 0.5; vy += blast ? 1.8 + f * 0.48 + rnd() * 1.2 : ram ? 1.1 + f * 0.25 + rnd() * 0.8 : top ? 0.25 : -0.2; if (blast) { vx += (rnd() - 0.5) * 2.4; vz += (rnd() - 0.5) * 2.4; vy += (rnd() - 0.5) * 1.8; } if (loose) { vx += (rnd() - 0.5) * 2; vz += (rnd() - 0.5) * 2; vy += rnd() * 1.6; } o[q * 3] -= vx * dt; o[q * 3 + 1] -= vy * dt; o[q * 3 + 2] -= vz * dt; }
     const L = (a: number, b: number) => Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]); const B = this.basis(p);
-    this.live.push({ i, t: 0, still: 0, p, o, len: Float32Array.from(RODS, r => L(r[0], r[1])), tone: Float32Array.from(TONE, r => L(r[0], r[1])), M0, J0, ax: x, ay: y, az: z, pB: B.p, cB: B.c, rest: p.slice(), hasW, hasO, wall: !!this.walls?.near(x, z) }); this.write(this.live[this.live.length - 1]);
+    this.live.push({ i, t: 0, still: 0, p, o, len: Float32Array.from(RODS, r => L(r[0], r[1])), tone: Float32Array.from(TONE, r => L(r[0], r[1])), M0, J0, ax: x, ay: y, az: z, pB: B.p, cB: B.c, rest: p.slice(), hasW, hasO, wall: !!this.walls?.near(x, z), bar: !!this.bars?.at(x, z) }); this.write(this.live[this.live.length - 1]);
   }
   private basis(p: Float32Array) { const hl = V(p, P.hipL), hr = V(p, P.hipR), sl = V(p, P.shL), sr = V(p, P.shR), up = [sl[0] + sr[0] - hl[0] - hr[0], sl[1] + sr[1] - hl[1] - hr[1], sl[2] + sr[2] - hl[2] - hr[2]]; return { p: frame(up, sub(hl, hr)), c: frame(up, sub(sl, sr)) }; }
   private step(r: Rag, dt: number) {
@@ -42,6 +43,7 @@ export class Fallen {
       RODS.forEach((c, k) => rod(c[0], c[1], r.len[k], 1)); if (soft > 0) TONE.forEach((c, k) => rod(c[0], c[1], r.tone[k], soft)); for (const c of APART) rod(c[0], c[1], c[2], 0.8, 1);
       const B = this.basis(p).p, fw = [B[2], B[5], B[8]]; for (const [h, k, a] of [[P.hipL, P.knL, P.anL], [P.hipR, P.knR, P.anR]]) { const m = [0, 1, 2].map(i => p[k * 3 + i] - (p[h * 3 + i] + p[a * 3 + i]) / 2), d = dot(m, fw); if (d < 0.015) for (let i = 0; i < 3; i++) { p[k * 3 + i] += fw[i] * (0.015 - d) * 0.6; p[a * 3 + i] -= fw[i] * (0.015 - d) * 0.3; } }
       if (r.wall) for (let q = 0; q < P.N; q++) { const a = q * 3; if (q !== P.nrm && this.walls!.hit(p[a] + r.ax, p[a + 2] + r.az, 0, RAD[q], RAD[q])) { p[a] += this.walls!.dx; p[a + 2] += this.walls!.dz; } } // slumps against the house
+      if (r.bar) for (let q = 0; q < P.nrm; q++) { const a = q * 3, b = this.bars!; if (b.hit(p[a] + r.ax, p[a + 1] + r.ay, p[a + 2] + r.az, RAD[q], this.height)) { p[a] += b.dx; p[a + 1] += b.dy; p[a + 2] += b.dz; if (b.dy) { o[a] += (p[a] - o[a]) * 0.1; o[a + 1] = p[a + 1]; o[a + 2] += (p[a + 2] - o[a + 2]) * 0.1; } } } // hangs over the fence
       for (let q = 0; q < P.N; q++) { if (q === P.nrm) continue; const a = q * 3, y = this.height(p[a] + r.ax, p[a + 2] + r.az) - r.ay + RAD[q]; if (p[a + 1] < y) { p[a + 1] = y; const fr = n === 6 ? 0.55 : 0; o[a] += (p[a] - o[a]) * fr; o[a + 2] += (p[a + 2] - o[a + 2]) * fr; if (o[a + 1] < p[a + 1]) o[a + 1] = p[a + 1] - Math.max(0, p[a + 1] - o[a + 1]) * 0.15; } }
     }
     { const a = P.off * 3, b = P.nrm * 3, low = p[a + 1] - (this.height(p[a] + r.ax, p[a + 2] + r.az) - r.ay) < 0.25; if (low) { const s = p[b + 1] >= p[a + 1] ? 1 : -1; p[b + 1] += s * 0.05; p[b] += (p[a] - p[b]) * 0.2; p[b + 2] += (p[a + 2] - p[b + 2]) * 0.2; } } // a shield ends up flat

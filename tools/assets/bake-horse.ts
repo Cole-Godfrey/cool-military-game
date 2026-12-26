@@ -30,6 +30,18 @@ function rear(n: number, dur: number, top: number): Frame[] {
     s.legs.forEach(l => { const U = place(HJ[l.U]); if (l.front) { const paw = Math.sin(t * 26 + (l.left ? 0 : 2.2)) * 0.13, h = l.hoof.clone().sub(HJ[l.U]).applyQuaternion(bq).add(U); h.y = mix(0, h.y + 0.34 + paw, k); h.z = mix(l.hoof.z, h.z + 0.12, k); solveLeg(s, l, o, U, bq, h, 1.5 * k, 0, -0.3 * k); } else solveLeg(s, l, o, U, bq, new Vector3(l.hoof.x, 0, l.hoof.z + 0.1 * k), 0, 0, 0.1 * k); }); out.push(o); }
   return out;
 }
+// over a fence. the ground sinks away below it by as much as it rises (see climb.ts)
+function jump(n: number): Frame[] {
+  const out: Frame[] = [], s = HORSE, keys = [[0, -0.05], [0.2, -0.44], [0.5, -0.05], [0.8, 0.32], [1, 0.03]];
+  for (let i = 0; i < n; i++) { const t = i / (n - 1), rise = 4 * t * (1 - t) * 1.15; let k = 0; while (k < 3 && t > keys[k + 1][0]) k++; const e = (t - keys[k][0]) / (keys[k + 1][0] - keys[k][0]), a = mix(keys[k][1], keys[k + 1][1], e * e * (3 - 2 * e)), bq = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), a), o: Frame = { q: HJ.map(() => new Quaternion()), p: HJ.map(v => v.clone()) }; const place = (v: Vector3) => v.clone().sub(s.pivot).applyQuaternion(bq).add(s.pivot).add(new Vector3(0, -0.05, 0));
+    for (const b of [...s.body, HB.tail1, HB.tail2]) { o.q[b] = bq.clone(); o.p[b] = place(HJ[b]); } const tail = bq.clone().multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.5)); o.q[HB.tail1] = tail; o.p[HB.tail2] = o.p[HB.tail1].clone().add(HJ[HB.tail2].clone().sub(HJ[HB.tail1]).applyQuaternion(tail)); o.q[HB.tail2] = tail.clone();
+    let pq = bq, pj = -1; const nod = 0.3 * smooth(0.1, 0.4, t) * smooth(0.8, 0.5, t) - 0.22 * smooth(0.6, 0.85, t) * smooth(1, 0.9, t); for (const c of s.chain) { const q = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), nod * c.k * 1.6).multiply(pq); o.p[c.bone] = pj < 0 ? place(HJ[c.bone]) : o.p[pj].clone().add(HJ[c.bone].clone().sub(HJ[pj]).applyQuaternion(pq)); o.q[c.bone] = q; pq = q; pj = c.bone; }
+    s.legs.forEach(l => { const U = place(HJ[l.U]), h = l.hoof.clone().sub(HJ[l.U]).applyQuaternion(bq).add(U), late = l.left ? 0 : 0.035;
+      if (l.front) { const f = smooth(0, 0.2, t - late) * smooth(0.84, 0.62, t - late), d = smooth(0.74, 0.92, t - late); h.y = mix(h.y + 0.58 * f, -rise, Math.max(d, 1 - smooth(0, 0.1, t))); h.z += 0.2 * f + 0.34 * d * smooth(1, 0.9, t); solveLeg(s, l, o, U, bq, h, 1.7 * f, 0, -0.42 * f); }
+      else { const g = 1 - smooth(0.2, 0.34, t - late), f = smooth(0.26, 0.5, t - late) * smooth(0.98, 0.84, t), d = smooth(0.88, 1, t); h.y = mix(h.y + 0.46 * f, -rise, Math.max(g, d)); h.z += mix(0.18, -0.52, smooth(0, 0.26, t)) * (1 - smooth(0.3, 0.6, t)) - 0.12 * f + 0.2 * d; solveLeg(s, l, o, U, bq, h, 0.9 * f + 0.5 * g * smooth(0.08, 0.24, t), 0, 0.3 * f); } });
+    out.push(o); }
+  return out;
+}
 // legs fold, the front goes down, then it rolls onto its side. ends lying still
 function fall(n: number): Frame[] {
   const out: Frame[] = []; for (let i = 0; i < n; i++) {
@@ -43,5 +55,5 @@ function fall(n: number): Frame[] {
 const clips: Record<string, { at: number; n: number; dur: number; loop: number; up: number; stride: number }> = {}, Q: number[] = [], P: number[] = []; let at = 0; const NB = HBONES.length;
 const add = (name: string, fr: Frame[], dur: number, loop: boolean, stride = 0) => { clips[name] = { at, n: fr.length, dur, loop: +loop, up: 0, stride }; for (const f of fr) { for (let b = 0; b < NB; b++) { const q = f.q[b].normalize(), s = q.w < 0 ? -1 : 1; Q.push(...[q.x, q.y, q.z, q.w].map(v => Math.round(v * s * 32767))); P.push(...f.p[b].toArray().map(v => Math.round(v * 8000))); } at += NB; } };
 for (const [n, g] of Object.entries(GAITS)) { for (let i = 0; i < 20; i++, g.crouch += 0.005) { resetWorst(); cycle(HORSE, g, 25); if (worst < 1.004) break; } resetWorst(); add(n, cycle(HORSE, g, 25), g.dur, true, g.stride); console.log(n, (g.stride / g.dur).toFixed(1), 'm/s, reach', worst.toFixed(3), 'crouch', g.crouch.toFixed(3)); }
-add('h_idle', idle(41, 7), 7, true); add('h_rear', rear(25, 1.7, 0.85), 1.7, false); add('h_fall', fall(21), 1.05, false);
+add('h_idle', idle(41, 7), 7, true); add('h_rear', rear(25, 1.7, 0.85), 1.7, false); add('h_fall', fall(21), 1.05, false); add('h_jump', jump(25), 0.8, false);
 const joints = new Float32Array(NB * 3); HJ.forEach((j, i) => joints.set(j.toArray(), i * 3)); const size = save('public/assets/horse.bin', { clips }, { joints, q: new Int16Array(Q), p: new Int16Array(P) }, { q: NB * 4, p: NB * 3 }); console.log(Object.keys(clips).length, 'clips', (size / 1024) | 0, 'KB');

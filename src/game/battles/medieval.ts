@@ -491,7 +491,7 @@ export const nagashino: Battle = {
     size: 440, geo: [34.915, 137.545, 95, 3], relief: 0.35, biome: 'japan', sky: 'overcast', hours: [6, 9], wind: 0.4, forest: 0.7, forestKind: ['pine', 'oak'], bushes: 4, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 20], r: 230, k: 0.8 }, { t: 'tilt', dir: 180, from: 50, to: 150, h: 10 }, { t: 'tilt', dir: 0, from: 90, to: 190, h: 10 }],
     paint: [
-      { t: 'river', pts: [[-230, 14], [-110, 4], [-20, 12], [80, 4], [230, 16]], w: 7, shallow: true }, { t: 'stakes', pts: [[-130, -30], [-40, -27], [50, -29], [130, -32]], style: 'palisade', gaps: [[-84, -29, 6], [0, -28, 6], [88, -30, 6]] }, { t: 'crop', poly: [[-140, 20], [-20, 20], [-18, 64], [-146, 66]], crop: 'reeds' }, { t: 'crop', poly: [[10, 18], [140, 22], [144, 62], [12, 64]], crop: 'reeds' },
+      { t: 'river', pts: [[-230, 14], [-110, 4], [-20, 12], [80, 4], [230, 16]], w: 7, shallow: true }, { t: 'stakes', pts: [[-130, -30], [-40, -27], [50, -29], [130, -32]], style: 'lattice', gaps: [[-84, -29, 6], [0, -28, 6], [88, -30, 6]] }, { t: 'crop', poly: [[-140, 20], [-20, 20], [-18, 64], [-146, 66]], crop: 'reeds' }, { t: 'crop', poly: [[10, 18], [140, 22], [144, 62], [12, 64]], crop: 'reeds' },
       { t: 'mud', poly: [[-140, 16], [140, 16], [144, 30], [-144, 30]] }, { t: 'wood', poly: [[-220, -220], [220, -220], [220, -120], [80, -112], [-60, -118], [-220, -110]], n: 34, kind: 'pine' }, { t: 'wood', poly: [[150, -60], [220, -70], [220, 90], [160, 80]], n: 34, kind: 'pine' }, { t: 'wood', poly: [[-150, -60], [-220, -70], [-220, 90], [-160, 80]], n: 34, kind: 'pine' },
       { t: 'house', at: [120, 130], w: 6, l: 8, h: 2.6, rot: 10, style: 'japan' }, { t: 'house', at: [-130, 140], w: 6, l: 9, h: 2.6, rot: -24, style: 'japan' },
     ],
@@ -541,7 +541,7 @@ export const sekigahara: Battle = {
     edits: [{ t: 'level', at: [0, 0], r: 240, k: 0.8 }, { t: 'hill', at: [150, 70], r: 74, h: 17, flat: 0.35 }, { t: 'hill', at: [-120, 130], r: 80, h: 15, flat: 0.3 }, { t: 'hill', at: [0, -206], r: 80, h: 10, flat: 0.4 }],
     paint: [
       { t: 'road', pts: [[10, -240], [0, -90], [14, 30], [-6, 240]], w: 6 }, { t: 'road', pts: [[-240, 0], [-100, 10], [10, 20]], w: 5 }, { t: 'river', pts: [[90, -240], [82, -110], [96, 0], [74, 110], [86, 240]], w: 5, shallow: true }, { t: 'crop', poly: [[-90, -60], [-14, -64], [-10, 6], [-94, 10]], crop: 'stubble' }, { t: 'crop', poly: [[14, -60], [70, -58], [76, 10], [20, 14]], crop: 'reeds' },
-      { t: 'wood', poly: [[180, 0], [236, 0], [236, 160], [170, 150]], n: 36, kind: 'maple' }, { t: 'wood', poly: [[-190, 120], [-236, 110], [-236, 236], [-120, 236], [-140, 190]], n: 36, kind: 'pine' }, { t: 'stakes', pts: [[-150, 96], [-100, 88], [-60, 92]], style: 'palisade', gaps: [[-104, 88, 6]] },
+      { t: 'wood', poly: [[180, 0], [236, 0], [236, 160], [170, 150]], n: 36, kind: 'maple' }, { t: 'wood', poly: [[-190, 120], [-236, 110], [-236, 236], [-120, 236], [-140, 190]], n: 36, kind: 'pine' }, { t: 'stakes', pts: [[-150, 96], [-100, 88], [-60, 92]], style: 'lattice', gaps: [[-104, 88, 6]] },
       { t: 'house', at: [-34, 30], w: 6, l: 9, h: 2.6, rot: 8, style: 'japan' }, { t: 'house', at: [-20, 50], w: 6, l: 8, h: 2.6, rot: -12, style: 'japan' }, { t: 'house', at: [28, 44], w: 6, l: 8, h: 2.6, rot: 80, style: 'japan' },
     ],
   },
