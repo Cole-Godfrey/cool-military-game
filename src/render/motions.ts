@@ -13,6 +13,6 @@ export function moveSets(C: Clips): Record<string, MoveSet> {
   Object.assign(o.fl, { block: o.fl.idle, brace: o.fl.idle, cheer: C.get('fl_wave') }); o.cf = { ...o.cl, run: o.cl.idle, ready: o.cl.idle, near: o.cl.idle, cheer: o.cl.idle, brace: o.cl.idle }; return o; // carrying the colours, on foot and mounted
 }
 // parts of a model that can be hidden. each bit is one group
-export const V = { first: 2, second: 4, sheath: 8, shield: 16, throw: 32, slack: 64, drawn: 128 } as const;
+export const V = { first: 2, second: 4, sheath: 8, shield: 16, throw: 32, slack: 64, drawn: 128, bow: 256 } as const; // bow: for men who also carry a spear and a shield, which they put away while they shoot
 // people who carry only a sword, whatever their unit is armed with
 export const SWORD = new Set('general frederick prince rall washington jackson hancock henry napoleon wellington campbell armistead sovcommissar saladin sobieski vizier hannibal cortes hanxin gustavus custer chard wallace bruce william harold martel napoleon menelik babur cihuacoatl darius porus spartanking alexander boudica arminius'.split(' '));

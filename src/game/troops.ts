@@ -5,7 +5,7 @@ const w = (set: string, reach: number, dmg: number, pen: number, cyc: number, br
 const W = {
   spear: w('ss', 2.1, 44, 0.35, 1.6, true), over: w('so', 2.0, 46, 0.4, 1.55, true), long: w('pa', 2.5, 48, 0.42, 1.7, true), pike: w('pk', 4.6, 42, 0.45, 1.75, true), shortpike: w('pk', 3.7, 44, 0.42, 1.7, true),
   sword: w('sw', 1.3, 48, 0.28, 1.15), gladius: w('sw', 1.25, 52, 0.4, 1.05), bare: w('s1', 1.35, 46, 0.25, 1.2), knife: w('s1', 1.15, 34, 0.15, 1.3), dane: w('ax', 1.7, 84, 0.6, 1.95), pole: w('ax', 1.7, 72, 0.72, 1.7), great: w('th', 1.7, 78, 0.45, 1.75), club: w('sw', 1.2, 50, 0.5, 1.3), katana: w('th', 1.5, 62, 0.35, 1.35), naginata: w('pa', 2.1, 62, 0.4, 1.6, true),
-  yari: w('pa', 2.5, 52, 0.5, 1.6, true), bayonet: w('mk', 1.95, 48, 0.2, 1.5, true), butt: w('mk', 1.5, 34, 0.2, 1.6), assegai: w('sw', 1.35, 56, 0.2, 1.05), none: w('un', 1.0, 14, 0.1, 1.6), pistol: w('s1', 1.3, 30, 0.2, 1.4),
+  yari: w('pa', 2.5, 52, 0.5, 1.6, true), bayonet: w('mk', 1.95, 48, 0.2, 1.5, true), butt: w('mk', 1.5, 34, 0.2, 1.6), assegai: w('ss', 1.35, 56, 0.2, 1.05), none: w('un', 1.0, 14, 0.1, 1.6), pistol: w('s1', 1.3, 30, 0.2, 1.4),
   sabre: w('cs', 1.75, 48, 0.2, 1.15), heavysabre: w('cs', 1.8, 58, 0.3, 1.25), lance: w('cl', 2.9, 72, 0.55, 1.9), xyston: w('cl', 2.7, 62, 0.5, 1.7), hussarlance: w('cl', 4.2, 96, 0.72, 2), tusk: w('el', 2.6, 95, 0.7, 2.2), gunbutt: w('un', 1.2, 28, 0.2, 1.5),
 };
 const m = (kind: Missile['kind'], range: number, speed: number, spread: number, dmg: number, pen: number, reload: number, ammo: number, o: Partial<Missile> = {}): Missile => ({ kind, range, speed, spread, dmg, pen, reload, ammo, ...o });
