@@ -21,6 +21,8 @@ interface Spec {
   legs?: string;                            // lower clip the pose is built on
   base?: string;                            // locomotion clip whose torso motion is kept
   sway?: number;
+  slide?: number;                           // how far the shaft is pushed through the right hand, so a long one clears the ground
+  pump?: [number, number];                  // how far the hand with the weapon swings with the steps, in metres, and how far the point goes up and down with it, in degrees
 }
 export interface Baked { name: string; upper: boolean; fps: number; loop: boolean; dur: number; stride: number; q: Quaternion[][]; p: Vector3[][] }
 
@@ -69,7 +71,7 @@ export async function library(h: Human): Promise<Baked[]> {
   // ---------- arms
   const NEUTRAL = J[B.chest].clone();
   const upper = (name: string, s: Spec) => {
-    rig.last = {}; if (s.base) s.dur = lower.get(s.base)!.dur * (name === 'un_flee' ? 2 : 1); const reps = name === 'un_flee' ? 2 : 1, n = Math.max(2, Math.round(s.dur * 30) + 1), po: Pose[] = [], loop = !!s.loop, K = s.keys, calm = !!s.base || s.legs === 'stand' || s.legs === 'attention'; const bs = s.base ? torso.get(s.base)! : null, lb = lower.get(s.base ?? s.legs ?? 'guard')!; const mean = bs ? bs.q.reduce((a, q) => a.add(new Vector3(0, 0, 1).applyQuaternion(q[B.chest])), new Vector3()).divideScalar(bs.n) : null; void mean;
+    rig.last = {}; if (s.base) s.dur = lower.get(s.base)!.dur * (name === 'un_flee' ? 2 : 1); const reps = name === 'un_flee' ? 2 : 1, n = Math.max(2, Math.round(s.dur * 30) + 1), po: Pose[] = [], loop = !!s.loop, K = s.keys, calm = !!s.base || s.legs === 'stand' || s.legs === 'attention'; const bs = s.base ? torso.get(s.base)! : null, lb = lower.get(s.base ?? s.legs ?? 'guard')!; const mean = bs ? bs.q.reduce((a, q) => a.add(new Vector3(0, 0, 1).applyQuaternion(q[B.chest])), new Vector3()).divideScalar(bs.n) : null; void mean; let lead = 0; if (s.pump) { let a = 0, b = 0; lb.p.forEach((v, f) => { const w = (f / (lb.p.length - 1)) * Math.PI * 2, d = v[B.footL].z - v[B.footR].z; if (f) { a += d * Math.cos(w); b += d * Math.sin(w); } }); lead = Math.atan2(b, a); } // the right hand goes forward with the left foot
     for (let i = 0; i < n; i++) {
       const t = i / (n - 1), lf = Math.min(lb.q.length - 1, Math.round((s.base ? (t * reps) % 1.0000001 : s.legs === 'lunge' || lb.name === 'lunge' ? t : 0) * (lb.q.length - 1))); const o = rig.blank(); o.q[0] = lb.q[lf][0].clone(); o.p[0] = lb.p[lf][0].clone(); const br = s.sway ?? (loop ? 1 : 0), ph = t * Math.PI * 2;
       const ch = channel(K, k => k.c, t, loop) ?? [0, 0, 0], hd = channel(K, k => k.h, t, loop) ?? [0, 4, 0]; let M = new Quaternion(), O = new Vector3();
@@ -80,12 +82,12 @@ export async function library(h: Human): Promise<Baked[]> {
       } else rig.torso(o, [ch[0], ch[1] + Math.sin(ph) * 0.8 * br, ch[2]], [hd[0] + Math.sin(ph + 1) * 1.5 * br, hd[1], hd[2]]);
       const dp = o.p[0].clone().sub(new Vector3(0, PY, 0)); const spot = (p: P3) => (bs ? vec(p).sub(NEUTRAL).applyQuaternion(M).add(O) : vec(p).add(dp)).add(new Vector3(0, Math.sin(ph) * 0.004 * br, 0)), dir = (d: P3) => vec(d).normalize().applyQuaternion(M);
       const wp = channel(K, k => k.w?.p, t, loop), er = vec(channel(K, k => k.er, t, loop) ?? (s.rev ? [-1, -0.1, -0.35] : calm ? [-0.28, -0.75, -0.65] : [-0.55, -0.75, -0.5])).applyQuaternion(M), el = vec(channel(K, k => k.el, t, loop) ?? (calm ? [0.28, -0.75, -0.65] : [0.6, -0.8, -0.35])).applyQuaternion(M); let wd: Vector3 | null = null, wq = new Quaternion(), wpos = new Vector3();
-      if (wp) { wpos = spot(wp); wd = dir(channel(K, k => k.w?.d, t, loop)!); wq = frame(wd, dir(channel(K, k => k.w && (k.w.e ?? [0, 0.0, 1]), t, loop)!)); }
+      if (wp) { const wn = channel(K, k => k.w?.d, t, loop)!; if (s.pump) { const g = Math.cos(ph - lead), a = (g * s.pump[1] * Math.PI) / 180, [, y, z] = wn; wp[2] += g * s.pump[0]; wp[1] += g * g * s.pump[0] * 0.2; wp[0] += Math.max(0, g) * s.pump[0] * 0.25; wn[1] = y * Math.cos(a) + z * Math.sin(a); wn[2] = z * Math.cos(a) - y * Math.sin(a); } wpos = spot(wp); wd = dir(wn); wq = frame(wd, dir(channel(K, k => k.w && (k.w.e ?? [0, 0.0, 1]), t, loop)!)); }
       const right = s.right ?? 'weapon', left = s.left ?? 'shield';
       const on = (v: P3) => vec(v).applyQuaternion(wq); // from the weapon's own axes: x to the left, y to the muzzle, z to its underside
       if (right === 'weapon' && s.gun) rig.arm(o, 'R', { p: on([0, -0.045, 0.036]).add(wpos), axis: on([0, 0.86, -0.5]).normalize(), pole: er, along: s.gun === 'both' ? on([0.8, 0.3, 0.5]).normalize() : undefined });
       else if (right === 'weapon') { rig.arm(o, 'R', { p: wpos, axis: s.rev ? wd!.clone().negate() : wd!, pole: er }); } else if (right === 'free') rig.arm(o, 'R', { p: spot(channel(K, k => k.r, t, loop)!), axis: null, pole: er });
-      if (wp) { o.q[B.weapon] = wq; o.p[B.weapon] = wpos; }
+      if (wp) { o.q[B.weapon] = wq; o.p[B.weapon] = wpos.clone().addScaledVector(wd!, s.slide ?? 0); }
       if (left === 'weapon') { const gg = K.filter(k => k.g !== undefined), off = curve(gg.map(k => k.t), gg.map(k => k.g!), t, loop); rig.arm(o, 'L', { p: s.gun === 'both' ? on([0, off, 0.014]).add(wpos) : wpos.clone().addScaledVector(wd!, off), axis: wd!, pole: el, along: s.gun === 'both' ? on([-0.93, 0, -0.35]).normalize() : undefined }); o.q[B.off] = o.q[B.handL].clone(); rig.joint(o, B.off); }
       else if (left === 'shield') { const sp = spot(channel(K, k => k.s?.p, t, loop)!), sn = dir(channel(K, k => k.s?.n, t, loop)!), su = dir(channel(K, k => k.s && (k.s.u ?? [0, 1, 0]), t, loop)!); const q = frame(su, sn); o.q[B.off] = q; const ax = (s.hold ?? 'x') === 'y' ? new Vector3(0, 1, 0) : new Vector3(-1, 0, 0); rig.arm(o, 'L', { p: sp, axis: ax.applyQuaternion(q), pole: el }); o.p[B.off] = sp; }
       else if (left === 'free') { rig.arm(o, 'L', { p: spot(channel(K, k => k.l, t, loop)!), axis: null, pole: el }); o.q[B.off] = o.q[B.handL].clone().multiply(frame(h.grip.L.axis, h.grip.L.along)); rig.joint(o, B.off); }
@@ -100,16 +102,16 @@ export async function library(h: Human): Promise<Baked[]> {
 // ---------- the motions themselves. x+ is the figure's left, y up, z forward, in metres for a man standing at the origin
 const SH = { front: { p: [0.13, 1.16, 0.37] as P3, n: [0.05, 0.02, 1] as P3 }, side: { p: [0.36, 0.98, 0.15] as P3, n: [0.72, 0.05, 0.7] as P3 }, high: { p: [0.08, 1.33, 0.42] as P3, n: [0, 0.18, 1] as P3 }, run: { p: [0.2, 1.12, 0.32] as P3, n: [0.35, 0.05, 1] as P3 }, open: { p: [0.36, 1.1, 0.16] as P3, n: [0.7, 0, 0.7] as P3 } };
 type Up = (name: string, s: Spec) => void;
-function moves(up: Up, c: string, held: Partial<Spec>, w: { walk: W; jog: W; run: W; s?: [S, S, S]; g?: number; pitch?: number }) {
-  const k = (i: number, x: W): Key[] => [{ t: 0, c: [0, (w.pitch ?? 0) + [0, 2, 4][i], 0], h: [0, 3, 0], w: x, g: w.g, s: w.s?.[i] }];
-  up(c + '_walk', { dur: 1.3333, loop: true, base: 'walk', ...held, keys: k(0, w.walk) }); up(c + '_jog', { dur: 0.9333, loop: true, base: 'jog', ...held, keys: k(1, w.jog) }); up(c + '_run', { dur: 0.6667, loop: true, base: 'run', ...held, keys: k(2, w.run) });
+function moves(up: Up, c: string, held: Partial<Spec>, w: { walk: W; jog: W; run: W; s?: [S, S, S]; g?: number; pitch?: number; slide?: [number, number, number] }) {
+  const pump = (i: number): Partial<Spec> => (held.pump ? { pump: ([[0.08, 9], [0.13, 14], [0.17, 18]] as [number, number][])[i] } : {}); const k = (i: number, x: W): Key[] => [{ t: 0, c: [0, (w.pitch ?? 0) + [0, 2, 4][i], 0], h: [0, 3, 0], w: x, g: w.g, s: w.s?.[i] }];
+  up(c + '_walk', { dur: 1.3333, loop: true, base: 'walk', ...held, ...pump(0), slide: w.slide?.[0], keys: k(0, w.walk) }); up(c + '_jog', { dur: 0.9333, loop: true, base: 'jog', ...held, ...pump(1), slide: w.slide?.[1], keys: k(1, w.jog) }); up(c + '_run', { dur: 0.6667, loop: true, base: 'run', ...held, ...pump(2), slide: w.slide?.[2], keys: k(2, w.run) });
 }
 function specs(up: Up) {
   const G = 'guard', L = 'lunge';
   // ----- one-handed spear and shield
   const upright: W = { p: [-0.33, 1.1, 0.17], d: [-0.03, 1, 0.03] }, level: W = { p: [-0.29, 1.09, 0.02], d: [0.08, 0.1, 1], e: [0, 1, 0] };
   up('ss_idle', { dur: 4, loop: true, legs: 'stand', keys: [{ t: 0, c: [-3, 0, 0], h: [4, 2, 0], w: upright, s: SH.side }, { t: 0.5, h: [-9, 3, 0] }] });
-  moves(up, 'ss', {}, { walk: { p: [-0.3, 1.16, 0.2], d: [-0.02, 1, 0.12] }, jog: { p: [-0.3, 1.1, 0.12], d: [0.02, 0.62, 0.78] }, run: { p: [-0.3, 1.1, 0.06], d: [0.04, 0.3, 1] }, s: [{ p: [0.29, 1.08, 0.24], n: [0.5, 0, 0.86] }, SH.run, SH.run] });
+  moves(up, 'ss', {}, { walk: { p: [-0.3, 1.24, 0.2], d: [-0.02, 1, 0.12] }, jog: { p: [-0.3, 1.1, 0.12], d: [0.02, 0.62, 0.78] }, run: { p: [-0.3, 1.1, 0.06], d: [0.04, 0.3, 1] }, s: [{ p: [0.29, 1.08, 0.24], n: [0.5, 0, 0.86] }, SH.run, SH.run] });
   up('ss_ready', { dur: 2.4, loop: true, legs: G, keys: [{ t: 0, c: [-30, 6, 0], h: [0, 5, 0], w: level, s: SH.front }, { t: 0.5, c: [-26, 7, 0], w: { ...level, p: [-0.28, 1.1, 0.05] }, s: { ...SH.front, p: [0.12, 1.18, 0.385] } }] });
   up('ss_thrust', { dur: 1, legs: L, keys: [{ t: 0, c: [-30, 6, 0], h: [0, 5, 0], w: level, s: SH.front }, { t: 0.24, c: [-46, 2, 0], w: { ...level, p: [-0.31, 1.14, -0.2] }, s: { ...SH.front, p: [0.14, 1.2, 0.4] } }, { t: 0.46, c: [16, 13, 0], h: [0, 8, 0], w: { p: [-0.12, 1.27, 0.52], d: [0.04, 0.0, 1], e: [0, 1, 0] }, s: { p: [0.27, 1.16, 0.26], n: [0.4, 0, 0.9] } }, { t: 0.56, c: [18, 13, 0], w: { p: [-0.11, 1.27, 0.54], d: [0.04, 0.0, 1], e: [0, 1, 0] } }, { t: 1, c: [-30, 6, 0], h: [0, 5, 0], w: level, s: SH.front }] });
   const over: W = { p: [-0.3, 1.66, 0.02], d: [0.1, -0.1, 1], e: [0, 1, 0] };
@@ -120,7 +122,8 @@ function specs(up: Up) {
   // ----- sword and shield
   const low: W = { p: [-0.36, 0.86, 0.12], d: [-0.06, -0.5, 0.86] }, en: W = { p: [-0.29, 1.12, 0.12], d: [0.1, 0.72, 0.66] };
   up('sw_idle', { dur: 4, loop: true, legs: 'stand', keys: [{ t: 0, c: [-3, 0, 0], h: [5, 2, 0], w: low, s: SH.side }, { t: 0.5, h: [-8, 3, 0] }] });
-  moves(up, 'sw', { right: 'swing' }, { walk: low, jog: low, run: low, s: [{ p: [0.29, 1.08, 0.24], n: [0.5, 0, 0.86] }, SH.run, SH.run] });
+  const trail: W = { p: [-0.35, 0.99, 0.13], d: [0.0, 0.22, 0.97] }, dash: W = { p: [-0.34, 1.04, 0.1], d: [0.02, 0.42, 0.9] };
+  moves(up, 'sw', { pump: [0, 0] }, { walk: low, jog: trail, run: dash, s: [{ p: [0.29, 1.08, 0.24], n: [0.5, 0, 0.86] }, SH.run, SH.run] });
   up('sw_ready', { dur: 2.2, loop: true, legs: G, keys: [{ t: 0, c: [-28, 7, 0], h: [0, 6, 0], w: en, s: SH.front }, { t: 0.5, c: [-24, 8, 0], w: { p: [-0.28, 1.14, 0.15], d: [0.12, 0.66, 0.72] }, s: { ...SH.front, p: [0.11, 1.18, 0.39] } }] });
   const sl = (n: string, held: Partial<Spec>, s0: Partial<Key>, s1: Partial<Key>) => {
     up(n + '_slash', { dur: 0.95, legs: L, ...held, keys: [{ t: 0, c: [-28, 7, 0], h: [0, 6, 0], w: en, ...s0 }, { t: 0.24, c: [-44, -3, 3], w: { p: [-0.29, 1.67, -0.06], d: [-0.15, 0.62, -0.78], e: [0.2, 0.85, 0.5] }, ...s1 }, { t: 0.4, c: [2, 9, 0], w: { p: [-0.12, 1.42, 0.5], d: [0.12, 0.55, 0.85], e: [0.35, -0.85, 0.5] } }, { t: 0.5, c: [24, 17, 0], h: [0, 11, 0], w: { p: [0.1, 1.12, 0.48], d: [0.62, -0.18, 0.76], e: [0.5, -0.8, -0.3] } }, { t: 0.6, c: [32, 17, 0], w: { p: [0.2, 0.98, 0.36], d: [0.86, -0.4, 0.3], e: [0.2, -0.8, -0.5] } }, { t: 1, c: [-28, 7, 0], h: [0, 6, 0], w: en, ...s0 }] });
@@ -132,7 +135,7 @@ function specs(up: Up) {
   up('sw_cheer', { dur: 1.1, loop: true, legs: 'stand', keys: [{ t: 0, c: [-10, -5, 0], h: [0, -10, 0], w: { p: [-0.33, 1.78, 0.12], d: [-0.05, 0.95, 0.25] }, s: SH.open, er: [-1, -0.2, 0] }, { t: 0.45, c: [-6, -8, 0], w: { p: [-0.29, 1.95, 0.1], d: [0.0, 1, 0.15] }, s: { ...SH.open, p: [0.4, 1.2, 0.12] } }] });
   // ----- sword alone, other hand free
   up('s1_idle', { dur: 4, loop: true, left: 'free', legs: 'stand', keys: [{ t: 0, c: [-3, 0, 0], h: [6, 2, 0], w: low, l: [0.245, 0.8, 0.08] }, { t: 0.5, h: [-8, 3, 0] }] });
-  moves(up, 's1', { left: 'swing', right: 'swing' }, { walk: low, jog: low, run: low });
+  moves(up, 's1', { left: 'swing', pump: [0, 0] }, { walk: low, jog: trail, run: dash });
   up('s1_ready', { dur: 2.2, loop: true, left: 'free', legs: G, keys: [{ t: 0, c: [-26, 6, 0], h: [0, 6, 0], w: en, l: [0.26, 1.08, 0.3] }, { t: 0.5, c: [-22, 7, 0], w: { p: [-0.28, 1.14, 0.15], d: [0.12, 0.66, 0.72] }, l: [0.24, 1.12, 0.32] }] });
   sl('s1', { left: 'free' }, { l: [0.26, 1.08, 0.3] }, { l: [0.33, 1.05, 0.05] });
   up('s1_cheer', { dur: 1.1, loop: true, left: 'free', legs: 'stand', keys: [{ t: 0, c: [-10, -5, 0], h: [0, -10, 0], w: { p: [-0.33, 1.78, 0.12], d: [-0.05, 0.95, 0.25] }, l: [0.3, 1.1, 0.25], er: [-1, -0.2, 0] }, { t: 0.45, c: [-6, -8, 0], w: { p: [-0.29, 1.95, 0.1], d: [0.0, 1, 0.15] }, l: [0.33, 1.25, 0.22] }] });
@@ -151,19 +154,19 @@ function specs(up: Up) {
   up('th_cheer', { dur: 1.1, loop: true, ...T, legs: 'stand', keys: [{ t: 0, c: [0, -6, 0], h: [0, -10, 0], w: { p: [-0.16, 1.7, 0.2], d: [0.5, 0.86, 0.1] }, g: 0.3, er: [-1, 0, 0], el: [1, 0, 0] }, { t: 0.45, c: [0, -9, 0], w: { p: [-0.16, 1.88, 0.16], d: [0.6, 0.8, 0.05] } }] });
   // ----- polearm thrusts with both hands
   const pl: W = { p: [-0.31, 1.13, -0.16], d: [0.13, 0.06, 1], e: [0, 1, 0] };
-  up('pa_idle', { dur: 4, loop: true, left: 'free', legs: 'stand', keys: [{ t: 0, c: [-3, 0, 0], h: [5, 2, 0], w: upright, l: [0.245, 0.8, 0.06] }, { t: 0.5, h: [-9, 3, 0] }] });
-  moves(up, 'pa', T, { walk: { p: [-0.24, 1.02, 0.2], d: [0.02, 1, 0.06] }, jog: { p: [-0.29, 1.04, -0.02], d: [0.3, 0.55, 0.78] }, run: { p: [-0.3, 1.06, -0.1], d: [0.16, 0.2, 1] }, g: 0.4 });
+  up('pa_idle', { slide: 0.06, dur: 4, loop: true, left: 'free', legs: 'stand', keys: [{ t: 0, c: [-3, 0, 0], h: [5, 2, 0], w: upright, l: [0.245, 0.8, 0.06] }, { t: 0.5, h: [-9, 3, 0] }] });
+  moves(up, 'pa', T, { walk: { p: [-0.24, 1.02, 0.2], d: [0.02, 1, 0.06] }, jog: { p: [-0.29, 1.04, -0.02], d: [0.3, 0.55, 0.78] }, run: { p: [-0.3, 1.06, -0.1], d: [0.16, 0.2, 1] }, g: 0.4, slide: [0.14, 0.1, 0] });
   up('pa_ready', { dur: 2.4, loop: true, ...T, legs: G, keys: [{ t: 0, c: [-42, 6, 0], h: [0, 5, 0], w: pl, g: 0.55 }, { t: 0.5, c: [-38, 7, 0], w: { ...pl, p: [-0.3, 1.14, -0.12] } }] });
   up('pa_thrust', { dur: 1, ...T, legs: L, keys: [{ t: 0, c: [-42, 6, 0], h: [0, 5, 0], w: pl, g: 0.55 }, { t: 0.24, c: [-54, 3, 0], w: { p: [-0.33, 1.17, -0.34], d: [0.14, 0.08, 1], e: [0, 1, 0] }, g: 0.62 }, { t: 0.46, c: [0, 12, 0], h: [0, 8, 0], w: { p: [-0.17, 1.27, 0.26], d: [0.07, 0.0, 1], e: [0, 1, 0] }, g: 0.33 }, { t: 0.56, w: { p: [-0.16, 1.27, 0.28], d: [0.07, 0.0, 1], e: [0, 1, 0] } }, { t: 1, c: [-42, 6, 0], h: [0, 5, 0], w: pl, g: 0.55 }] });
   up('pa_high', { dur: 1, ...T, legs: L, keys: [{ t: 0, c: [-42, 6, 0], h: [0, 5, 0], w: pl, g: 0.55 }, { t: 0.26, c: [-50, -2, 0], w: { p: [-0.32, 1.55, -0.26], d: [0.12, 0.0, 1], e: [0, 1, 0] }, g: 0.6, er: [-1, 0.1, -0.3] }, { t: 0.47, c: [-2, 14, 0], h: [0, 10, 0], w: { p: [-0.18, 1.52, 0.24], d: [0.06, -0.2, 1], e: [0, 1, 0] }, g: 0.36 }, { t: 0.57, w: { p: [-0.18, 1.5, 0.26], d: [0.06, -0.2, 1], e: [0, 1, 0] } }, { t: 1, c: [-42, 6, 0], h: [0, 5, 0], w: pl, g: 0.55, er: [-0.55, -0.75, -0.5] }] });
   // ----- pikes: upright on the march, level at the chest, or angled against horse
   const pike: W = { p: [-0.3, 1.24, -0.3], d: [0.12, 0.025, 1], e: [0, 1, 0] };
-  up('pk_idle', { dur: 4, loop: true, ...T, legs: 'stand', keys: [{ t: 0, c: [-4, 0, 0], h: [5, 1, 0], w: { p: [-0.22, 0.98, 0.19], d: [0.01, 1, 0.015] }, g: 0.36 }, { t: 0.5, h: [-8, 2, 0] }] });
-  moves(up, 'pk', T, { walk: { p: [-0.2, 1.0, 0.2], d: [0.01, 1, 0.05] }, jog: { p: [-0.2, 1.02, 0.18], d: [0.02, 0.9, 0.42] }, run: { p: [-0.26, 1.12, -0.12], d: [0.1, 0.3, 1] }, g: 0.36 });
+  up('pk_idle', { dur: 4, loop: true, slide: 0.42, ...T, legs: 'stand', keys: [{ t: 0, c: [-4, 0, 0], h: [5, 1, 0], w: { p: [-0.22, 0.98, 0.19], d: [0.01, 1, 0.015] }, g: 0.36 }, { t: 0.5, h: [-8, 2, 0] }] });
+  moves(up, 'pk', T, { walk: { p: [-0.2, 1.0, 0.2], d: [0.01, 1, 0.05] }, jog: { p: [-0.2, 1.02, 0.18], d: [0.02, 0.9, 0.42] }, run: { p: [-0.26, 1.12, -0.12], d: [0.1, 0.3, 1] }, g: 0.36, slide: [0.5, 0.36, 0] });
   up('pa_cheer', { dur: 1.1, loop: true, ...T, legs: 'stand', keys: [{ t: 0, c: [-5, -5, 0], h: [0, -9, 0], w: { p: [-0.23, 1.2, 0.25], d: [-0.03, 1, 0.1] }, g: 0.34 }, { t: 0.45, c: [-3, -8, 0], w: { p: [-0.23, 1.52, 0.23], d: [0.04, 1, 0.03] } }] });
-  up('pk_cheer', { dur: 1.1, loop: true, ...T, legs: 'stand', keys: [{ t: 0, c: [-5, -5, 0], h: [0, -9, 0], w: { p: [-0.22, 1.32, 0.25], d: [-0.02, 1, 0.05] }, g: 0.3 }, { t: 0.45, c: [-3, -8, 0], w: { p: [-0.22, 1.62, 0.22], d: [0.025, 1, 0.01] } }] });
+  up('pk_cheer', { dur: 1.1, loop: true, slide: 0.42, ...T, legs: 'stand', keys: [{ t: 0, c: [-5, -5, 0], h: [0, -9, 0], w: { p: [-0.22, 1.32, 0.25], d: [-0.02, 1, 0.05] }, g: 0.3 }, { t: 0.45, c: [-3, -8, 0], w: { p: [-0.22, 1.62, 0.22], d: [0.025, 1, 0.01] } }] });
   up('pk_ready', { dur: 2.4, loop: true, ...T, legs: 'sideon', keys: [{ t: 0, c: [-54, 3, 0], h: [0, 4, 0], w: pike, g: 0.68 }, { t: 0.5, c: [-51, 4, 0], w: { ...pike, p: [-0.29, 1.25, -0.24] } }] });
-  up('pk_advance', { dur: 1.3333, loop: true, base: 'walk', ...T, keys: [{ t: 0, c: [-40, 4, 0], h: [0, 4, 0], w: { p: [-0.3, 1.2, -0.12], d: [0.12, 0.02, 1], e: [0, 1, 0] }, g: 0.62 }] });
+  up('pk_advance', { dur: 1.3333, loop: true, base: 'walk', ...T, keys: [{ t: 0, c: [-40, 4, 0], h: [0, 4, 0], w: { p: [-0.3, 1.2, -0.12], d: [0.12, 0.17, 1], e: [0, 1, 0] }, g: 0.62 }] });
   up('pk_thrust', { dur: 1.1, ...T, legs: 'sideon', keys: [{ t: 0, c: [-54, 3, 0], h: [0, 4, 0], w: pike, g: 0.68 }, { t: 0.28, c: [-60, 0, 0], w: { ...pike, p: [-0.31, 1.25, -0.46] }, g: 0.78 }, { t: 0.5, c: [-24, 9, 0], w: { p: [-0.2, 1.28, 0.12], d: [0.08, -0.01, 1], e: [0, 1, 0] }, g: 0.42 }, { t: 1, c: [-54, 3, 0], h: [0, 4, 0], w: pike, g: 0.68 }] });
   up('pk_brace', { dur: 2, loop: true, ...T, legs: 'brace', keys: [{ t: 0, c: [-34, 22, 0], h: [0, -2, 0], w: { p: [-0.17, 0.96, -0.12], d: [0.08, 0.34, 1], e: [0, 1, 0] }, g: 0.62 }] });
   // ----- bow. the arrow rides in the right hand and the bow in the left

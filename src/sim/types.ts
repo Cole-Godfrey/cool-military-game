@@ -27,6 +27,7 @@ export interface Missile {
 export interface Troop {
   name: string;
   looks: string[];
+  officer?: string;     // look of the man in charge, in units without a named leader
   horse?: string;       // tack model
   coat?: number[];      // horse colours
   cloth?: number[];     // colours for the saddle cloths or housings, one of them for each horse

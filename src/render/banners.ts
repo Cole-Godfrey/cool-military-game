@@ -58,7 +58,7 @@ export class Banners {
   private ok(i: number) { const a = this.army; return a.hpv[i] >= 0 && a.shownAt[i] === 1 && (a.st[i] === 0 || a.st[i] === 1 || a.st[i] === 2); }
   private pick(s: Std, now: number) { // the man nearest the middle, or nearest the fallen colours
     const a = this.army, u = a.units[s.unit]; let x = s.foot.x, z = s.foot.z, far = 81; if (!s.bearer) { x = z = 0; let k = 0; for (let i = u.first; i < u.first + u.n; i++) if (this.ok(i)) { x += a.x[i]; z += a.z[i]; k++; } if (!k) return; x /= k; z /= k; far = 1e9; if (u.leader && this.ok(u.first)) { x = a.x[u.first] - Math.cos(a.yaw[u.first]) * 1.1; z = a.z[u.first] + Math.sin(a.yaw[u.first]) * 1.1; } }
-    let best = -1; for (let i = u.first + (u.leader ? 1 : 0); i < u.first + u.n; i++) { if (!this.ok(i) || a.st[i] === 2) continue; const d = (a.x[i] - x) ** 2 + (a.z[i] - z) ** 2; if (d < far) { far = d; best = i; } } if (best < 0) return; s.b = best; s.bearer = true; s.lost = now; a.bear[best] = 1; }
+    let best = -1; for (let i = u.first + (u.leader || u.T.officer ? 1 : 0); i < u.first + u.n; i++) { if (!this.ok(i) || a.st[i] === 2) continue; const d = (a.x[i] - x) ** 2 + (a.z[i] - z) ** 2; if (d < far) { far = d; best = i; } } if (best < 0) return; s.b = best; s.bearer = true; s.lost = now; a.bear[best] = 1; }
   update(time: number, dt: number) {
     if (!this.list.length) return; const a = this.army, W = this.frame.shared.uWind.value as THREE.Vector4, gust = 0.75 + 0.35 * Math.sin(time * 0.43) + 0.2 * Math.sin(time * 1.13 + 1), wx = W.x * W.z * 9 * gust, wz = W.y * W.z * 9 * gust, right = new THREE.Vector3(), fwd = new THREE.Vector3(), top = new THREE.Vector3();
     for (const s of this.list) {

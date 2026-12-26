@@ -418,7 +418,7 @@ export const bannockburn: Battle = {
     {
       name: 'England', short: 'English', color: '#b0342b', flag: 'england', banners: { glo: 'clare', hen: 'bohun' }, music: 'medieval',
       units: [
-        theirs('glo', 'Vanguard of Gloucester', 'englishknight', 100, 0, 38, 25, { note: 'He quarrelled with the king last night about whether to rest. He is out to prove something.' }, charge(at(6))), theirs('hen', 'Knights of Hereford', 'englishknight', 100, 36, 60, 20, charge(at(14))), theirs('edk', 'Edward II and his household', 'englishknight', 90, -30, 76, 20, { leader: { name: 'Edward II', look: 'englishknight' } }, charge(at(40))),
+        theirs('glo', 'Vanguard of Gloucester', 'englishknight', 100, 0, 38, 25, { note: 'He quarrelled with the king last night about whether to rest. He is out to prove something.' }, charge(at(6))), theirs('hen', 'Knights of Hereford', 'englishknight', 100, 36, 60, 20, charge(at(14))), theirs('edk', 'Edward II and his household', 'englishknight', 90, -30, 76, 20, { leader: { name: 'Edward II', look: 'edward2' } }, charge(at(40))),
         theirs('f1', 'Foot of Yorkshire', 'englishfoot', 150, 0, 92, 30, advance(at(18))), theirs('f2', 'Foot of the Midlands', 'englishfoot', 150, 38, 96, 30, advance(at(22))), theirs('f3', 'Welsh foot', 'englishfoot', 150, -40, 102, 30, advance(at(26))), theirs('f4', 'Foot of Lincolnshire', 'englishfoot', 140, 0, 122, 34, advance(at(40))), theirs('lb1', 'Longbows of Cheshire', 'longbow', 100, 54, 80, 25, advance(at(20), [60, 16])), theirs('lb2', 'Longbows of the March', 'longbow', 90, -20, 136, 30, advance(at(60))),
       ],
       play: {
