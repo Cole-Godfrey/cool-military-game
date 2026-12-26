@@ -28,6 +28,11 @@ export function leather(color: string, o: { rough?: number } = {}): Mat {
   const c = muted(hex(color), 0.22, 0.95), soft = (o.rough ?? 0.62) > 0.75 ? 0.45 : 1; // buckskin is more even than polished hide
   return s => { const n = fbm(s.x * 22, s.y * 22, s.z * 22, 4), f = noise(s.x * 240, s.y * 240, s.z * 240); put(s, c, 1 + n * 0.5 * soft + f * 0.14); s.rough = (o.rough ?? 0.62) + n * 0.25 * soft; s.metal = 0; s.tint = 0; };
 }
+// painted steel: matt, a little gritty, chipped here and there
+export const enamel = (color: string, o: { rough?: number; wear?: number } = {}): Mat => {
+  const c = hex(color), { rough = 0.68, wear = 0.15 } = o;
+  return s => { const n = fbm(s.x * 14 + 7, s.y * 14, s.z * 14, 4), g = noise(s.x * 520, s.y * 520, s.z * 520), q = smooth(0.46, 0.54, fbm(s.x * 52, s.y * 52, s.z * 52, 3) + wear * 0.3); put(s, c, 1 + n * wear * 1.4 + g * 0.16); s.rough = clamp(rough + n * 0.12 + g * 0.08, 0.3, 0.95); s.metal = 0; s.tint = 0; paint(s, [0.2, 0.17, 0.14], q * 0.6); };
+};
 export function metal(color: string, o: { rough?: number; wear?: number; rust?: number } = {}): Mat {
   const c = hex(color), { rough = 0.36, wear = 0.18, rust = 0 } = o;
   return s => {
