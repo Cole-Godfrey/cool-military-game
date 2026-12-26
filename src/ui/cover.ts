@@ -2,11 +2,11 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { session } from './app.tsx';
 
-type Edge = 'left' | 'top' | 'bottom';
+type Edge = 'left' | 'top' | 'bottom' | 'card'; // card: part of the bottom panel, except on a phone held sideways, where it stands on the left
 const all = new Map<HTMLElement, Edge>();
 function measure() {
   const s = session.value; if (!s) return; const W = innerWidth, H = innerHeight, c = [0, 0, 0, 0];
-  for (const [e, k] of all) { const w = e.offsetWidth, x = e.offsetLeft, y = e.offsetTop; if (k === 'left' && w < W * 0.8) c[0] = Math.max(c[0], x + w); else if (k === 'top') c[1] = Math.max(c[1], y + e.offsetHeight); else c[3] = Math.max(c[3], H - y); }
+  for (const [e, k] of all) { if (k === 'card') { if (getComputedStyle(e).position === 'absolute') c[0] = Math.max(c[0], e.getBoundingClientRect().right); continue; } const w = e.offsetWidth, x = e.offsetLeft, y = e.offsetTop; if (k === 'left' && w < W * 0.8) c[0] = Math.max(c[0], x + w); else if (k === 'top') c[1] = Math.max(c[1], y + e.offsetHeight); else c[3] = Math.max(c[3], H - y); }
   s.cover = c;
 }
 export function useCover<T extends HTMLElement>(edge: Edge) {

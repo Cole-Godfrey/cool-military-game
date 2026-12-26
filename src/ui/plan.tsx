@@ -33,11 +33,11 @@ export function Plan() {
     </>);
 }
 function Card({ u }: { u: UnitView }) {
-  const s = session.value!, sp = s.specOf(u.id), o: Partial<Orders> = sp.orders ?? {}, T = TROOPS[sp.troop], act = o.do ?? 'hold', when: When = o.when ?? { on: 'start' }, set = (q: Partial<Orders>) => s.set(u.id, { orders: q }), shapes = shapesOf(u, sp.shapes), mates = ui.units.value.filter(q => q.mine && q.id !== u.id), shooter = !!T.shot && !T.shot.close, men = ui.battle.value.men, range = Math.round(shooter ? T.shot!.range : T.gun ? GUNS[T.gun].range : 0);
+  const box = useCover<HTMLElement>('card'), s = session.value!, sp = s.specOf(u.id), o: Partial<Orders> = sp.orders ?? {}, T = TROOPS[sp.troop], act = o.do ?? 'hold', when: When = o.when ?? { on: 'start' }, set = (q: Partial<Orders>) => s.set(u.id, { orders: q }), shapes = shapesOf(u, sp.shapes), mates = ui.units.value.filter(q => q.mine && q.id !== u.id), shooter = !!T.shot && !T.shot.close, men = ui.battle.value.men, range = Math.round(shooter ? T.shot!.range : T.gun ? GUNS[T.gun].range : 0);
   const same = T.name.toLowerCase() === u.name.toLowerCase(), all = num(round(u.n * men)), strength = T.kind === 'crew' ? `${all} gunners with ${lower(T.name)}` : T.kind === 'tank' || T.kind === 'elephant' ? `${u.n} ${lower(T.name)}` : `${all} ${same ? 'strong' : lower(T.name)}`;
   const orders: Order[] = T.kind === 'crew' ? ['hold'] : shooter ? ['hold', 'advance', 'charge', 'skirmish'] : ['hold', 'advance', 'charge'];
   return (
-    <section class="card" aria-label={u.name}>
+    <section class="card" aria-label={u.name} ref={box}>
       <div class="who"><div class="name"><h2>{u.name}</h2><button type="button" class="link" onClick={() => { ui.sel.value = null; ui.route.value = false; }}>Close</button></div><p>{strength}{u.leader ? `, led by ${u.leader}` : ''}.{u.arrive ? ` Arrives ${mmss(u.arrive)} into the battle.` : ''} {u.note}</p>{!u.fixed && <p class="files">{sp.files && T.kind !== 'crew' ? `${sp.files} wide, ${Math.ceil(u.n / sp.files)} deep. ` : ''}Pull the handle in front to turn it{canWiden(u, o.shape) ? ', the ones on its flanks to make it wider or narrower' : ''}.</p>}{u.fixed && <p class="files">This unit has to stay where it is.</p>}</div>
       <div class="set">
         {orders.length > 1 && <div class="field-row"><h3>Orders</h3><Pick label="Orders" value={act} set={v => set({ do: v })} items={orders.map(k => [k, ORDER[k]])} /><p>{TELL[act]}</p></div>}
