@@ -86,7 +86,7 @@ export class HKit {
     if (kind === 'hussar') top = sunion(0.03, seat, limb([0, y0 + 0.0, 0.2], [0, y0 + 0.13, 0.24], 0.03, 0.022), limb([0, y0 + 0.02, -0.21], [0, y0 + 0.14, -0.265], 0.045, 0.028)); if (kind === 'english') top = sunion(0.04, seat, ellipsoid([0, y0 + 0.03, 0.19], [0.1, 0.045, 0.04]), ellipsoid([0, y0 + 0.035, -0.2], [0.15, 0.045, 0.05]));
     return [this.part('saddle', (x, y, z) => smin(top(x, y, z), flap(x, y, z), 0.02), lea, this.rigid('saddle'))];
   }
-  fleece(color = '#d9d0bb', z0 = -0.3, z1 = 0.26, low = 1.22): Part { const c = this.f.clothD; return this.part('fleece', (x, y, z) => smax(c(x, y, z) - 0.05 - noise(x * 40, y * 40, z * 40) * 0.02, Math.max(Math.abs(z - (z0 + z1) / 2) - (z1 - z0) / 2 + noise(x * 14, y * 14, 3) * 0.02, low + noise(z * 16, 1, x * 5) * 0.03 - y), 0.02), M.hair(color), this.rigid('saddle'), { bump: (x, y, z) => 0.005 * noise(x * 110, y * 110, z * 110) }); }
+  fleece(color = '#d9d0bb', z0 = -0.3, z1 = 0.26, low = 1.22): Part { const c = this.f.clothD; return this.part('fleece', (x, y, z) => smax(c(x, y, z) - 0.052 - noise(x * 24, y * 24, z * 24) * 0.007, Math.max(Math.abs(z - (z0 + z1) / 2) - (z1 - z0) / 2 + noise(x * 14, y * 14, 3) * 0.02, low + noise(z * 16, 1, x * 5) * 0.03 - y), 0.02), M.wool(color), this.rigid('saddle'), { bump: (x, y, z) => 0.0035 * M.curl(x, y, z) }); }
   blanketRoll(color: string): Part { return this.part('roll', limb([-0.27, this.back + 0.02, -0.3], [0.27, this.back + 0.02, -0.3], 0.06, 0.06), M.cloth(color), this.rigid('saddle')); }
   // full cloth covering for tournament and war
   caparison(mat: Mat, hem = 0.52, o: { head?: boolean; gap?: boolean } = {}): Part[] {

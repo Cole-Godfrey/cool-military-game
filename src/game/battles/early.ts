@@ -772,7 +772,7 @@ export const alamo: Battle = {
         theirs('rom', 'Column of Colonel Romero', 'soldado', 260, -124, 34, 18, { face: 100 }, charge(at(6), [-62, 26], [-34, 34])),
         theirs('mor', 'Light infantry of Colonel Morales', 'soldado', 110, -28, -140, 16, { face: 0 }, charge(at(6), [-24, -84])),
         theirs('zap', 'Grenadiers and sappers', 'zapador', 270, 17, 149, 20, { note: 'The reserve. The bands are with them, and they will play the call that means no quarter.' }, charge(at(52), [6, 58])),
-        theirs('dra', 'Dolores lancers', 'lancer', 50, -137, -48, 17, { face: 60, note: 'Riding round the outside to catch anyone who runs.' }, hold(), charge(once('mor', 'breaks'))),
+        theirs('dra', 'Dolores lancers', 'mexlancer', 50, -137, -48, 17, { face: 60, note: 'Riding round the outside to catch anyone who runs.' }, hold(), charge(once('mor', 'breaks'))),
       ],
       play: {
         who: 'General Antonio López de Santa Anna', goal: { kind: 'take', zone: [0, -14, 30], t: 190 }, time: 192,

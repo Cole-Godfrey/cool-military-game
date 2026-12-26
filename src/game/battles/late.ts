@@ -16,7 +16,7 @@ export const balaclava: Battle = {
       name: 'The British cavalry', short: 'British', color: '#b0342b', flag: 'britain1801', banners: { cha: 'tricolor' }, music: 'grenadiers',
       units: [
         mine('l13', '13th Light Dragoons', 'lightbrig', 62, -22, -160, 31, { leader: { name: 'Lord Cardigan', look: 'lightbrig' }, note: 'He hates Lord Lucan, who is his boss and his brother-in-law.' }), mine('l17', '17th Lancers', 'lightbrig', 64, 40, -160, 32), mine('h11', '11th Hussars', 'lightbrig', 60, 10, -178, 30, { note: 'In cherry red trousers.' }), mine('l4', '4th Light Dragoons', 'lightbrig', 58, -24, -196, 29), mine('h8', '8th Hussars', 'lightbrig', 52, 34, -196, 26),
-        mine('hvy', 'Scots Greys and Royals', 'heavybrig', 80, -40, -226, 27, { note: 'This morning they charged uphill into 2,000 Russians and won.' }), mine('cha', 'Chasseurs d\'Afrique', 'chasseur', 70, 80, -220, 24, { note: 'French, on small grey Algerian horses. Nobody gave them a muddled order.' }),
+        mine('hvy', 'Scots Greys and Royals', 'heavybrig', 80, -40, -226, 27, { note: 'This morning they charged uphill into 2,000 Russians and won.' }), mine('cha', 'Chasseurs d\'Afrique', 'chasafr', 70, 80, -220, 24, { note: 'French, on small grey Algerian horses. Nobody gave them a muddled order.' }),
       ],
       play: {
         who: 'the Light Brigade', goal: { kind: 'kill', unit: 'don', flight: true }, time: 165,
@@ -114,7 +114,7 @@ export const isandlwana: Battle = {
       units: [
         mine('mos', 'Companies of Mostyn and Cavaye', 'brit79', 22, 76, 6, 22, { face: 40 }), mine('you', 'Companies of Younghusband and Porteous', 'brit79', 22, 34, 10, 22, { face: 15, leader: { name: 'Henry Pulleine', look: 'chard' }, note: 'He is a very good administrator. He has never been in a battle.' }), mine('war', 'Companies of Wardell and Pope', 'brit79', 22, -46, 12, 22, { face: 350 }),
         mine('nn1', 'Natal Native Contingent, left', 'nnc', 26, 56, -20, 13), mine('nn2', 'Natal Native Contingent, right', 'nnc', 26, -10, 8, 13, { note: 'One man in ten was given a rifle, and four bullets for it.' }),
-        mine('dur', 'Durnford\'s horsemen', 'natalhorse', 30, -140, 28, 24, { leader: { name: 'Anthony Durnford', look: 'chard' }, note: 'Sotho, Hlubi and Christian converts from Edendale, all of them good shots. They sing a hymn before a fight.' }), mine('pol', 'Mounted police and volunteers', 'uscav', 14, -98, -4, 14),
+        mine('dur', 'Durnford\'s horsemen', 'natalhorse', 30, -140, 28, 24, { leader: { name: 'Anthony Durnford', look: 'chard' }, note: 'Sotho, Hlubi and Christian converts from Edendale, all of them good shots. They sing a hymn before a fight.' }), mine('pol', 'Mounted police and volunteers', 'natalpol', 14, -98, -4, 14),
         mine('gun', 'Guns of N Battery', 'rml', 10, 6, 2, 2), mine('cam', 'Cooks, clerks and wagon drivers', 'brit79', 24, -4, -132, 12, { note: 'Most of the ammunition is in boxes held shut with one big screw.' }),
       ],
       play: {
@@ -456,7 +456,7 @@ export const snipe: Battle = {
     {
       name: 'The Rifle Brigade', short: 'British', color: '#b0342b', flag: 'tommy', music: 'allies',
       units: [
-        mine('a', 'A Company guns', 'sixpdr', 10, -50, -44, 2), mine('b', 'B Company guns', 'sixpdr', 10, 50, -44, 2), mine('c', 'C Company guns', 'sixpdr', 10, 0, -36, 2, { leader: { name: 'Vic Turner', look: 'aussie42' }, note: 'He is loading a gun himself.' }), mine('s', 'Calistan\'s gun and one more', 'sixpdr', 10, -90, -70, 2, { note: 'He will knock out nine tanks, and brew tea on the last one\'s bonnet.' }), mine('ra', '239 Battery', 'sixpdr', 10, 90, -70, 2), mine('r1', 'Riflemen, west side', 'aussie42', 50, -30, -44, 25), mine('r2', 'Riflemen, east side', 'aussie42', 50, 34, -44, 25), mine('vi', 'Machine guns', 'vickers', 9, 0, -54, 3),
+        mine('a', 'A Company guns', 'sixpdr', 10, -50, -44, 2), mine('b', 'B Company guns', 'sixpdr', 10, 50, -44, 2), mine('c', 'C Company guns', 'sixpdr', 10, 0, -36, 2, { leader: { name: 'Vic Turner', look: 'aussie42' }, note: 'He is loading a gun himself.' }), mine('s', 'Calistan\'s gun and one more', 'sixpdr', 10, -90, -70, 2, { note: 'He will knock out nine tanks, and brew tea on the last one\'s bonnet.' }), mine('ra', '239 Battery', 'sixpdr', 10, 90, -70, 2), mine('r1', 'Riflemen, west side', 'aussie42', 50, -30, -44, 25), mine('r2', 'Riflemen, east side', 'aussie42', 50, 34, -44, 25), mine('vi', 'Machine guns', 'vickers42', 9, 0, -54, 3),
       ],
       play: {
         who: 'Lieutenant Colonel Victor Turner', goal: { kind: 'hold', zone: [0, -46, 40], t: 230 }, time: 232,

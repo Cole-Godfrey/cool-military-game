@@ -244,7 +244,7 @@ export const ainjalut: Battle = {
 export const hakata: Battle = {
   id: 'hakata', name: 'Hakata Bay', date: '19 November 1274', day: [11, 19], year: 1274, place: 'Hakata, Kyushu, Japan', era: 'Mongol invasions of Japan', men: 10,
   field: {
-    size: 480, geo: [33.583, 130.36, 340, 5], relief: 0.3, biome: 'japanfall', sky: 'grey', hours: [13.5, 17.2], skies: [{ h: 13.5, sky: 'grey' }, { h: 15.5, sky: 'grey', k: 0.85 }, { h: 17.1, sky: 'dusk', k: 0.95, low: 0.4 }], haze: 2.2, wind: 0.7, forest: 0.4, forestKind: ['pine', 'maple'], bushes: 5, rocks: 1,
+    size: 480, geo: [33.583, 130.36, 340, 5], relief: 0.3, biome: 'japanfall', earthy: true, sky: 'grey', hours: [13.5, 17.2], skies: [{ h: 13.5, sky: 'grey' }, { h: 15.5, sky: 'grey', k: 0.85 }, { h: 17.1, sky: 'dusk', k: 0.95, low: 0.4 }], haze: 2.2, wind: 0.7, forest: 0.4, forestKind: ['pine', 'maple'], bushes: 5, rocks: 1,
     edits: [{ t: 'level', at: [0, 20], r: 260, k: 0.88 }, { t: 'hill', at: [112, -36], r: 54, h: 14, flat: 0.2 }, { t: 'hill', at: [-20, -96], r: 70, rz: 40, h: 11, flat: 0.25 }, { t: 'ridge', pts: [[-220, 84], [-60, 78], [80, 82], [220, 76]], w: 14, h: 2.6 }],
     paint: [
       { t: 'sea', edge: 'n', at: 138, wob: 8, beach: 48 }, { t: 'road', pts: [[-6, 60], [-14, 0], [-60, -70], [-70, -140], [-50, -240]], w: 4.5 }, { t: 'mud', poly: [[14, 18], [96, 14], [100, 58], [10, 60]] }, { t: 'river', pts: [[-116, 150], [-112, 70], [-124, -20], [-150, -120], [-140, -240]], w: 7, d: 0.9, shallow: true }, { t: 'crop', poly: [[-96, -56], [-24, -60], [-20, 4], [-92, 8]], crop: 'stubble' }, { t: 'crop', poly: [[40, -160], [130, -156], [126, -90], [44, -94]], crop: 'stubble' }, { t: 'crop', poly: [[20, -40], [70, -44], [72, 6], [24, 8]], crop: 'plough' },

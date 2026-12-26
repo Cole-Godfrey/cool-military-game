@@ -346,7 +346,7 @@ export const jingxing: Battle = {
 export const alesia: Battle = {
   id: 'alesia', name: 'Alesia', date: 'September 52 BC', day: [9, 26], year: -52, place: 'Alise-Sainte-Reine, France', era: 'Gallic War', men: 45,
   field: {
-    size: 440, geo: [47.537, 4.485, 270, 5], relief: 0.3, biome: 'meadow', sky: 'gusty', hours: [13.5, 17.6], skies: [{ h: 13.5, sky: 'gusty' }, { h: 16, sky: 'gusty' }, { h: 17.3, sky: 'gold' }], wind: 0.6, forest: 0.45, forestKind: ['oak', 'beech'], bushes: 2, rocks: 0.8,
+    size: 440, geo: [47.537, 4.485, 270, 5], relief: 0.3, biome: 'meadow', earthy: true, sky: 'gusty', hours: [13.5, 17.6], skies: [{ h: 13.5, sky: 'gusty' }, { h: 16, sky: 'gusty' }, { h: 17.3, sky: 'gold' }], wind: 0.6, forest: 0.45, forestKind: ['oak', 'beech'], bushes: 2, rocks: 0.8,
     edits: [{ t: 'level', at: [0, 20], r: 240, k: 0.85 }, { t: 'hill', at: [0, -200], r: 110, h: 24, flat: 0.45 }, { t: 'hill', at: [170, 60], r: 80, h: 14 }, { t: 'cut', pts: [[-190, 50], [0, 52], [190, 46]], w: 4.5, d: 1.6 }, { t: 'cut', pts: [[-190, -56], [0, -58], [190, -52]], w: 4.5, d: 1.6 }],
     paint: [
       { t: 'breastwork', pts: [[-190, 42], [0, 44], [190, 38]], gaps: [[-70, 43, 7], [70, 42, 7]], style: 'earth' }, { t: 'stakes', pts: [[-190, 60], [0, 62], [190, 56]], gaps: [[-70, 61, 9], [70, 60, 9]] }, { t: 'breastwork', pts: [[190, -44], [0, -50], [-190, -48]], gaps: [[-40, -49, 6], [100, -47, 6]], style: 'earth' }, { t: 'stakes', pts: [[190, -62], [0, -68], [-190, -66]], gaps: [[-40, -67, 8], [100, -65, 8]] },

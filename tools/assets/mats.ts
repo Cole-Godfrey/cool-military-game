@@ -28,6 +28,9 @@ export function leather(color: string, o: { rough?: number } = {}): Mat {
   const c = muted(hex(color), 0.22, 0.95), soft = (o.rough ?? 0.62) > 0.75 ? 0.45 : 1; // buckskin is more even than polished hide
   return s => { const n = fbm(s.x * 22, s.y * 22, s.z * 22, 4), f = noise(s.x * 240, s.y * 240, s.z * 240); put(s, c, 1 + n * 0.5 * soft + f * 0.14); s.rough = (o.rough ?? 0.62) + n * 0.25 * soft; s.metal = 0; s.tint = 0; };
 }
+// curly wool of a sheepskin
+export const wool = (color: string): Mat => { const c = hex(color); return s => { const a = curl(s.x, s.y, s.z), b = fbm(s.x * 9, s.y * 9, s.z * 9, 3); put(s, c, 0.8 + a * 0.26 + b * 0.22); s.rough = 0.92; s.metal = 0; s.tint = 0; }; };
+export const curl = (x: number, y: number, z: number) => { const u = x * 34 + noise(x * 50, y * 50, z * 50) * 1.3, v = y * 34 + noise(x * 50 + 9, y * 50, z * 50) * 1.3, w = z * 34 + noise(x * 50, y * 50 + 9, z * 50) * 1.3; return smooth(-0.35, 0.5, noise(u, v, w)); };
 // painted steel: matt, a little gritty, chipped here and there
 export const enamel = (color: string, o: { rough?: number; wear?: number } = {}): Mat => {
   const c = hex(color), { rough = 0.68, wear = 0.15 } = o;

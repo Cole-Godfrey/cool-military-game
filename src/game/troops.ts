@@ -64,7 +64,7 @@ export const TROOPS: Record<string, Troop> = {
   eques: horse('Roman cavalry', 'eques', 'h_roman', { melee: W.xyston, side: W.sabre, armour: 0.36, shield: 0.25, skill: 0.55, nerve: 58, cloth: dye('8a2a22 8f7a54 7d3328') }),
   legion: foot('Legionaries', 'legionary', { melee: W.gladius, shot: M.pilum, armour: 0.56, shield: 0.62, cover: 0.8, skill: 0.76, nerve: 80, ranks: 5, hp: 106 }),
   legionmail: foot('Legionaries', 'princeps hastatus', { melee: W.gladius, shot: M.pilum, armour: 0.48, shield: 0.61, cover: 0.78, skill: 0.74, nerve: 78, ranks: 5, hp: 104 }),
-  auxilia: foot('Auxiliaries', 'triarius libyan', { melee: W.spear, side: W.gladius, armour: 0.44, shield: 0.52, cover: 0.66, skill: 0.62, nerve: 66, ranks: 5 }),
+  auxilia: foot('Auxiliaries', 'auxilia auxiliaB', { melee: W.spear, side: W.gladius, armour: 0.44, shield: 0.52, cover: 0.66, skill: 0.62, nerve: 66, ranks: 5 }),
   libyan: foot('African spearmen', 'libyan', { melee: W.spear, side: W.gladius, armour: 0.48, shield: 0.58, cover: 0.74, skill: 0.76, nerve: 82, ranks: 6, hp: 106 }),
   iberian: foot('Iberian infantry', 'iberian', { melee: W.gladius, shot: { ...M.pilum, ammo: 1 }, armour: 0.14, shield: 0.5, cover: 0.66, skill: 0.62, nerve: 64, ranks: 5 }),
   gaul: foot('Gallic warriors', 'gaul gaulnoble gaul', { melee: w('sw', 1.45, 54, 0.25, 1.35), armour: 0.08, shield: 0.46, cover: 0.62, skill: 0.52, nerve: 56, ranks: 5, hp: 106, loose: 3.4, tint: EARTH }),
@@ -116,7 +116,7 @@ export const TROOPS: Record<string, Troop> = {
   estonian: foot('Estonian auxiliaries', 'estonian', { melee: W.spear, side: W.club, armour: 0.08, shield: 0.42, cover: 0.55, skill: 0.4, nerve: 42, ranks: 5, tint: EARTH }),
   schiltron: foot('Scottish spearmen', 'scot scotB', { melee: { ...W.shortpike, reach: 3.2 }, side: W.knife, armour: 0.16, shield: 0.08, cover: 0.2, skill: 0.58, nerve: 72, ranks: 6, file: 0.88, rank: 1.0, loose: 0.8, tint: EARTH }),
   scotarcher: foot('Ettrick archers', 'scotarcher', { melee: W.knife, shot: { ...M.longbow, range: 110 }, skill: 0.52, nerve: 46, ranks: 3, file: 1.15, tint: EARTH }),
-  scotcav: horse("Keith's light horse", 'englishknight', 'h_war', { melee: W.lance, side: W.sabre, armour: 0.36, skill: 0.62, nerve: 66 }),
+  scotcav: horse("Keith's light horse", 'scotknight', 'h_war', { melee: W.lance, side: W.sabre, armour: 0.36, skill: 0.62, nerve: 66 }),
   englishfoot: foot('English infantry', 'englishfoot', { melee: W.spear, side: W.sword, armour: 0.32, shield: 0.42, cover: 0.55, skill: 0.52, nerve: 54, ranks: 5 }),
   englishknight: horse('English knights', 'englishknight', 'h_capar', { melee: W.lance, side: W.heavysabre, armour: 0.62, shield: 0.28, skill: 0.78, nerve: 76, hp: 118, run: 8.4, cloth: dye('7a2622 7a2622 7a2622 98792e bdb8a8') }),
   longbow: foot('English longbowmen', 'longbow longbowB', { melee: W.club, shot: M.longbow, armour: 0.12, skill: 0.62, nerve: 62, ranks: 4, file: 1.05, rank: 1.3, tint: EARTH }),
@@ -125,7 +125,7 @@ export const TROOPS: Record<string, Troop> = {
   frenchknight: horse('French mounted knights', 'frenchknight', 'h_capar', { melee: W.lance, side: W.heavysabre, armour: 0.72, skill: 0.78, nerve: 72, hp: 120, run: 8.2, cloth: dye('2c3d68 2c3d68 2c3d68 bdb8a8 7a2622 98792e') }),
   // japan
   bushi: horse('Mounted archers', 'samuraibow samuraibowB', 'h_samurai', { melee: W.heavysabre, shot: { ...M.yumi, range: 48, moving: true, reload: 4.6, ammo: 24 }, armour: 0.5, skill: 0.78, nerve: 78, hp: 110, run: 8.8, file: 2.2, rank: 3.6, cloth: dye('2c3a5a 7a1f1c 262222 6a5a2a 3a4a34') }),
-  retainer: foot('Retainers on foot', 'samuraiB ashigaru', { melee: W.naginata, side: W.katana, armour: 0.36, skill: 0.66, nerve: 68, ranks: 4 }),
+  retainer: foot('Retainers on foot', 'shoju samuraiB shoju', { melee: W.naginata, side: W.katana, armour: 0.36, skill: 0.66, nerve: 68, ranks: 4 }),
   yuan: foot('Yuan infantry', 'yuanfoot', { melee: W.spear, side: W.sword, armour: 0.36, shield: 0.42, cover: 0.58, skill: 0.6, nerve: 66, ranks: 5, tint: DRAB }),
   yuanbow: foot('Yuan archers', 'mongolbow', { melee: W.sword, shot: { ...M.composite, range: 105 }, armour: 0.14, skill: 0.62, nerve: 60, ranks: 4, file: 1.05, tint: DRAB }),
   ashigaru: foot('Yari ashigaru', 'ashigaru', { melee: W.shortpike, side: W.knife, armour: 0.28, skill: 0.5, nerve: 54, ranks: 5, loose: 1.2, tint: DRAB }),
@@ -229,7 +229,7 @@ export const TROOPS: Record<string, Troop> = {
   highland54: foot('93rd Highlanders', 'highland54', { melee: W.bayonet, shot: { ...M.minie, reload: 10 }, armour: 0, skill: 0.78, nerve: 92, ranks: 2, file: 0.86, hp: 108 }),
   russhussar: horse('Russian hussars', 'russhussar', 'h_shab', { melee: W.sabre, armour: 0, skill: 0.6, nerve: 58, cloth: dye('2b3f62') }),
   lightbrig: horse('Light cavalry', 'lightbrig', 'h_shab', { melee: W.sabre, armour: 0, skill: 0.82, nerve: 96, run: 10, hp: 112, cloth: dye('22305a') }),
-  heavybrig: horse('Heavy cavalry', 'scotsgrey lightdrag', 'h_shab', { melee: W.heavysabre, armour: 0, skill: 0.8, nerve: 88, hp: 112, cloth: dye('26365e') }),
+  heavybrig: horse('Heavy cavalry', 'scotsgrey royals54', 'h_shab', { melee: W.heavysabre, armour: 0, skill: 0.8, nerve: 88, hp: 112, cloth: dye('26365e') }),
   russline: foot('Russian infantry', 'russline54', { melee: W.bayonet, shot: { ...M.musket, reload: 13 }, armour: 0, skill: 0.56, nerve: 66, ranks: 4, file: 0.86 }),
   union: foot('Union infantry', 'union unionB', { melee: W.bayonet, shot: M.minie, armour: 0, skill: 0.6, nerve: 72, ranks: 2, file: 0.86, rank: 1.1, tint: DRAB }),
   confed: foot('Confederate infantry', 'confed confedB', { melee: W.bayonet, shot: M.minie, armour: 0, skill: 0.62, nerve: 74, ranks: 2, file: 0.86, rank: 1.1, tint: EARTH, run: 4.1 }),
@@ -289,6 +289,7 @@ Object.assign(TROOPS, {
 const like = (as: string, name: string, looks: string, o: Partial<Troop> = {}): Troop => ({ ...TROOPS[as], name, looks: looks.split(' '), ...o });
 Object.assign(TROOPS, {
   dutch15: like('british', 'Dutch and Belgian infantry', 'dutch15'), saxon83: like('imperial', 'Saxon infantry', 'saxon83'), bavar83: like('imperial', 'Bavarian infantry', 'bavar83'), bavarian57: like('austrian', 'Bavarian infantry', 'bavarian57'), wurttem57: like('austrian', 'Württemberg infantry', 'wurttem57'),
+  mexlancer: like('lancer', 'Mexican lancers', 'mexlancer', { cloth: dye('2f5f42 7a2a26') }), chasafr: like('chasseur', 'Chasseurs d\'Afrique', 'chasafr', { coat: GREY, cloth: dye('7a2a26') }), natalpol: like('uscav', 'Mounted police and volunteers', 'natalpolice'), vickers42: like('vickers', 'Vickers guns', 'aussie42'),
   ecossais46: like('jacobite', 'Royal Écossais', 'ecossais46'), piquet46: like('jacobite', 'Irish Piquets', 'piquet46'), greenleg76: like('british76', 'British Legion infantry', 'greenleg76'), fraser76: like('british76', '71st Highlanders', 'fraser76'),
   legion76: like('legion76', 'British Legion dragoons', 'lightdrag76', { tint: [0x071108] }), ld17: like('legion76', '17th Light Dragoons', 'lightdrag76', { tint: [0x490403], cloth: dye('c9c4b5') }), dragoon76: like('dragoon76', 'Continental light dragoons', 'conti76', { tint: undefined }), baratgun: like('usgun12', 'Baratarian gunners', 'barat12'),
 });
