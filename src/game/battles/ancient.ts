@@ -298,7 +298,7 @@ export const jingxing: Battle = {
     paint: [
       { t: 'river', pts: [[-230, -152], [-110, -146], [0, -152], [120, -146], [230, -156]], w: 24, d: 2.2 }, { t: 'road', pts: [[4, -138], [-6, -60], [4, 40], [0, 128]], w: 5 }, { t: 'road', pts: [[150, -128], [166, -60], [164, 60], [128, 142], [68, 168]], w: 9 }, { t: 'wood', poly: [[112, -100], [206, -110], [210, 130], [128, 126], [118, 20]], n: 34, kind: 'pine' }, { t: 'wood', poly: [[-210, 10], [-164, 0], [-160, 120], [-210, 130]], n: 26, kind: 'autumn' },
       { t: 'stakes', pts: [[-66, 200], [-66, 134], [0, 126], [66, 134], [66, 200]], style: 'palisade', gaps: [[0, 126, 9], [66, 168, 6], [-66, 168, 6]] },
-      ...[[-40, 156], [-24, 168], [-44, 178], [26, 160], [42, 172], [24, 184], [-20, 190]].map(([x, z], i) => ({ t: 'prop' as const, at: [x, z] as [number, number], kind: 'tentb', rot: i * 37 })), { t: 'prop', at: [0, 176], kind: 'pavilion', rot: 180 }, { t: 'prop', at: [10, 150], kind: 'campfire' }, { t: 'prop', at: [-12, 146], kind: 'cart', rot: 30 },
+      ...[[-40, 156], [-24, 168], [-44, 178], [26, 160], [42, 172], [24, 184], [-20, 190]].map(([x, z], i) => ({ t: 'prop' as const, at: [x, z] as [number, number], kind: 'tentb', rot: i * 37 })), { t: 'prop', at: [0, 176], kind: 'silktent', rot: 90 }, { t: 'prop', at: [10, 150], kind: 'campfire' }, { t: 'prop', at: [-12, 146], kind: 'cart', rot: 30 },
       { t: 'crop', poly: [[-120, -60], [-20, -70], [-24, 30], [-130, 40]], crop: 'stubble' }, { t: 'crop', poly: [[20, -70], [96, -64], [90, 40], [22, 34]], crop: 'stubble' },
     ],
   },
@@ -350,7 +350,7 @@ export const alesia: Battle = {
     edits: [{ t: 'level', at: [0, 20], r: 240, k: 0.85 }, { t: 'hill', at: [0, -200], r: 110, h: 24, flat: 0.45 }, { t: 'hill', at: [170, 60], r: 80, h: 14 }, { t: 'cut', pts: [[-190, 50], [0, 52], [190, 46]], w: 4.5, d: 1.6 }, { t: 'cut', pts: [[-190, -56], [0, -58], [190, -52]], w: 4.5, d: 1.6 }],
     paint: [
       { t: 'breastwork', pts: [[-190, 42], [0, 44], [190, 38]], gaps: [[-70, 43, 7], [70, 42, 7]], style: 'earth' }, { t: 'stakes', pts: [[-190, 60], [0, 62], [190, 56]], gaps: [[-70, 61, 9], [70, 60, 9]] }, { t: 'breastwork', pts: [[190, -44], [0, -50], [-190, -48]], gaps: [[-40, -49, 6], [100, -47, 6]], style: 'earth' }, { t: 'stakes', pts: [[190, -62], [0, -68], [-190, -66]], gaps: [[-40, -67, 8], [100, -65, 8]] },
-      ...[-120, -60, 0, 60, 120].map(x => ({ t: 'prop' as const, at: [x, 34] as [number, number], kind: 'crates', rot: x })), ...[[-90, 0], [-74, 8], [-104, 8], [30, -2], [46, 6], [16, 6], [120, 4], [134, -4]].map(([x, z], i) => ({ t: 'prop' as const, at: [x, z] as [number, number], kind: 'tent', rot: i % 2 ? 90 : 0 })), { t: 'prop', at: [-30, 2], kind: 'pavilion' },
+      ...[-120, -60, 0, 60, 120].map(x => ({ t: 'prop' as const, at: [x, 34] as [number, number], kind: 'crates', rot: x })), ...[[-90, 0], [-74, 8], [-104, 8], [30, -2], [46, 6], [16, 6], [120, 4], [134, -4]].map(([x, z], i) => ({ t: 'prop' as const, at: [x, z] as [number, number], kind: 'tent', rot: i % 2 ? 90 : 0 })), { t: 'prop', at: [-30, 2], kind: 'leathertent', rot: 270 },
       { t: 'house', at: [-20, -196], w: 7, l: 9, h: 2.2, rot: 20, style: 'hut' }, { t: 'house', at: [14, -204], w: 6, l: 6, h: 2, rot: 0, style: 'hut' }, { t: 'house', at: [36, -194], w: 6, l: 8, h: 2.2, rot: -30, style: 'hut' }, { t: 'wall', pts: [[80, -168], [30, -156], [-30, -156], [-80, -168]], gaps: [[0, -156, 8]] }, { t: 'crop', poly: [[-160, 90], [-40, 84], [-30, 170], [-150, 180]], crop: 'stubble' },
     ],
   },

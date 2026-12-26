@@ -45,7 +45,7 @@ const PACE = 1.5; // men spend more time watching for an opening than striking
 
 export class Sim {
   tick = 0; rng: Rng; g: Ground; units: Unit[] = []; n = 0; sides: number; hostile: boolean[][]; guns: Gun[] = []; ev: number[] = []; done = 0; reason = ''; progress = 0; held = 0; men0: number[] = []; exited: number[] = [];
-  x!: Float32Array; z!: Float32Array; vx!: Float32Array; vz!: Float32Array; kx!: Float32Array; kz!: Float32Array; yaw!: Float32Array; hp!: Float32Array; hhp!: Float32Array; sta!: Float32Array; un!: Uint16Array; sd!: Uint8Array; st!: Uint8Array; act!: Uint8Array; actT!: Int32Array; until!: Int32Array; cd!: Float32Array; tg!: Int32Array; hitAt!: Int32Array; slot!: Int32Array; ammo!: Int16Array; nerve!: Float32Array; mounted!: Uint8Array; rel!: Float32Array; foes!: Uint8Array; wpn!: Uint8Array; low!: Uint8Array; might: number[] = []; gunOf!: Int16Array; jx!: Float32Array; jz!: Float32Array; aim!: Float32Array; r!: Float32Array; half!: Float32Array; im!: Float32Array;
+  x!: Float32Array; z!: Float32Array; vx!: Float32Array; vz!: Float32Array; kx!: Float32Array; kz!: Float32Array; yaw!: Float32Array; hp!: Float32Array; hhp!: Float32Array; sta!: Float32Array; un!: Uint16Array; sd!: Uint8Array; st!: Uint8Array; act!: Uint8Array; actT!: Int32Array; until!: Int32Array; cd!: Float32Array; tg!: Int32Array; hitAt!: Int32Array; slot!: Int32Array; ammo!: Int16Array; nerve!: Float32Array; mounted!: Uint8Array; rel!: Float32Array; foes!: Uint8Array; wpn!: Uint8Array; low!: Uint8Array; laid!: Uint8Array; might: number[] = []; gunOf!: Int16Array; jx!: Float32Array; jz!: Float32Array; aim!: Float32Array; r!: Float32Array; half!: Float32Array; im!: Float32Array;
   private head!: Int32Array; private next!: Int32Array; private at!: Int32Array; private rest!: Int32Array; private who!: Uint8Array; private foesOf: number[] = []; private gw: number; private gh: number;
   // things in the air
   pn = 0; px = new Float32Array(4096); py = new Float32Array(4096); pz = new Float32Array(4096); pvx = new Float32Array(4096); pvy = new Float32Array(4096); pvz = new Float32Array(4096); pk = new Uint8Array(4096); pd = new Float32Array(4096); pp = new Float32Array(4096); ps = new Uint8Array(4096); pid = new Int32Array(4096); page = new Float32Array(4096); pu = new Uint16Array(4096); private pseq = 0;
@@ -64,7 +64,7 @@ export class Sim {
 
   private alloc(n: number) {
     for (const k of ['x', 'z', 'vx', 'vz', 'kx', 'kz', 'yaw', 'hp', 'hhp', 'sta', 'cd', 'nerve', 'rel', 'jx', 'jz', 'aim', 'r', 'half', 'im'] as const) this[k] = new Float32Array(n);
-    this.un = new Uint16Array(n); for (const k of ['sd', 'st', 'act', 'mounted', 'foes', 'wpn', 'low'] as const) this[k] = new Uint8Array(n);
+    this.un = new Uint16Array(n); for (const k of ['sd', 'st', 'act', 'mounted', 'foes', 'wpn', 'low', 'laid'] as const) this[k] = new Uint8Array(n);
     for (const k of ['actT', 'until', 'tg', 'hitAt', 'slot'] as const) this[k] = new Int32Array(n).fill(-1); this.ammo = new Int16Array(n); this.gunOf = new Int16Array(n).fill(-1);
     this.head = new Int32Array(this.gw * this.gh); this.rest = new Int32Array(this.gw * this.gh); this.who = new Uint8Array(this.gw * this.gh); this.next = new Int32Array(n); this.at = new Int32Array(n).fill(-1);
   }
@@ -82,7 +82,7 @@ export class Sim {
       const i = u.first + q, p = this.place(u, q); this.x[i] = p[0]; this.z[i] = p[1]; this.yaw[i] = u.face + u.of[q]; this.st[i] = s.arrive ? S.wait : S.form;
     }
     if (T.gun) { const G = this.setup.guns[T.gun], c = Math.max(1, Math.floor(u.n0 / G.crew)); for (let k = 0; k < c; k++) { const crew: number[] = []; for (let q = 0; q < G.crew; q++) { const i = u.first + k * G.crew + q; if (i < u.first + u.n0) { crew.push(i); this.gunOf[i] = this.guns.length; } } const lx = cos(u.face), lz = -sin(u.face), off = (k - (c - 1) / 2) * 9; this.guns.push({ x: u.ax + lx * off, z: u.az + lz * off, yaw: u.face, type: T.gun, unit: u.i, load: R.range(1, 4), full: G.reload, fired: -1e9, crew, live: true, hx: off, hz: 0, burst: 0, heat: 0, ax: 0, az: 0 }); u.guns.push(this.guns.length - 1); } this.serve(u, true); }
-    u.cx = u.ax; u.cz = u.az; u.ammo = T.shot ? T.shot.ammo * u.n0 : 0;
+    u.cx = u.ax; u.cz = u.az; u.ammo = T.shot ? T.shot.ammo * u.n0 : 0; if (T.low) this.stoop(u, true);
   }
   private body(i: number, kind: string) { const big = kind === 'elephant', horse = kind === 'horse', tank = kind === 'tank'; this.r[i] = tank ? 1.5 : big ? 0.95 : horse ? 0.42 : 0.28; this.half[i] = tank ? 1.6 : big ? 1.1 : horse ? 0.72 : 0; this.im[i] = tank ? 0.0005 : big ? 0.012 : horse ? 0.18 : 1 / clamp(this.units[this.un[i]]?.T.mass ?? 80, 50, 120) * 80; }
 
@@ -148,14 +148,15 @@ export class Sim {
     u.snugged = any;
   }
   // riflemen of the last hundred years get down when they stop
-  private stoop(u: Unit) {
+  // early: how they wait before the battle, for the picture only
+  private stoop(u: Unit, early = false) {
     const L = u.T.low!, still = u.speed < 0.3 && !u.broken && u.contact < 0.15, crew = L === 3 ? this.setup.guns[u.T.gun!].crew : 1;
     for (let i = u.first; i < u.first + u.n0; i++) {
-      let w = 0; if (still && this.st[i] === S.form && len(this.vx[i], this.vz[i]) < 0.4 && this.act[i] !== A.cheer) { const h = (i * 61) % 100; w = L === 3 ? [3, 1, 2, 2, 2][(i - u.first) % crew % 5] : this.g.k(this.x[i], this.z[i]) === G.trench ? 0 : L === 2 ? (h < 64 ? 2 : h < 88 ? 1 : 0) : h < 72 ? 1 : 0; }
-      if (!w) this.low[i] = 0; else if (this.low[i] !== w && (L === 3 || !this.tick || this.rng.chance(0.3))) this.low[i] = w;
+      let w = 0; if (still && (early || this.st[i] === S.form) && len(this.vx[i], this.vz[i]) < 0.4 && this.act[i] !== A.cheer) { const h = (i * 61) % 100; w = L === 3 ? [3, 1, 2, 2, 2][(i - u.first) % crew % 5] : this.g.k(this.x[i], this.z[i]) === G.trench ? 0 : L === 2 ? (h < 64 ? 2 : h < 88 ? 1 : 0) : h < 72 ? 1 : 0; }
+      if (early) this.laid[i] = w; else if (!w) this.low[i] = this.laid[i] = 0; else if (this.low[i] !== w && (L === 3 || this.rng.chance(0.3))) this.low[i] = w;
     }
   }
-  private arrive(u: Unit) { u.when = u.when ?? { on: 'start' }; for (let q = 0; q < (u.boats || u.n0); q++) { const i = u.first + q; this.st[i] = S.form; } this.emit(E.unit, u.i, U.arrives); this.dress(u); }
+  private arrive(u: Unit) { u.when = u.when ?? { on: 'start' }; for (let q = 0; q < (u.boats || u.n0); q++) { const i = u.first + q; this.st[i] = S.form; this.laid[i] = 0; } this.emit(E.unit, u.i, U.arrives); this.dress(u); }
   // people who come by water wait at the bows of the nearest boats and run out one after the other
   private board(u: Unit) {
     if (u.T.kind !== 'foot') return; const B = this.g.boats.map(b => ({ b, d: len(b[0] - u.cx, b[1] - u.cz) })).filter(q => q.d < 45).sort((a, b) => a.d - b.d).slice(0, 3); u.boats = B.length;
@@ -512,6 +513,6 @@ export class Sim {
   unitState(out: Float32Array) { let o = 0; for (const u of this.units) { const L = u.leader; out[o] = u.alive; out[o + 1] = u.ready; out[o + 2] = u.fleeing; out[o + 3] = u.kills; out[o + 4] = u.mor; out[o + 5] = (u.broken ? 1 : 0) + (this.st[u.first] === S.wait ? 2 : 0) + (u.speed > 0.3 ? 4 : 0) + (u.charging ? 8 : 0) + (L >= 0 && this.st[L] < S.dead ? 16 : 0) + u.side * 32; out[o + 6] = u.cx; out[o + 7] = u.cz; out[o + 8] = u.face; out[o + 9] = u.hw; out[o + 10] = u.hd; out[o + 11] = u.near; out[o + 12] = u.contact; out[o + 13] = u.T.shot ? u.ammo / (u.T.shot.ammo * u.n0) : 0; out[o + 14] = u.lost; o += USTATE; } }
   gunState(out: Float32Array) { let o = 0; for (const g of this.guns) { out[o] = g.x; out[o + 1] = g.z; out[o + 2] = g.yaw; out[o + 3] = g.fired; out[o + 4] = g.live ? 1 : 0; out[o + 5] = this.units[g.unit].i; out[o + 6] = g.load / g.full; o += GSTATE; } }
   // position, heading and pose of everyone, ready to hand to the renderer
-  snapshot(out: Float32Array) { for (let i = 0, o = 0; i < this.n; i++, o += SNAP) { out[o] = this.x[i]; out[o + 1] = this.z[i]; out[o + 2] = this.yaw[i]; out[o + 3] = this.st[i] + this.act[i] * 8 + this.mounted[i] * 256 + this.wpn[i] * 1024 + this.sd[i] * 2048 + (this.ammo[i] > 0 ? 16384 : 0) + (this.slot[i] >= 0 && this.slot[i] < this.units[this.un[i]].files ? 32768 : 0) + this.low[i] * 65536; out[o + 4] = this.actT[i]; out[o + 5] = this.hp[i]; out[o + 6] = this.aim[i]; } }
+  snapshot(out: Float32Array) { for (let i = 0, o = 0; i < this.n; i++, o += SNAP) { out[o] = this.x[i]; out[o + 1] = this.z[i]; out[o + 2] = this.yaw[i]; out[o + 3] = this.st[i] + this.act[i] * 8 + this.mounted[i] * 256 + this.wpn[i] * 1024 + this.sd[i] * 2048 + (this.ammo[i] > 0 ? 16384 : 0) + (this.slot[i] >= 0 && this.slot[i] < this.units[this.un[i]].files ? 32768 : 0) + (this.low[i] || this.laid[i]) * 65536; out[o + 4] = this.actT[i]; out[o + 5] = this.hp[i]; out[o + 6] = this.aim[i]; } }
 }
 void TAU;
