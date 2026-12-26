@@ -198,7 +198,7 @@ export const ainjalut: Battle = {
   id: 'ainjalut', name: 'Ain Jalut', date: '3 September 1260', day: [9, 3], year: 1260, place: 'Jezreel Valley, Galilee', era: 'Mongol Invasions', men: 18,
   field: {
     size: 460, geo: [32.55, 35.357, 100, 5], relief: 0.35, biome: 'levant', sky: 'gold', hours: [6.8, 8.3], wind: 0.5, forest: 0.12, forestKind: ['olive', 'cypress'], bushes: 4, rocks: 2.4,
-    edits: [{ t: 'level', at: [0, 20], r: 240, k: 0.8 }, { t: 'ridge', pts: [[118, -210], [106, -110], [118, -10]], w: 56, h: 15 }, { t: 'ridge', pts: [[-118, -210], [-106, -110], [-118, -10]], w: 56, h: 15 }],
+    edits: [{ t: 'level', at: [0, 20], r: 240, k: 0.8 }, { t: 'ridge', pts: [[118, -210], [106, -110], [118, -10]], w: 78, h: 14 }, { t: 'ridge', pts: [[-118, -210], [-106, -110], [-118, -10]], w: 78, h: 14 }],
     paint: [
       { t: 'river', pts: [[80, -230], [66, -140], [68, -40], [86, 60], [80, 230]], w: 3.4, d: 0.5, shallow: true }, { t: 'road', pts: [[20, -230], [24, -100], [-14, 20], [-20, 230]], w: 5 }, { t: 'wood', poly: [[70, -150], [96, -156], [98, -60], [74, -56]], n: 40, kind: 'olive' }, { t: 'wood', poly: [[-70, -150], [-96, -156], [-98, -60], [-74, -56]], n: 40, kind: 'olive' }, { t: 'crop', poly: [[-90, 30], [-26, 26], [-24, 110], [-100, 116]], crop: 'stubble' },
     ],
