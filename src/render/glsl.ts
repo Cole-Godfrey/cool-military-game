@@ -41,7 +41,7 @@ vec3 skyLight(vec3 n){ return max(uSh[0] + uSh[1] * n.y + uSh[2] * n.z + uSh[3] 
 vec3 skyMap(vec3 d, float lod){ vec2 uv = vec2(atan(d.x, -d.z) / (2. * PI) + uSkyYaw, acos(clamp(d.y, -1., 1.)) / PI); return textureLod(uSky, uv, lod).rgb * uSkyGain; }
 vec3 shade(vec3 alb, vec3 n, vec3 v, float rough, float metal, float ao, float sh){
   float nl = dot(n, uSunDir), nv = max(dot(n, v), 1e-3); vec3 h = normalize(v + uSunDir); float nh = max(dot(n, h), 0.), vh = max(dot(v, h), 0.), l = max(nl, 0.);
-  vec3 f0 = mix(vec3(.04 * gSpec), alb, metal), dif = alb * (1. - metal); float a = max(rough * rough, .01), d = nh * nh * (a * a - 1.) + 1., D = a * a / (PI * d * d), g = .5 / max(mix(2. * l * nv, l + nv, a), 1e-4); vec3 F = f0 + (1. - f0) * pow(1. - vh, 5.);
+  vec3 f0 = mix(vec3(.04 * gSpec), alb, metal), dif = alb * (1. - metal); float a = max(rough * rough, .01), d = nh * nh * (a * a - 1.) + 1., D = a * a / (PI * d * d), g = .5 / max(mix(2. * l * nv, l + nv, a), 1e-4); vec3 F = f0 + (1. - f0) * pow(1. - vh, 5.) * gSpec;
   vec3 c = (dif + min(D * g, 40.) * F * PI) * l * sh * uSunCol * mix(1., ao, .35);
   c += (skyLight(n) + fires(n)) * dif * ao; vec3 r = reflect(-v, n); vec3 Fa = f0 + (max(vec3(1. - rough), f0) - f0) * pow(1. - nv, 5.); float so = clamp(pow(nv + ao, rough * 4. + .3) - 1. + ao, 0., 1.);
   c += (rough > .9 ? skyLight(r) : mix(skyMap(normalize(mix(r, n, rough * rough)), rough * 5.), skyLight(r), rough * rough)) * Fa * so * mix(.55, 1., sh); return c;

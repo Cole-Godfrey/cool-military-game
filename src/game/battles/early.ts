@@ -154,7 +154,7 @@ export const naseby: Battle = {
 export const vienna: Battle = {
   id: 'vienna', name: 'Vienna', date: '12 September 1683', day: [9, 12], year: 1683, place: 'Kahlenberg, above Vienna', era: 'Great Turkish War', men: 70,
   field: {
-    size: 500, geo: [48.262, 16.325, 135, 7], relief: 0.4, biome: 'meadow', sky: 'afternoon', hours: [16, 18.2], skies: [{ h: 16, sky: 'afternoon' }, { h: 16.9, sky: 'afternoon' }, { h: 18.1, sky: 'sunset', k: 0.9 }], wind: 0.6, forest: 0.5, forestKind: ['oak', 'beech', 'autumn'], bushes: 3, rocks: 0.6,
+    size: 500, geo: [48.262, 16.325, 135, 7], relief: 0.4, biome: 'meadow', earthy: true, sky: 'afternoon', hours: [16, 18.2], skies: [{ h: 16, sky: 'afternoon' }, { h: 16.9, sky: 'afternoon' }, { h: 18.1, sky: 'sunset', k: 0.9 }], wind: 0.6, forest: 0.5, forestKind: ['oak', 'beech', 'autumn'], bushes: 3, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 120], r: 190, k: 0.85 }, { t: 'tilt', dir: 180, from: -40, to: 250, h: 34 }],
     paint: [
       { t: 'crop', poly: [[-200, -40], [-60, -44], [-56, 26], [-206, 30]], crop: 'scrub' }, { t: 'crop', poly: [[60, -40], [150, -44], [156, 20], [64, 24]], crop: 'scrub' }, { t: 'wall', pts: [[-200, 34], [-120, 32], [-58, 30]] }, { t: 'wall', pts: [[62, 28], [110, 26], [156, 24]] }, { t: 'road', pts: [[30, -250], [10, -120], [-10, 20], [0, 250]], w: 6 }, { t: 'river', pts: [[210, -250], [196, -90], [206, 60], [200, 250]], w: 14, d: 2 },
@@ -539,7 +539,7 @@ export const pyramids: Battle = {
 export const austerlitz: Battle = {
   id: 'austerlitz', name: 'Austerlitz', date: '2 December 1805', day: [12, 2], year: 1805, place: 'Pratzen Heights, Moravia', era: 'Napoleonic Wars', men: 40,
   field: {
-    size: 480, geo: [49.128, 16.765, 120, 7], relief: 0.4, biome: 'autumn', sky: 'sunrise', hours: [8.2, 11], skies: [{ h: 8.2, sky: 'sunrise', haze: 5 }, { h: 9.4, sky: 'sunrise', haze: 1.5 }], wind: 0.2, haze: 1.7, forest: 0.15, forestKind: ['bare'], bushes: 1.5, rocks: 0.1,
+    size: 480, geo: [49.128, 16.765, 120, 7], relief: 0.4, biome: 'autumn', earthy: true, sky: 'sunrise', hours: [8.2, 11], skies: [{ h: 8.2, sky: 'sunrise', haze: 5 }, { h: 9.4, sky: 'sunrise', haze: 1.5 }], wind: 0.2, haze: 1.7, forest: 0.15, forestKind: ['bare'], bushes: 1.5, rocks: 0.1,
     edits: [{ t: 'level', at: [0, -40], r: 230, k: 0.7 }, { t: 'hill', at: [10, 80], r: 150, rz: 110, h: 20, flat: 0.35 }],
     paint: [
       { t: 'river', pts: [[-240, -120], [-110, -128], [0, -122], [120, -130], [240, -120]], w: 6, d: 0.9, shallow: true }, { t: 'crop', poly: [[-190, -90], [-40, -94], [-36, -20], [-196, -16]], crop: 'plough' }, { t: 'crop', poly: [[20, -94], [170, -90], [174, -14], [26, -20]], crop: 'stubble' }, { t: 'crop', poly: [[-90, 50], [80, 46], [90, 120], [-96, 126]], crop: 'bare' }, { t: 'road', pts: [[-20, -240], [-14, -120], [4, 20], [20, 240]], w: 5 },
