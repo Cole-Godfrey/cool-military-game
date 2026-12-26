@@ -14,7 +14,7 @@ export function Help() {
       <ul class="help">
         <li><h3>One battle a day</h3><p>Everyone gets the same field, the same armies and the same task. The same line always fights the same way, so if you lose, change something.</p></li>
         <li><h3>Draw up your line</h3><p>Drag a unit to move it. The handle in front turns it, the ones on its flanks make it wider or narrower. It has to stay inside the dashed ground.</p></li>
-        <li><h3>Give orders</h3><p>Tell each unit what to do, when to move off, and which way to go. Nobody shoots through their own men, so keep the ground in front of your guns clear. Once the battle starts you can only watch.</p></li>
+        <li><h3>Give orders</h3><p>Tell each unit what to do, when to move off, and which way to go. Nobody shoots through their own men, so keep the ground in front of your guns clear. Once the battle starts you can only watch. While nobody moves or shoots, the clock runs faster.</p></li>
         <li><h3>Think about nerve</h3><p>Armies break long before they are wiped out. Being hit from the side or behind, seeing friends run, or losing a commander will all do it.</p></li>
       </ul>
       <table class="keys touch"><tbody><tr><th scope="row">Look around</th><td>Drag the ground</td></tr><tr><th scope="row">Turn the camera</th><td>Twist two fingers</td></tr><tr><th scope="row">Zoom</th><td>Pinch</td></tr><tr><th scope="row">Move a unit</th><td>Tap it, then drag it</td></tr></tbody></table>

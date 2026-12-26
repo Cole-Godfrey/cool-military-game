@@ -64,17 +64,17 @@ export const hastings: Battle = {
     {
       name: 'Normandy', short: 'Normans', color: '#345a9c', flag: 'normandy', music: 'medieval',
       units: [
-        mine('will', 'Duke William\'s knights', 'normancav', 110, 0, -96, 28, { leader: { name: 'William', look: 'william' }, note: 'He put his mail on back to front this morning and called it lucky.' }), mine('k1', 'Norman knights', 'normancav', 100, -56, -96, 25), mine('bret', 'Breton knights', 'normancav', 90, 60, -96, 23),
-        mine('ft1', 'Breton foot', 'norman', 140, 52, -66, 28), mine('ft2', 'Norman foot', 'norman', 140, 0, -66, 28), mine('ft3', 'Franco-Flemish foot', 'norman', 140, -52, -66, 28), mine('ar1', 'Archers of Évreux', 'normanbow', 90, 26, -42, 36), mine('ar2', 'Archers of Louviers', 'normanbow', 90, -26, -42, 36),
+        mine('will', 'Duke William\'s knights', 'normancav', 110, 0, -66, 28, { leader: { name: 'William', look: 'william' }, note: 'He put his mail on back to front this morning and called it lucky.' }), mine('k1', 'Norman knights', 'normancav', 100, -56, -56, 25), mine('bret', 'Breton knights', 'normancav', 90, 60, -56, 23),
+        mine('ft1', 'Breton foot', 'norman', 140, 52, -26, 28), mine('ft2', 'Norman foot', 'norman', 140, 0, -26, 28), mine('ft3', 'Franco-Flemish foot', 'norman', 140, -52, -26, 28), mine('ar1', 'Archers of Évreux', 'normanbow', 90, 26, 0, 36), mine('ar2', 'Archers of Louviers', 'normanbow', 90, -26, 0, 36),
       ],
       play: {
-        who: 'William, Duke of Normandy', goal: { kind: 'kill', unit: 'har' }, time: 270,
+        who: 'William, Duke of Normandy', goal: { kind: 'kill', unit: 'har' }, time: 230,
         task: 'Kill King Harold before dark.',
         brief: 'The English are packed along the ridge above you, shield against shield, with woods on both sides. Harold stands in the middle under his banner. His best men carry axes that can go through a horse. You have archers and knights and he has neither, but everything you own has to go uphill.',
         tip: 'Tired men behind battered shields break. Arrows first, then foot, then horse, and never all of it at once.',
-        zone: [[-150, -170, 150, -24]],
+        zone: [[-150, -150, 150, 14]],
         start: { will: plan(hold()), k1: plan(hold()), bret: plan(hold()), ft1: plan(hold()), ft2: plan(hold()), ft3: plan(hold()), ar1: plan(hold()), ar2: plan(hold()) },
-        best: { ar1: plan(advance(start, [20, 8]), 20, -36, 36), ar2: plan(advance(start, [-20, 8]), -20, -36, 36), ft1: plan(advance(at(46)), 44, -60, 28), ft2: plan(advance(at(46)), 0, -60, 28), ft3: plan(advance(at(46)), -44, -60, 28), bret: plan(charge(at(110)), 60, -84, 18), k1: plan(charge(at(110)), -60, -84, 18), will: plan(charge(at(130)), 0, -96, 22) },
+        best: { ar1: plan(advance(start, [21, 12]), 21, 4, 36), ar2: plan(advance(start, [-21, 12]), -21, 4, 36), ft1: plan(advance(at(9)), 44, -22, 28), ft2: plan(advance(at(6)), 0, -22, 28), ft3: plan(advance(at(9)), -44, -22, 28), bret: plan(charge(at(60)), 60, -48, 18), k1: plan(charge(at(60)), -60, -48, 18), will: plan(charge(at(82)), 0, -62, 22) },
       },
     },
     {
@@ -84,12 +84,12 @@ export const hastings: Battle = {
         theirs('fy1', 'Fyrd of Kent', 'fyrd', 140, -28, 66, 26, shaped(hold(start), 'wall')), theirs('fy2', 'Fyrd of London', 'fyrd', 140, 28, 66, 26, shaped(hold(start), 'wall')), theirs('fy3', 'Fyrd of Sussex', 'fyrd', 140, -58, 70, 26, shaped(hold(start), 'wall')), theirs('fy4', 'Fyrd of Hampshire', 'fyrd', 140, 58, 70, 26, shaped(hold(start), 'wall'), charge(once('bret', 'breaks'))), theirs('fy5', 'Fyrd of the shires', 'fyrd', 130, -90, 78, 24, shaped(hold(start), 'wall')),
       ],
       play: {
-        who: 'Harold Godwinson, King of England', goal: { kind: 'hold', zone: [0, 70, 40], t: 250 }, time: 252, rules: [{ kind: 'keep', unit: 'har' }],
+        who: 'Harold Godwinson, King of England', goal: { kind: 'hold', zone: [0, 70, 40], t: 200 }, time: 202, rules: [{ kind: 'keep', unit: 'har' }],
         task: 'Hold the ridge until dark, and live.',
         brief: 'Three weeks ago you destroyed a Viking army in the north. Then you walked back, and now there is a second invasion. If you still hold this hill at nightfall, more men will arrive and William will have the sea behind him. The fyrd will want to chase anyone who runs. Do not let them.',
         tip: 'Close up, deep, on the crest. Cavalry can only come up the front if the woods guard your ends.',
-        zone: [[-126, 20, 126, 130]],
-        start: { har: plan(hold(), 0, 30, 36), gyr: plan(hold(), 44, 30, 32), fy1: plan(hold(), -42, 30, 40), fy2: plan(hold(), 88, 30, 35), fy3: plan(hold(), -84, 30, 35), fy4: plan(hold(), 40, 60, 40), fy5: plan(hold(), -40, 60, 40) },
+        zone: [[-126, 38, 126, 130]],
+        start: { har: plan(hold(), 0, 44, 36), gyr: plan(hold(), 44, 44, 32), fy1: plan(hold(), -42, 44, 40), fy2: plan(hold(), 88, 44, 35), fy3: plan(hold(), -84, 44, 35), fy4: plan(hold(), 40, 72, 40), fy5: plan(hold(), -40, 72, 40) },
         best: { har: plan(shaped(hold(), 'wall'), 0, 74, 24), gyr: plan(hold(), 0, 90, 24), fy1: plan(shaped(hold(), 'wall'), -26, 72, 24), fy2: plan(shaped(hold(), 'wall'), 26, 72, 24), fy3: plan(shaped(hold(), 'wall'), -52, 74, 22), fy4: plan(shaped(hold(), 'wall'), 52, 74, 22), fy5: plan(hold(), 30, 94, 30) },
       },
     },

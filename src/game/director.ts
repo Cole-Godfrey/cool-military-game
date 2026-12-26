@@ -25,6 +25,11 @@ export class Director {
     for (const [px, pz, r] of f.posts) { if (r < 0.7) continue; const k = Math.max(0, Math.min(0.8, ((px - x) * ex + (pz - z) * ez) / (el * el))); if (Math.hypot(x + ex * k - px, z + ez * k - pz) < r + 0.5 && y + (ty - y) * k < H(px, pz) + 2.8) return false; } // tents and wagons
     if (trees) for (const q of f.trees) { const dx = v.x - x, dz = v.z - z, k = Math.max(0, Math.min(0.85, ((q.x - x) * dx + (q.z - z) * dz) / (dx * dx + dz * dz))); const d = Math.hypot(x + dx * k - q.x, z + dz * k - q.z) / q.s; if (d > 4.4) continue; const h = (y + (ty - y) * k - H(q.x, q.z)) / q.s; if (/bush|hedge|scrub/.test(q.kind) ? h < 3 && d < 2 : h > 3.2 ? h < 13 : d < 1.3) return false; } return true; // a tree is a trunk with a wide crown from about three metres up
   }
+  // somebody's back right in front of the lens
+  private crowded(v: View): boolean {
+    const A = this.s.world.army, H = this.s.world.height, [x, y, z] = eye(v, H), up = y - H(x, z), l = Math.hypot(v.x - x, v.z - z) || 1, fx = (v.x - x) / l, fz = (v.z - z) / l; if (up > 3.6) return false;
+    for (let i = 0; i < A.n; i++) { if (A.st[i] >= S.down || A.hpv[i] < 0) continue; const dx = A.x[i] - x, dz = A.z[i] - z; if (dx * dx + dz * dz > 14) continue; const k = dx * fx + dz * fz, h = A.hx[i] >= 0; if (up < (h ? 3.6 : 2.5) && k > 0 && k < (h ? 3.7 : 3.1) && Math.abs(dx * fz - dz * fx) < (h ? 1.1 : 0.5) + k * 0.6) return true; } return false;
+  }
   // look for the spot with the most soldiers in front of it, ours close by and theirs behind them
   private base: { u: UnitView; off: number } | null = null; private wide: View | null = null; private key = ''; snap = false; // snap: the panels have just appeared, so jump
   private scout() {
@@ -50,7 +55,7 @@ export class Director {
   update(dt: number) {
     const L = ui.units.value, live = L.filter(u => !u.gone && !u.waiting), rig = this.s.rig; if (!live.length) return; const cool = Math.exp(-dt / 3); for (let i = 0; i < this.heat.length; i++) this.heat[i] *= cool;
     if (ui.cam.value === 'follow') { const u = L.find(q => q.id === ui.sel.value) ?? live.find(q => q.mine); if (!u || u.gone) { ui.cam.value = 'free'; return; } if (this.after !== u.id) { this.after = u.id; if (rig.want.dist > 62) rig.set({ dist: 30 + u.hw * 0.9 + u.hd, pitch: 0.34 }); } rig.stiff = 3; rig.set({ x: u.x + Math.sin(u.yaw) * u.hd, z: u.z + Math.cos(u.yaw) * u.hd, lift: 0 }); if ((this.look4 -= dt) < 0) { this.look4 = 0.2; rig.raise = this.over(rig.want); } return; } this.after = '';
-    const q = this.shot; if (!q || (q.t += dt) > q.for || L[q.u].gone || (q.kind !== 'high' && L[q.u].broken && q.t > 3)) { this.cut(live); return; } rig.stiff = 3; rig.set(this.frame(q, q.t / q.for));
+    const q = this.shot; if (!q || (q.t += dt) > q.for || L[q.u].gone || (q.kind !== 'high' && L[q.u].broken && q.t > 3)) { this.cut(live); return; } if ((this.look4 -= dt) < 0) { this.look4 = 0.25; if (q.t > 2 && this.crowded(rig.now)) { this.cut(live); return; } } rig.stiff = 3; rig.set(this.frame(q, q.t / q.for));
   }
   // when it is over, come down to whoever is left standing
   end(dt: number, won: boolean) {
@@ -77,7 +82,7 @@ export class Director {
       if (kind === 'side') q += busy ? 3 : -1; else if (kind === 'over') q += busy ? 1 : 1.5; else if (kind === 'face') q += u.moving && !busy ? 3 : -5; else if (kind === 'chase') q += (u.kind === 'horse' || u.kind === 'tank') && u.moving && !busy ? 4 : -7; else if (kind === 'high') q = 4 + (this.cuts % 5 === 0 ? 14 : -8);
       let m = -1; if (this.big(u) && kind !== 'high') { const A = this.s.world.army; let k = 0; for (let i = u.first; i < u.first + u.n; i++) if (A.st[i] < S.flee && this.r() * ++k < 1) m = i; if (m < 0) continue; }
       else if (kind !== 'high' && !crew) { const n = this.near(u, this.frame({ kind, u: u.i, side: 1, m }, 0)); q += n < 4 ? -12 : Math.min(3, n / 8); }
-      for (const side of [1, -1] as const) { const s = q + this.r() * 3; if (s <= best || !this.clear(this.frame({ kind, u: u.i, side, m }, 0), true, m) || !this.clear(this.frame({ kind, u: u.i, side, m }, 1), true, m)) continue; best = s; got = { kind, u: u.i, side, m, t: 0, for: (kind === 'high' ? 6.5 : 5) + this.r() * 2.5 }; }
+      for (const side of [1, -1] as const) { const s = q + this.r() * 3; if (s <= best || !this.clear(this.frame({ kind, u: u.i, side, m }, 0), true, m) || !this.clear(this.frame({ kind, u: u.i, side, m }, 1), true, m) || this.crowded(this.frame({ kind, u: u.i, side, m }, 0)) || this.crowded(this.frame({ kind, u: u.i, side, m }, 1))) continue; best = s; got = { kind, u: u.i, side, m, t: 0, for: (kind === 'high' ? 6.5 : 5) + this.r() * 2.5 }; }
     }
     this.cuts++; this.shot = got ?? { kind: 'high', u: live[0].i, side: 1, m: -1, t: 0, for: 5 }; const mine = ui.units.value[this.shot.u].mine; this.turns = mine === (this.turns > 0) ? this.turns + (mine ? 1 : -1) : mine ? 1 : -1; if (this.shot.kind !== 'high') this.seen.set(this.shot.u, (this.seen.get(this.shot.u) ?? 0) + 1); this.s.rig.set(this.frame(this.shot, 0), true);
   }

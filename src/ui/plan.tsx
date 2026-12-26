@@ -24,7 +24,7 @@ export function Plan() {
         <div class="tools">{ui.undo.value > 0 && <Btn class="icon" aria-label="Undo" title="Undo" onClick={() => session.value!.undo()}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3.500L3.500 8 8 12.500M3.500 8H12a4.500 4.500 0 0 1 0 9H7" stroke="currentColor" stroke-width="1.900" fill="none" /></svg></Btn>}<Btn onClick={() => { session.value!.clearPlan(); }}>Reset<span class="wide"> line</span></Btn><Btn onClick={() => (ui.phase.value = 'brief')}>Briefing</Btn><Btn class="wide" onClick={() => (sheet.value = 'help')}>Help</Btn><Mute c="wide" /></div>
       </div>
       <div class="dock" ref={dock}>
-        {sel ? <Card u={sel} /> : <p class="hint">Pick a unit to move it or change its orders. Drag the ground to look around.</p>}
+        {sel ? <Card u={sel} /> : <p class="hint">{session.value!.asleep() ? 'Everyone has orders to hold, so nobody will attack. Pick a unit and tell it to advance.' : 'Pick a unit to move it or change its orders. Drag the ground to look around.'}</p>}
         <div class="row">
           <div class="roster" ref={strip} role="group" aria-label="Your units">{units.map(u => { const s = session.value!.specOf(u.id); return <button type="button" key={u.id} aria-pressed={u.id === ui.sel.value} onClick={() => { const on = u.id !== ui.sel.value; ui.sel.value = on ? u.id : null; ui.route.value = false; }} onDblClick={() => session.value!.focus(u)}><Sym kind={u.kind} shot={u.shot} color={u.color} /><b>{u.name}</b><span>{u.waiting ? 'Arrives later' : short(s.orders)}</span></button>; })}</div>
           <Btn class="main" onClick={() => session.value!.begin()}>Start the battle</Btn>
