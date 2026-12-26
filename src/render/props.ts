@@ -8,6 +8,7 @@ import { HEAD, LIGHT, LIGHT_UNIFORMS, NOISE } from './glsl.ts';
 import { bridge, edge, house, MODELS } from './models.ts';
 import { LAYERS, Rand, Shape } from './shape.ts';
 import { TANK_KEYS, tankShape } from './tanks.ts';
+import { asset } from '../shared/asset.ts';
 
 const VS = (inst: boolean, depth: boolean, run = false) => `${HEAD}
 in vec3 position, aN, aC; in vec2 uv; in vec4 aM; ${inst ? 'in vec4 iA, iB, iC; in vec4 iD;' : ''} ${run ? 'in vec3 aP;' : ''} uniform mat4 uVP; ${depth ? '' : 'out vec3 vW, vN, vC; out vec2 vUv; flat out float vL; out vec4 vM;'}
@@ -26,7 +27,7 @@ export class Mats {
   constructor(private shared: Shared) {}
   async load(used: number[]) {
     const S = 512, n = Math.max(1, used.length), A = new Uint8Array(S * S * 4 * n), B = new Uint8Array(S * S * 4 * n); used.forEach((l, i) => this.index.set(l, i));
-    await Promise.all(used.map(async (l, k) => { const bmp = await createImageBitmap(await (await fetch(`/assets/mat/${LAYERS[l]}.avif`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), cv = new OffscreenCanvas(S, S * 3), cx = cv.getContext('2d', { willReadFrequently: true })!; cx.drawImage(bmp, 0, 0); bmp.close(); const d = cx.getImageData(0, 0, S, S * 3).data, o = S * S * 4 * k, N = S * S * 4; for (let i = 0; i < N; i += 4) { A[o + i] = d[i]; A[o + i + 1] = d[i + 1]; A[o + i + 2] = d[i + 2]; A[o + i + 3] = d[N + i + 2]; B[o + i] = d[N + i]; B[o + i + 1] = d[N + i + 1]; B[o + i + 2] = d[N * 2 + i + 1]; B[o + i + 3] = d[N * 2 + i]; } }));
+    await Promise.all(used.map(async (l, k) => { const bmp = await createImageBitmap(await (await fetch(asset(`mat/${LAYERS[l]}.avif`))).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), cv = new OffscreenCanvas(S, S * 3), cx = cv.getContext('2d', { willReadFrequently: true })!; cx.drawImage(bmp, 0, 0); bmp.close(); const d = cx.getImageData(0, 0, S, S * 3).data, o = S * S * 4 * k, N = S * S * 4; for (let i = 0; i < N; i += 4) { A[o + i] = d[i]; A[o + i + 1] = d[i + 1]; A[o + i + 2] = d[i + 2]; A[o + i + 3] = d[N + i + 2]; B[o + i] = d[N + i]; B[o + i + 1] = d[N + i + 1]; B[o + i + 2] = d[N * 2 + i + 1]; B[o + i + 3] = d[N * 2 + i]; } }));
     const mk = (d: Uint8Array, srgb: boolean) => { const t = new THREE.DataArrayTexture(d, S, S, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; }; this.a = mk(A, true); this.b = mk(B, false);
     const u = { ...this.shared, uMa: { value: this.a }, uMb: { value: this.b }, uWet: { value: this.wet } }, mat = (inst: boolean, run = false) => raw({ vertexShader: VS(inst, false, run), fragmentShader: FS, uniforms: u, side: THREE.DoubleSide }), dep = (inst: boolean, run = false) => raw({ vertexShader: VS(inst, true, run), fragmentShader: `${HEAD} out vec4 o; void main(){ o = vec4(1.); }`, uniforms: this.shared, side: THREE.DoubleSide, colorWrite: false }); this.solid = mat(false); this.shadow = dep(false); this.isolid = mat(true); this.ishadow = dep(true); this.tsolid = mat(true, true); this.tshadow = dep(true, true);
   }

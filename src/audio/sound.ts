@@ -8,12 +8,13 @@ import { E, ESTRIDE, U, USTATE } from '../sim/sim.ts';
 import type { Tick } from '../sim/worker.ts';
 import INDEX from './index.json';
 import MUSIC from './music.json';
+import { asset } from '../shared/asset.ts';
 
 type Span = [number, number];
 type Bank = 'field' | 'powder';
 const HITS = new Map<string, { bank: Bank; at: Span[] }>(), LOOPS = new Map<string, { bank: Bank; at: Span }>();
 for (const [bank, g] of Object.entries(INDEX) as unknown as [Bank, { hits: Record<string, Span[]>; loops: Record<string, Span> }][]) { for (const [k, at] of Object.entries(g.hits)) HITS.set(k, { bank, at }); for (const [k, at] of Object.entries(g.loops)) LOOPS.set(k, { bank, at }); }
-const THEMES = MUSIC as unknown as Record<string, Record<'tune' | 'call' | 'win' | 'lose', Span>>, url = (n: string) => `/assets/snd/${n}.m4a`;
+const THEMES = MUSIC as unknown as Record<string, Record<'tune' | 'call' | 'win' | 'lose', Span>>, url = (n: string) => asset(`snd/${n}.m4a`);
 
 // ---------- one audio output for the whole page. browsers only allow it after a click or a key
 let ctx: AudioContext | null = null, sfx: GainNode, beds: GainNode, tunes: GainNode, onWake: (() => void) | null = null;

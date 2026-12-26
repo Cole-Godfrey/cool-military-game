@@ -4,6 +4,7 @@ import type { Turn } from '../world/field.ts';
 import { sunAt } from '../world/sun.ts';
 import type { Shared } from './crowd.ts';
 import { GROUND, HEAD, LIGHT, LIGHT_UNIFORMS, NOISE } from './glsl.ts';
+import { asset } from '../shared/asset.ts';
 
 const raw = (o: THREE.ShaderMaterialParameters) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, ...o }), CAM = new THREE.Camera(), DEG = Math.PI / 180;
 const full = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 3, -1, -1, 3], 2)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); return g; }, FULL_VS = `${HEAD} in vec2 position; out vec2 v; void main(){ v = position * .5 + .5; gl_Position = vec4(position, 0., 1.); }`;
@@ -40,8 +41,8 @@ export class Sky {
   }
   // spot is missing on the preview pages, where the sun stays put: clockwise from straight ahead, in degrees
   async load(r: THREE.WebGLRenderer, bounce: number[], haze: number, turns: Turn[], spot?: Spot, still = 140) {
-    const all: Record<string, SkyInfo> = await (await fetch('/assets/sky/index.json')).json(), pics: Record<string, Promise<THREE.Texture>> = {}, turned: Record<string, number> = {}, sh = this.shared; this.r = r; this.bounce = bounce; this.at = this.drawn = -1; this.spot = spot;
-    const pic = async (name: string) => { const bmp = await createImageBitmap(await (await fetch(`/assets/sky/${name}.avif`)).blob(), { colorSpaceConversion: 'none' }), t = new THREE.Texture(bmp as any); t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.flipY = false; t.needsUpdate = true; return t; };
+    const all: Record<string, SkyInfo> = await (await fetch(asset('sky/index.json'))).json(), pics: Record<string, Promise<THREE.Texture>> = {}, turned: Record<string, number> = {}, sh = this.shared; this.r = r; this.bounce = bounce; this.at = this.drawn = -1; this.spot = spot;
+    const pic = async (name: string) => { const bmp = await createImageBitmap(await (await fetch(asset(`sky/${name}.avif`))).blob(), { colorSpaceConversion: 'none' }), t = new THREE.Texture(bmp as any); t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.flipY = false; t.needsUpdate = true; return t; };
     this.still = [still * DEG, Math.asin(all[turns[0].sky].sun[1])]; const texs = await Promise.all(turns.map(q => (pics[q.sky] ??= pic(q.sky))));
     this.looks = turns.map((q, n): Look => {
       const k = all[q.sky], [az, el] = q.moon ? this.moonlight(q.moon) : this.where(q.h), sun = k.sunCol[0] < 0.1 ? [0.3, 0.27, 0.22] : k.sunCol, sky = lum(k.sh[0]) + lum(k.sh[1]), sl = lum(sun); let g = 1, sk = 1; if (k.disc && sl > sky * 5) { g = 1 / (sky * (5 * Math.max(Math.sin(el), 0.25) + 1)); sk = (sky * g * 5) / sl; } // a very bright sun is held back, as a camera would

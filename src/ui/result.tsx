@@ -14,7 +14,7 @@ async function copy(text: string) { try { await navigator.clipboard.writeText(te
 
 export function Result() {
   const o = ui.out.value, box = useCover<HTMLElement>('left'); if (!o) return null; const b = ui.battle.value, me = b.sides[ui.me.value], foe = b.sides.find((s, i) => i !== ui.me.value && s.play) ?? b.sides.find((_, i) => i !== ui.me.value)!, day = ui.day.value, now = day === today.value, s = stats(), P = play(), n = o.rec.tries.length, known = o.rec.won > 0 || n >= 3 || o.replay, [said, say] = useState('');
-  const share = async () => { const url = location.origin + (day && !now ? `/?day=${day}` : '/'), text = shareText(day, b.name, me.short, o.rec, url); try { if (navigator.share && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) { await navigator.share({ text }); return; } say((await copy(text)) ? 'Copied' : 'Could not copy'); } catch { say(''); return; } setTimeout(() => say(''), 1800); };
+  const share = async () => { const url = location.origin + location.pathname + (day && !now ? `?day=${day}` : ''), text = shareText(day, b.name, me.short, o.rec, url); try { if (navigator.share && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) { await navigator.share({ text }); return; } say((await copy(text)) ? 'Copied' : 'Could not copy'); } catch { say(''); return; } setTimeout(() => say(''), 1800); };
   return (
     <main class={`panel result ${o.won ? 'won' : 'lost'}`} ref={box}>
       <h1 class="title" style={{ '--len': 7 }}>{o.replay ? 'As it was' : o.won ? 'Victory' : 'Defeat'}</h1>

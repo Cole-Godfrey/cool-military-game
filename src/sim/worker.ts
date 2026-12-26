@@ -7,7 +7,7 @@ import type { Field } from '../world/field.ts';
 import type { Ground } from './ground.ts';
 import { GSTATE, type Sim, SNAP, USTATE } from './sim.ts';
 
-export type ToWorker = { t: 'field'; id: string } | { t: 'start'; me: number; plan: Plan; seed: number; run: number } | { t: 'run'; ticks: number; run: number; back: Float32Array[] };
+export type ToWorker = { t: 'field'; id: string; land: string } | { t: 'start'; me: number; plan: Plan; seed: number; run: number } | { t: 'run'; ticks: number; run: number; back: Float32Array[] };
 export interface Tick { tick: number; snap: Float32Array; ev: Float32Array; units: Float32Array; guns: Float32Array; done: number; reason: string; progress: number; exited: number }
 export type FromWorker = { t: 'field'; field: Field } | { t: 'ticks'; run: number; list: Tick[] } | { t: 'error'; why: string };
 
@@ -17,7 +17,7 @@ function shot(s: Sim): Tick { const snap = buf(s.n * SNAP), units = buf(s.units.
 self.onmessage = async (e: MessageEvent<ToWorker>) => {
   const m = e.data; try {
     if (m.t === 'field') {
-      battle = BATTLES.find(b => b.id === m.id)!; let land = null; const r = await fetch(`/assets/land/${m.id}.bin`); if (r.ok && !(r.headers.get('content-type') ?? '').includes('html')) { const { meta, a } = await unpackz(await r.arrayBuffer()); land = { ...meta, ...a }; }
+      battle = BATTLES.find(b => b.id === m.id)!; let land = null; const r = await fetch(m.land); if (r.ok && !(r.headers.get('content-type') ?? '').includes('html')) { const { meta, a } = await unpackz(await r.arrayBuffer()); land = { ...meta, ...a }; }
       const f = fieldOf(battle, land); ground = groundOf(f); post({ t: 'field', field: f }, [f.h.buffer, f.far.buffer, f.splat.buffer, f.grass.buffer]);
     } else if (m.t === 'start') { run = m.run; sim = newSim(battle, m.me, m.plan, ground!, m.seed); }
     else if (sim && m.run === run) { for (const b of m.back) if (spare.length < 24) spare.push(b); const list: Tick[] = [], tr: Transferable[] = []; for (let k = 0; k < m.ticks; k++) { sim.step(); const q = shot(sim); list.push(q); tr.push(q.snap.buffer, q.ev.buffer, q.units.buffer, q.guns.buffer); } post({ t: 'ticks', run, list }, tr); }

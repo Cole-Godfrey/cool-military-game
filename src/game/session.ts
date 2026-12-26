@@ -17,6 +17,7 @@ import { Director } from './director.ts';
 import { fits } from './fit.ts';
 import { applyPlan, groundOf, hash, newSim, sidesFor } from './setup.ts';
 import { TROOPS } from './troops.ts';
+import { asset } from '../shared/asset.ts';
 
 export type Phase = 'load' | 'brief' | 'plan' | 'fight' | 'over';
 export interface UnitView { i: number; id: string; name: string; what: string; kind: Kind; shot: boolean; side: number; mine: boolean; color: string; n: number; alive: number; ready: number; kills: number; lost: number; mor: number; broken: boolean; gone: boolean; waiting: boolean; arrive?: number; moving: boolean; charging: boolean; boss: boolean; leader?: string; note?: string; fixed: boolean; x: number; z: number; yaw: number; hw: number; hd: number; ammo: number; contact: number; first: number }
@@ -48,7 +49,7 @@ export class Session {
   private opened = dayNo();
   async open(p: Pick, day: number | null) {
     this.opened = dayNo(); const b = BATTLES.find(q => q.id === p.battle)!, rec = recOf(day, p); batch(() => { ui.phase.value = 'load'; ui.load.value = 0; ui.battle.value = b; ui.me.value = p.side; ui.day.value = day; ui.sel.value = null; ui.plan.value = rec.plan ?? {}; ui.undo.value = 0; ui.out.value = null; ui.shown.value = false; ui.replay.value = false; ui.error.value = ''; });
-    this.worker = new Worker(new URL('../sim/worker.ts', import.meta.url), { type: 'module' }); const fieldReady = new Promise<Field>((ok, no) => { this.worker.onmessage = (e: MessageEvent<FromWorker>) => { const m = e.data; if (m.t === 'field') ok(m.field); else if (m.t === 'error') { no(new Error(m.why)); this.fail(m.why); } else this.take(m.run, m.list); }; this.worker.onerror = e => no(new Error(e.message)); }); this.send({ t: 'field', id: b.id }); this.field = await fieldReady; if (this.dead) return; ui.load.value = 0.1;
+    this.worker = new Worker(new URL('../sim/worker.ts', import.meta.url), { type: 'module' }); const fieldReady = new Promise<Field>((ok, no) => { this.worker.onmessage = (e: MessageEvent<FromWorker>) => { const m = e.data; if (m.t === 'field') ok(m.field); else if (m.t === 'error') { no(new Error(m.why)); this.fail(m.why); } else this.take(m.run, m.list); }; this.worker.onerror = e => no(new Error(e.message)); }); this.send({ t: 'field', id: b.id, land: asset(`land/${b.id}.bin`) }); this.field = await fieldReady; if (this.dead) return; ui.load.value = 0.1;
     this.ground = groundOf(this.field); this.sides = sidesFor(b, p.side, {}); let first = 0; this.specs = this.sides.flatMap((s, side) => s.units.map(spec => { const n = spec.men + (spec.leader ? 1 : 0), o = { spec, side, first, n }; first += n; return o; }));
     this.world = new World(this.canvas, b, this.field, this.quality()); this.fit(); await this.world.load(this.sides, f => (ui.load.value = 0.1 + f * 0.9)); if (this.dead) return this.close();
     this.marks = new Marks(this.world.frame, this.world.height); this.rig = new Rig(this.world.frame.cam, this.world.height, b.field.size / 2 - 4); this.director = new Director(this); this.preview(); this.director.brief(0); this.centre(1); this.rig.update(1); this.world.update(1, 0); this.world.draw(0.016); ui.phase.value = 'brief'; this.onPhase?.('brief'); this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.canvas); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); void this.world.finish(() => this.dead);
@@ -106,7 +107,7 @@ export class Session {
   private advance(dt: number) {
     this.acc += dt * HZ; let last: Tick | null = null; while (this.acc >= 1) { const q = this.queue.shift(); if (!q) { this.acc = 0.999; break; } this.acc -= 1; const w = this.world; w.army.push(q.snap, q.tick); w.guns.set(q.guns, false); w.fx.now = w.time; w.events(q.ev); this.onEvents?.(q.ev, q); this.director.note(q.ev); for (let i = 0; i < q.ev.length; i += ESTRIDE) if (q.ev[i] === E.boom) this.rig.jolt(q.ev[i + 1], q.ev[i + 3], q.ev[i + 4]); this.tell(q); if (last) this.back.push(last.units); last = q; this.back.push(q.snap, q.guns); if (q.done && !this.overAt) this.finish(q); }
     const want = Math.ceil(ui.speed.value * HZ * 0.22) + 5, have = this.queue.length + this.flying; if (have < want && !(this.overAt && this.queue.length > 60)) this.ask(Math.min(24, want - have + 2));
-    if (last) { this.exited = last.exited; const now = performance.now(); if (now - this.uiT > 120 || last.done) { this.uiT = now; batch(() => { this.views(last!.units); ui.time.value = last!.tick / HZ; ui.progress.value = last!.progress; }); } this.back.push(last.units); }
+    if (last) { this.exited = last.exited; const now = performance.now(); if (now - this.uiT > 120) { this.uiT = now; batch(() => { this.views(last!.units); ui.time.value = (last!.done || last!.tick) / HZ; ui.progress.value = last!.progress; }); } this.back.push(last.units); }
   }
   // short news from the field, worded so that it fits any unit's name
   private tell(q: Tick) {

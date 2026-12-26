@@ -4,16 +4,16 @@ import type { Field } from '../world/field.ts';
 import { BIOMES, type Biome } from './biomes.ts';
 import type { Shared } from './crowd.ts';
 import { GROUND, HEAD, LIGHT, LIGHT_UNIFORMS, NOISE } from './glsl.ts';
+import { asset } from '../shared/asset.ts';
 
 export const lin = (hex: string) => new THREE.Color().setStyle(hex, THREE.SRGBColorSpace);
 const raw = (o: THREE.ShaderMaterialParameters) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, ...o });
-const ground = '/assets/ground/';
 
 // ---------- scanned ground, five layers deep
 export async function groundTextures(b: Biome, aniso: number): Promise<[THREE.DataArrayTexture, THREE.DataArrayTexture, number[][]]> {
   const S = 1024, n = b.layers.length, mean: number[][] = [], G = Float32Array.from({ length: 256 }, (_, i) => lin(`rgb(${i},${i},${i})`).r), A = new Uint8Array(S * S * 4 * n), B = new Uint8Array(S * S * 4 * n);
   await Promise.all(b.layers.map(async (l, k) => {
-    const bmp = await createImageBitmap(await (await fetch(`${ground}${l}.avif`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), cv = new OffscreenCanvas(S, S * 3), cx = cv.getContext('2d', { willReadFrequently: true })!; cx.drawImage(bmp, 0, 0); bmp.close(); const d = cx.getImageData(0, 0, S, S * 3).data, o = S * S * 4 * k, N = S * S * 4;
+    const bmp = await createImageBitmap(await (await fetch(asset(`ground/${l}.avif`))).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), cv = new OffscreenCanvas(S, S * 3), cx = cv.getContext('2d', { willReadFrequently: true })!; cx.drawImage(bmp, 0, 0); bmp.close(); const d = cx.getImageData(0, 0, S, S * 3).data, o = S * S * 4 * k, N = S * S * 4;
     for (let i = 0; i < N; i += 4) { A[o + i] = d[i]; A[o + i + 1] = d[i + 1]; A[o + i + 2] = d[i + 2]; A[o + i + 3] = d[N + i + 2]; B[o + i] = d[N + i]; B[o + i + 1] = d[N + i + 1]; B[o + i + 2] = d[N * 2 + i + 1]; B[o + i + 3] = d[N * 2 + i]; }
     const m = [0, 0, 0]; let c = 0; for (let i = 0; i < N; i += 4 * 37) { m[0] += G[d[i]]; m[1] += G[d[i + 1]]; m[2] += G[d[i + 2]]; c++; } mean[k] = m.map(v => v / c);
   }));

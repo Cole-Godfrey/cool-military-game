@@ -5,6 +5,7 @@ import preact from '@preact/preset-vite';
 const { SITE, VERCEL_PROJECT_PRODUCTION_URL: vercel } = process.env, site = SITE ?? (vercel ? `https://${vercel}` : '');
 
 export default defineConfig({
+  base: './',
   plugins: [preact(), { name: 'site', transformIndexHtml: html => html.replaceAll('%SITE%', site) }],
   server: { port: 5173, strictPort: true, watch: { ignored: ['**/raw/**', '**/tmp/**'] } },
   worker: { format: 'es' },
