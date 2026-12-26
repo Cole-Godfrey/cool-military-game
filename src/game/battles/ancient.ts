@@ -4,7 +4,7 @@ import { advance, at, charge, hold, mine, near, once, plan, props, shaped, skirm
 export const thermopylae: Battle = {
   id: 'thermopylae', name: 'Thermopylae', date: 'August 480 BC', day: [8, 20], year: -480, place: 'The Hot Gates, Greece', era: 'Greek and Persian Wars', men: 8,
   field: {
-    size: 400, geo: [38.796, 22.536, 275, 3], relief: 0.15, biome: 'greece', sky: 'hot', hours: [14.5, 18.9], skies: [{ h: 14.5, sky: 'hot' }, { h: 17.6, sky: 'gold' }, { h: 18.9, sky: 'dusk', k: 0.5 }], wind: 0.6, forest: 0.3, forestKind: ['pine', 'olive'], bushes: 5, rocks: 6,
+    size: 400, geo: [38.796, 22.536, 275, 3], relief: 0.15, biome: 'greece', sky: 'hot', hours: [14.5, 18.9], skies: [{ h: 14.5, sky: 'hot' }, { h: 17.6, sky: 'gold' }, { h: 18.9, sky: 'dusk', k: 0.8 }], wind: 0.6, forest: 0.3, forestKind: ['pine', 'olive'], bushes: 5, rocks: 6,
     edits: [{ t: 'level', at: [0, 0], r: 280, k: 0.95 }, { t: 'cliff', pts: [[104, 210], [92, 130], [64, 74], [28, 34], [20, -8], [44, -56], [74, -120], [96, -210]], h: 52, w: 30 }, { t: 'hill', at: [30, -92], r: 24, h: 8 }],
     paint: [
       { t: 'sea', edge: 'e', at: 34, wob: 5 }, { t: 'road', pts: [[10, -210], [6, -110], [-6, -40], [-8, 20], [10, 90], [24, 210]], w: 5 }, { t: 'wall', pts: [[-33, -20], [-14, -19], [6, -21]], gaps: [[-12, -19, 4]] },

@@ -633,7 +633,7 @@ export const neworleans: Battle = {
 export const waterloo: Battle = {
   id: 'waterloo', name: 'Waterloo', date: '18 June 1815', day: [6, 18], year: 1815, place: 'Mont-Saint-Jean, Belgium', era: 'Napoleonic Wars', men: 55,
   field: {
-    size: 500, geo: [50.6785, 4.412, 195, 5.5], relief: 0.35, biome: 'green', sky: 'broken', hours: [16, 20.1], skies: [{ h: 16, sky: 'broken' }, { h: 18, sky: 'broken' }, { h: 19.3, sky: 'gold' }, { h: 20.1, sky: 'dusk', k: 0.75 }], wind: 0.5, forest: 0.25, forestKind: ['beech', 'oak'], bushes: 2, rocks: 0,
+    size: 500, geo: [50.6785, 4.412, 195, 5.5], relief: 0.35, biome: 'green', sky: 'broken', hours: [16, 20.1], skies: [{ h: 16, sky: 'broken' }, { h: 18, sky: 'broken' }, { h: 19.3, sky: 'gold' }, { h: 20.1, sky: 'dusk', k: 1 }], wind: 0.5, forest: 0.25, forestKind: ['beech', 'oak'], bushes: 2, rocks: 0,
     edits: [{ t: 'level', at: [0, 10], r: 250, k: 0.8 }, { t: 'ridge', pts: [[-220, -76], [-60, -70], [60, -68], [220, -78]], w: 56, h: 8 }, { t: 'ridge', pts: [[-220, 122], [0, 116], [220, 124]], w: 60, h: 7 }],
     paint: [
       { t: 'road', pts: [[16, -250], [12, -80], [8, 40], [0, 250]], w: 6 }, { t: 'road', pts: [[-250, -86], [-90, -78], [80, -76], [250, -86]], w: 4 }, { t: 'crop', poly: [[-90, -40], [-10, -44], [-14, 60], [-96, 66]], crop: 'wheat' }, { t: 'crop', poly: [[40, -40], [150, -44], [156, 60], [44, 66]], crop: 'wheat' }, { t: 'crop', poly: [[-60, 90], [-10, 86], [-12, 150], [-66, 154]], crop: 'stubble' }, { t: 'crop', poly: [[30, 90], [170, 94], [176, 160], [34, 156]], crop: 'plough' }, { t: 'mud', poly: [[-60, 30], [30, 26], [60, 60], [-50, 70]] },

@@ -153,7 +153,7 @@ export const isandlwana: Battle = {
 export const rorkesdrift: Battle = {
   id: 'rorkesdrift', name: 'Rorke\'s Drift', date: '22 January 1879', day: [1, 22], year: 1879, place: 'Buffalo River, Natal', era: 'Anglo-Zulu War', men: 1,
   field: {
-    size: 340, geo: [-28.358, 30.535, 330, 1.6], relief: 0.3, biome: 'africa', sky: 'evening', hours: [16.6, 29.3], skies: [{ h: 16.6, sky: 'evening' }, { h: 18, sky: 'evening' }, { h: 18.7, sky: 'dusk', k: 0.6 }, { h: 19.6, sky: 'nightfall', k: 1.4 }, { h: 20.6, sky: 'night', k: 1.9 }, { h: 27.4, sky: 'night', k: 1.9 }, { h: 29.3, sky: 'dawn', k: 0.6 }], wind: 0.3, forest: 0.08, forestKind: ['acacia'], bushes: 6, rocks: 3,
+    size: 340, geo: [-28.358, 30.535, 330, 1.6], relief: 0.3, biome: 'africa', sky: 'evening', hours: [16.6, 29.3], skies: [{ h: 16.6, sky: 'evening' }, { h: 18, sky: 'evening' }, { h: 18.7, sky: 'dusk', k: 0.85 }, { h: 19.6, sky: 'nightfall', k: 1.7 }, { h: 20.6, sky: 'night', k: 1.9 }, { h: 27.4, sky: 'night', k: 1.9 }, { h: 29.3, sky: 'dawn', k: 0.6 }], wind: 0.3, forest: 0.08, forestKind: ['acacia'], bushes: 6, rocks: 3,
     edits: [{ t: 'level', at: [0, 0], r: 170, k: 0.85 }, { t: 'hill', at: [10, -170], r: 90, h: 34, flat: 0.1 }, { t: 'tilt', dir: 180, from: -30, to: -18, h: 1.2 }],
     paint: [
       { t: 'house', at: [32, -2], w: 7, l: 18, h: 3, rot: 90, style: 'mission' }, { t: 'house', at: [-30, -6], w: 7, l: 20, h: 3.4, rot: 90, style: 'mission' }, { t: 'breastwork', pts: [[-20, 16], [44, 15]], style: 'mealie' }, { t: 'breastwork', pts: [[-20, -10], [24, -8]].reverse() as [number, number][], style: 'mealie' }, { t: 'breastwork', pts: [[-6, -9], [-7, 15]].reverse() as [number, number][], style: 'bags' }, { t: 'breastwork', pts: [[44, 15], [43, 2]], style: 'mealie' },
@@ -292,7 +292,7 @@ export const beersheba: Battle = {
 export const cambrai: Battle = {
   id: 'cambrai', name: 'Cambrai', date: '20 November 1917', day: [11, 20], year: 1917, place: 'Flesquières Ridge, France', era: 'First World War', men: 4,
   field: {
-    size: 520, geo: [50.085, 3.105, 20, 5], relief: 0.4, biome: 'autumn', sky: 'mist', hours: [8, 16.2], skies: [{ h: 8, sky: 'mist', k: 1.35 }, { h: 10, sky: 'mist' }, { h: 13, sky: 'mist' }, { h: 16.1, sky: 'dusk', k: 0.75 }], wind: 0.2, forest: 0.12, forestKind: ['bare', 'bare', 'autumn'], bushes: 3, rocks: 0,
+    size: 520, geo: [50.085, 3.105, 20, 5], relief: 0.4, biome: 'autumn', sky: 'mist', hours: [8, 16.2], skies: [{ h: 8, sky: 'mist', k: 1.35 }, { h: 10, sky: 'mist' }, { h: 13, sky: 'mist' }, { h: 16.1, sky: 'dusk', k: 1.15 }], wind: 0.2, forest: 0.12, forestKind: ['bare', 'bare', 'autumn'], bushes: 3, rocks: 0,
     edits: [{ t: 'level', at: [0, 0], r: 250, k: 0.8 }, { t: 'ridge', pts: [[-240, 110], [-60, 116], [70, 112], [240, 104]], w: 90, h: 9 }],
     paint: [
       { t: 'wire', pts: [[-190, 0], [-60, 4], [60, 0], [190, 4]] }, { t: 'wire', pts: [[-190, 8], [-60, 12], [60, 8], [190, 12]] }, { t: 'trench', pts: [[-190, 30], [-150, 24], [-110, 30], [-70, 24], [-30, 30], [10, 24], [50, 30], [90, 24], [130, 30], [180, 24]], w: 2.4 }, { t: 'trench', pts: [[-150, 86], [-110, 80], [-70, 86], [-30, 80], [10, 86], [50, 80], [90, 86], [140, 80]], w: 2.4 }, { t: 'wire', pts: [[-150, 68], [0, 64], [140, 68]], gaps: [[-40, 66, 8]] },
@@ -392,7 +392,7 @@ export const edsonsridge: Battle = {
 export const stalingrad: Battle = {
   id: 'stalingrad', name: 'Stalingrad', date: '15 September 1942', day: [9, 15], year: 1942, place: 'Stalingrad, on the Volga', era: 'Second World War', men: 5,
   field: {
-    size: 420, geo: [48.708, 44.52, 290, 3], relief: 0.4, biome: 'city', sky: 'ember', haze: 1.9, hours: [16.5, 19.3], skies: [{ h: 16.5, sky: 'ember' }, { h: 17.7, sky: 'ember' }, { h: 18.6, sky: 'nightfall', k: 1.3 }, { h: 19.3, sky: 'night', k: 1.9 }], wind: 0.5, weather: 'ash', forest: 0.02, forestKind: ['bare'], bushes: 0.4, rocks: 0.6,
+    size: 420, geo: [48.708, 44.52, 290, 3], relief: 0.4, biome: 'city', sky: 'ember', haze: 1.9, hours: [16.5, 19.3], skies: [{ h: 16.5, sky: 'ember' }, { h: 17.7, sky: 'ember' }, { h: 18.6, sky: 'nightfall', k: 1.6 }, { h: 19.3, sky: 'night', k: 2.3 }], wind: 0.5, weather: 'ash', forest: 0.02, forestKind: ['bare'], bushes: 0.4, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 20], r: 220, k: 0.85 }, { t: 'tilt', dir: 0, from: -150, to: -96, h: 9 }],
     paint: [
       { t: 'sea', edge: 's', at: 172, wob: 5, wide: 430 }, { t: 'road', pts: [[0, -150], [6, -60], [0, 40], [4, 300]], w: 9, paved: true }, { t: 'road', pts: [[-300, -20], [-60, -16], [60, -22], [300, -16]], w: 9, paved: true }, { t: 'road', pts: [[-300, 92], [0, 96], [300, 90]], w: 8, paved: true },

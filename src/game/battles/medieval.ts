@@ -4,7 +4,7 @@ import { advance, at, charge, hold, houses, mine, near, once, plan, props, shape
 export const tours: Battle = {
   id: 'tours', name: 'Tours', date: 'October 732', day: [10, 10], year: 732, place: 'Between Tours and Poitiers, France', era: 'Early Middle Ages', men: 15,
   field: {
-    size: 420, geo: [46.72, 0.5, 190, 5], relief: 0.35, biome: 'autumn', sky: 'frost', hours: [13, 17.5], skies: [{ h: 13, sky: 'frost' }, { h: 15.6, sky: 'frost' }, { h: 16.7, sky: 'sunset', k: 0.85 }, { h: 17.5, sky: 'nightfall', k: 1.4 }], wind: 0.4, forest: 0.6, forestKind: ['autumn', 'oak'], bushes: 3, rocks: 0.6,
+    size: 420, geo: [46.72, 0.5, 190, 5], relief: 0.35, biome: 'autumn', sky: 'frost', hours: [13, 17.5], skies: [{ h: 13, sky: 'frost' }, { h: 15.6, sky: 'frost' }, { h: 16.7, sky: 'sunset', k: 0.95 }, { h: 17.5, sky: 'nightfall', k: 2.1 }], wind: 0.4, forest: 0.6, forestKind: ['autumn', 'oak'], bushes: 3, rocks: 0.6,
     edits: [{ t: 'level', at: [0, 40], r: 230, k: 0.75 }, { t: 'hill', at: [0, -80], r: 120, rz: 80, h: 9, flat: 0.35 }],
     paint: [
       { t: 'wood', poly: [[70, -210], [66, -120], [84, -50], [130, -30], [210, -40], [210, -210]], n: 34, kind: 'autumn' }, { t: 'wood', poly: [[-70, -210], [-66, -120], [-84, -50], [-130, -30], [-210, -40], [-210, -210]], n: 34, kind: 'autumn' }, { t: 'road', pts: [[10, -210], [4, -90], [-8, 40], [6, 210]], w: 5 },
@@ -53,7 +53,7 @@ export const tours: Battle = {
 export const hastings: Battle = {
   id: 'hastings', name: 'Hastings', date: '14 October 1066', day: [10, 14], year: 1066, place: 'Senlac Hill, Sussex', era: 'Norman Conquest', men: 8,
   field: {
-    size: 420, geo: [50.9118, 0.4875, 335, 2.6], relief: 0.4, biome: 'green', sky: 'afternoon', hours: [10, 17.3], skies: [{ h: 10, sky: 'afternoon' }, { h: 14.8, sky: 'afternoon' }, { h: 16.2, sky: 'gold' }, { h: 16.8, sky: 'dusk', k: 0.65 }, { h: 17.4, sky: 'nightfall', k: 1.4 }], wind: 0.5, forest: 0.62, forestKind: ['autumn', 'oak'], bushes: 4, rocks: 0.3,
+    size: 420, geo: [50.9118, 0.4875, 335, 2.6], relief: 0.4, biome: 'green', sky: 'afternoon', hours: [10, 17.3], skies: [{ h: 10, sky: 'afternoon' }, { h: 14.8, sky: 'afternoon' }, { h: 16.2, sky: 'gold' }, { h: 16.8, sky: 'dusk', k: 1.05 }, { h: 17.4, sky: 'nightfall', k: 2.2 }], wind: 0.5, forest: 0.62, forestKind: ['autumn', 'oak'], bushes: 4, rocks: 0.3,
     edits: [{ t: 'level', at: [0, 0], r: 220, k: 0.75 }, { t: 'ridge', pts: [[-150, 74], [-50, 68], [40, 68], [140, 80]], w: 52, h: 12, back: 70 }, { t: 'cut', pts: [[-200, -14], [-60, -8], [60, -12], [200, -4]], w: 5, d: 0.7, soft: 9 }],
     paint: [
       { t: 'marsh', poly: [[120, -30], [200, -36], [206, 10], [130, 14]] }, { t: 'marsh', poly: [[-196, -34], [-110, -28], [-116, 6], [-200, 8]] }, { t: 'road', pts: [[-10, -210], [-4, -80], [6, 40], [0, 210]], w: 4 },
@@ -244,7 +244,7 @@ export const ainjalut: Battle = {
 export const hakata: Battle = {
   id: 'hakata', name: 'Hakata Bay', date: '19 November 1274', day: [11, 19], year: 1274, place: 'Hakata, Kyushu, Japan', era: 'Mongol invasions of Japan', men: 10,
   field: {
-    size: 480, geo: [33.583, 130.36, 340, 5], relief: 0.3, biome: 'japanfall', sky: 'grey', hours: [13.5, 17.2], skies: [{ h: 13.5, sky: 'grey' }, { h: 15.5, sky: 'grey', k: 0.85 }, { h: 17.1, sky: 'dusk', k: 0.62, low: 0.4 }], haze: 2.2, wind: 0.7, forest: 0.4, forestKind: ['pine', 'maple'], bushes: 5, rocks: 1,
+    size: 480, geo: [33.583, 130.36, 340, 5], relief: 0.3, biome: 'japanfall', sky: 'grey', hours: [13.5, 17.2], skies: [{ h: 13.5, sky: 'grey' }, { h: 15.5, sky: 'grey', k: 0.85 }, { h: 17.1, sky: 'dusk', k: 0.95, low: 0.4 }], haze: 2.2, wind: 0.7, forest: 0.4, forestKind: ['pine', 'maple'], bushes: 5, rocks: 1,
     edits: [{ t: 'level', at: [0, 20], r: 260, k: 0.88 }, { t: 'hill', at: [112, -36], r: 54, h: 14, flat: 0.2 }, { t: 'hill', at: [-20, -96], r: 70, rz: 40, h: 11, flat: 0.25 }, { t: 'ridge', pts: [[-220, 84], [-60, 78], [80, 82], [220, 76]], w: 14, h: 2.6 }],
     paint: [
       { t: 'sea', edge: 'n', at: 138, wob: 8, beach: 48 }, { t: 'road', pts: [[-6, 60], [-14, 0], [-60, -70], [-70, -140], [-50, -240]], w: 4.5 }, { t: 'mud', poly: [[14, 18], [96, 14], [100, 58], [10, 60]] }, { t: 'river', pts: [[-116, 150], [-112, 70], [-124, -20], [-150, -120], [-140, -240]], w: 7, d: 0.9, shallow: true }, { t: 'crop', poly: [[-96, -56], [-24, -60], [-20, 4], [-92, 8]], crop: 'stubble' }, { t: 'crop', poly: [[40, -160], [130, -156], [126, -90], [44, -94]], crop: 'stubble' }, { t: 'crop', poly: [[20, -40], [70, -44], [72, 6], [24, 8]], crop: 'plough' },
