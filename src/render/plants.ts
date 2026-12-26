@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { unpackz } from '../shared/pack.ts';
 import type { Field, Tree } from '../world/field.ts';
-import type { Biome } from './biomes.ts';
+import { coverTall, type Biome } from './biomes.ts';
 import { once, type Shared } from './crowd.ts';
 import type { Frame } from './frame.ts';
 import { GROUND, HEAD, LIGHT, LIGHT_UNIFORMS, NOISE } from './glsl.ts';
@@ -55,7 +55,7 @@ function tufts(snow: boolean): THREE.Texture {
 export class Grass {
   meshes: THREE.Mesh[] = []; private lv: { size: number; r0: number; r1: number; a: THREE.InstancedBufferAttribute; g: THREE.InstancedBufferGeometry }[] = []; private fr = new THREE.Frustum(); private box = new THREE.Box3();
   constructor(private f: Field, b: Biome, shared: Shared, quality: number) {
-    const hts = [b.grass.h, 0.92, 0, 0.2, 1.4, 0.45, 0.36, 0.42, 0, 0.1], tex = tufts(!!b.snow), hi = quality > 0.6;
+    const hts = coverTall(b), tex = tufts(!!b.snow), hi = quality > 0.6;
     // patch size, pieces per square metre, from, to, width, segments (0 = card)
     const L: [number, number, number, number, number, number][] = hi ? [[3, 44, 0, 13, 1, 3], [6, 13, 0, 34, 1, 0], [12, 3.6, 24, 78, 1.7, 0], [24, 1.05, 60, 190, 3, 0]] : [[6, 8, 0, 26, 1.15, 0], [12, 2.4, 18, 60, 2, 0], [24, 0.7, 46, 130, 3.6, 0]];
     for (const [size, dens, r0, r1, wide, seg] of L) {

@@ -7,6 +7,7 @@ import { ESTRIDE, E, type Sim } from '../sim/sim.ts';
 import type { SideSpec } from '../sim/types.ts';
 import { onDeck, type Field } from '../world/field.ts';
 import { Air } from './air.ts';
+import { coverTall } from './biomes.ts';
 import { Army, type ArmyUnit } from './army.ts';
 import { Walls } from './walls.ts';
 import { Bars } from './climb.ts';
@@ -27,6 +28,10 @@ export class World {
   frame: Frame; army!: Army; terrain!: Terrain; sky!: Sky; grass!: Grass; forest!: Forest; fx!: Fx; props!: Props; mats!: Mats; guns!: Guns; tanks!: Tanks; banners!: Banners; tools!: Tools; air!: Air; flares: Flares | null = null; hills!: HillShade; fight = false; private since = 0; private hours: [number, number] = [12, 12]; private lasts = 240; hour = 12; // the hours of the day the battle covers, in how many seconds, and the hour it is now
   time = 0; private dirty = false; private dirtyT = 0; private state!: Uint8Array;
   constructor(canvas: HTMLCanvasElement, public battle: Battle, public field: Field, public quality = 1) { this.frame = new Frame(canvas, quality); }
+  private hts: number[] | null = null;
+  // how high the grass or crop stands at a place
+  cover = (x: number, z: number): number => { const f = this.field, i = Math.floor((x / f.span + 0.5) * f.sn), j = Math.floor((z / f.span + 0.5) * f.sn); if (i < 0 || j < 0 || i >= f.sn || j >= f.sn) return 0; const o = (i + j * f.sn) * 4; return (f.grass[o] / 255) * (this.hts ??= coverTall(biomeOf(this.battle.field.biome)))[f.grass[o + 1]]; };
+  woods = (x: number, z: number): boolean => { const f = this.field, i = Math.floor((x / f.size + 0.5) * f.kn), j = Math.floor((z / f.size + 0.5) * f.kn); return i >= 0 && j >= 0 && i < f.kn && j < f.kn && f.kind[i + j * f.kn] === 1; };
   height = (x: number, z: number): number => { const y = this.land(x, z), b = this.field.bridges; return b.length ? Math.max(y, onDeck(b, x, z)) : y; };
   land = (x: number, z: number): number => { const f = this.field, e = f.span / 2 - 0.01; if (x < e && x > -e && z < e && z > -e) { const s = (f.n - 1) / f.span, u = (x + f.span / 2) * s, v = (z + f.span / 2) * s, i = Math.min(f.n - 2, u | 0), j = Math.min(f.n - 2, v | 0), a = u - i, b = v - j, p = i + j * f.n, h = f.h; return (h[p] * (1 - a) + h[p + 1] * a) * (1 - b) + (h[p + f.n] * (1 - a) + h[p + f.n + 1] * a) * b; } const N = f.farN, u = Math.max(0, Math.min(N - 1.01, (x / f.farSpan + 0.5) * (N - 1))), v = Math.max(0, Math.min(N - 1.01, (z / f.farSpan + 0.5) * (N - 1))), i = u | 0, j = v | 0, p = i + j * N, k = f.far; return (k[p] * (1 - u + i) + k[p + 1] * (u - i)) * (1 - v + j) + (k[p + N] * (1 - u + i) + k[p + N + 1] * (u - i)) * (v - j); };
   async load(sides: SideSpec[], tick: (f: number) => void = () => {}) {

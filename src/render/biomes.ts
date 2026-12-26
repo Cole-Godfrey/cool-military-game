@@ -9,6 +9,8 @@ export interface Biome {
   dust: string; dirt: [string, number];             // colour of raised dust, colour and strength of dirt on boots
   snow?: number; rockAt?: number;
 }
+// metres that each kind of cover grows to, in the order of COVER_TYPES in land.ts
+export const coverTall = (b: Biome): number[] => [b.grass.h, 0.92, 0, 0.2, 1.4, 0.45, 0.36, 0.42, 0, 0.1];
 const G = (a: string, b: string, tip: string, h: number, density = 1, w = 1): Cover => ({ color: [a, b], tip, h, w, density });
 export const BIOMES: Record<string, Biome> = {
   meadow: { layers: ['meadow', 'dirt', 'plough', 'mud', 'crag'], tint: '#b8b4a8', soil: ['#6f7448', '#8a7658', '#6f5a42', '#574a3a', '#86837a'], scale: [3.2, 2.6, 3, 3, 6], bounce: '#626242', grass: G('#5b6838', '#7a8249', '#a6a46c', 0.36), far: ['#697342', '#7b804e'], woods: '#2f4024', field: ['#a89a52', '#74823e'], dust: '#a89878', dirt: ['#4a3c2a', 0.35] },
