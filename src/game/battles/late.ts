@@ -257,7 +257,7 @@ export const beersheba: Battle = {
     {
       name: 'Australian Light Horse', short: 'Australians', color: '#a87a2c', flag: 'australia', music: 'matilda',
       units: [
-        mine('a4', '4th Light Horse, A Squadron', 'lighthorse', 70, 60, -190, 35, { note: 'Farm boys from Victoria.' }), mine('b4', '4th Light Horse, B Squadron', 'lighthorse', 70, 60, -212, 35), mine('a12', '12th Light Horse, A Squadron', 'lighthorse', 70, -60, -190, 35, { note: 'From New South Wales. They have sharpened their bayonets to use as swords.' }), mine('b12', '12th Light Horse, B Squadron', 'lighthorse', 70, -60, -212, 35), mine('l11', '11th Light Horse', 'lighthorse', 70, 0, -236, 35, { leader: { name: 'William Grant', look: 'lighthorse' } }), mine('vic', 'Machine Gun Squadron', 'vickers', 18, -120, -170, 6), mine('bty', 'Horse artillery', 'rml', 15, 127, -192, 3),
+        mine('a4', '4th Light Horse, A Squadron', 'lighthorse', 70, 60, -190, 35, { note: 'Farm boys from Victoria.' }), mine('b4', '4th Light Horse, B Squadron', 'lighthorse', 70, 60, -212, 35), mine('a12', '12th Light Horse, A Squadron', 'lighthorse', 70, -60, -190, 35, { note: 'From New South Wales. They have sharpened their bayonets to use as swords.' }), mine('b12', '12th Light Horse, B Squadron', 'lighthorse', 70, -60, -212, 35), mine('l11', '11th Light Horse', 'lighthorse', 70, 0, -236, 35, { leader: { name: 'William Grant', look: 'lighthorse' } }), mine('vic', 'Machine Gun Squadron', 'vickers', 18, -120, -170, 6), mine('bty', 'Notts Battery, Horse Artillery', 'qf13', 15, 127, -192, 3),
       ],
       play: {
         who: 'Brigadier General William Grant', goal: { kind: 'take', zone: [0, 142, 26], t: 150 }, time: 152,

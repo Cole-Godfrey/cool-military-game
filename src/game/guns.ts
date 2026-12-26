@@ -12,6 +12,7 @@ export const GUNS: Record<string, GunType> = {
   napoleon: { name: '12-pounder Napoleon', ball: 250, can: 40, reload: 13, range: 440, canister: 110, crew: 6, nose: 1.05, spread: 0.01 },
   rml: { name: '7-pounder', ball: 190, can: 24, reload: 13, range: 420, canister: 90, shell: true, crew: 5, nose: 0.73, spread: 0.01 },
   mountain: { name: 'Mountain gun', ball: 190, can: 24, reload: 12, range: 420, canister: 90, shell: true, crew: 5, nose: 0.65, spread: 0.01 },
+  qf13: { name: '13-pounder', ball: 230, can: 0, reload: 9, range: 600, canister: 0, shell: true, crew: 5, breech: true, spread: 0.009 },
   fk96: { name: 'Field gun', ball: 240, can: 0, reload: 9, range: 600, canister: 0, shell: true, crew: 5, breech: true, spread: 0.009 },
   maxim: { name: 'Machine gun', ball: 0, can: 0, reload: 2.6, range: 330, canister: 0, crew: 3, spread: 0.013, rapid: 9 },
   mg08: { name: 'MG 08', ball: 0, can: 0, reload: 2.6, range: 340, canister: 0, crew: 3, spread: 0.012, rapid: 9 },
