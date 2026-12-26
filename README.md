@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-then open http://localhost:5173. `?battle=waterloo&side=1` opens one battle and side, `?day=30` opens a given day.
+then open http://localhost:5173. `?battle=waterloo&side=1` opens one battle and side, `?day=30` opens a given day. it works in chrome, safari and firefox, and it fits a phone screen.
 
 `npm run build` puts the finished site in `dist`. it is all static files, so any web host will do. progress is kept in the browser and nothing is sent anywhere.
 
