@@ -78,7 +78,7 @@ export const gettysburg: Battle = {
         { id: 'webb', name: 'Webb\'s Philadelphians', troop: 'union', men: 130, x: 18, z: -94, face: 0, files: 64, note: 'They hold the angle in the wall.' },
         { id: 'hall', name: 'Hall\'s brigade', troop: 'union', men: 120, x: 84, z: -97, face: 0, files: 60 },
         { id: 'harrow', name: 'Harrow\'s brigade', troop: 'union', men: 110, x: 146, z: -100, face: 0, files: 55 },
-        { id: 'smyth', name: 'Smyth\'s brigade', troop: 'union', men: 130, x: -60, z: -114, face: 0, files: 64, leader: { name: 'Hancock', look: 'hancock', horse: 'h_officer' } },
+        { id: 'smyth', name: 'Smyth\'s brigade', troop: 'union', men: 130, x: -60, z: -114, face: 0, files: 64, leader: { name: 'Hancock', look: 'hancock' } },
         { id: 'ohio', name: '8th Ohio', troop: 'union', men: 50, x: -176, z: -40, face: 0, files: 25, note: 'Out in front, on the flank of the attack.' },
         { id: 'cush', name: 'Cushing\'s battery', troop: 'napoleon', men: 18, x: 6, z: -108, face: 0 },
         { id: 'cowan', name: 'Cowan\'s battery', troop: 'napoleon', men: 18, x: 60, z: -110, face: 0 },
