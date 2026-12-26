@@ -100,7 +100,7 @@ export class Session {
   again() { batch(() => { ui.phase.value = 'plan'; ui.shown.value = false; ui.out.value = null; ui.replay.value = false; ui.paused.value = false; ui.cam.value = 'free'; }); this.run++; this.queue = []; this.flying = 0; this.preview(); this.home(); this.onPhase?.('plan'); }
   toPlan() { ui.phase.value = 'plan'; this.home(); this.redraw = true; this.onPhase?.('plan'); }
   private ask(n: number) { this.flying += n; const back = this.back.splice(0); this.send({ t: 'run', ticks: n, run: this.run, back }, back.map(b => b.buffer)); }
-  private take(run: number, list: Tick[]) { if (run !== this.run) return; this.flying -= list.length; this.queue.push(...list); }
+  private take(run: number, list: Tick[]) { if (run !== this.run) return; this.flying -= list.length; for (const q of list) { this.queue.push(q); this.world.ahead(q.ev, (this.queue.length - this.acc) / HZ); } }
   private advance(dt: number) {
     this.acc += dt * HZ; let last: Tick | null = null; while (this.acc >= 1) { const q = this.queue.shift(); if (!q) { this.acc = 0.999; break; } this.acc -= 1; const w = this.world; w.army.push(q.snap, q.tick); w.guns.set(q.guns, false); w.fx.now = w.time; w.events(q.ev); this.onEvents?.(q.ev, q); this.director.note(q.ev); for (let i = 0; i < q.ev.length; i += ESTRIDE) if (q.ev[i] === E.boom) this.rig.jolt(q.ev[i + 1], q.ev[i + 3], q.ev[i + 4]); this.tell(q); if (last) this.back.push(last.units); last = q; this.back.push(q.snap, q.guns); if (q.done && !this.overAt) this.finish(q); }
     const want = Math.ceil(ui.speed.value * HZ * 0.22) + 5, have = this.queue.length + this.flying; if (have < want && !(this.overAt && this.queue.length > 60)) this.ask(Math.min(24, want - have + 2));

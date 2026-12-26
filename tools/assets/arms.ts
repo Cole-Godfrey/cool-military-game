@@ -75,7 +75,7 @@ export const arrow = (o: { len?: number; fletch?: string; vis?: number } = {}): 
 
 // ---------- firearms. grip is the wrist of the stock, muzzle towards +y, sights towards -z
 export function gun(o: { len: number; stock?: string; barrel?: number; bayonet?: number; bands?: number; lock?: 'match' | 'flint' | 'perc' | 'bolt' | 'lever' | 'smg'; full?: boolean; bone?: string; vis?: number; metal?: Mat; mag?: 'box' | 'drum' | 'top'; brass?: boolean; bvis?: number }): Prop {
-  const { len, barrel = 0.0105, bands = 3, lock = 'flint', full = true, bone = 'weapon', vis = 1 } = o, w = M.wood(o.stock ?? '#5a3820'), m = o.metal ?? M.iron({ rough: 0.4 }), br = o.brass ? M.brass() : m;
+  const { len, barrel = 0.0105, bands = 3, lock = 'flint', full = true, bone = 'weapon', vis = 1 } = o, w = M.wood(o.stock ?? '#5a3820'), m = o.metal ?? (lock === 'bolt' || lock === 'lever' ? M.metal('#474a50', { rough: 0.42, wear: 0.3 }) : M.iron({ rough: 0.4 })), br = o.brass ? M.brass() : m;
   return l => {
     const but = -0.36, mz = len + but, k = l >= 2 ? 1.35 : 1, n = seg(l, 8), out: MeshPart[] = []; const rect = (y: number, hw: number, z0: number, z1: number): V3[] => [[-hw * k, y, z0], [-hw * k, y, z1], [hw * k, y, z1], [hw * k, y, z0]]; // z grows downwards from the sights
     const fore = full ? mz - (lock === 'bolt' ? 0.09 : 0.1) : mz * 0.52; const s = shape(); s.loft(l === 3 ? [rect(but, 0.02, 0.035, 0.12), rect(-0.02, 0.016, 0.012, 0.05), rect(fore, 0.013, 0.0, 0.025)] : [rect(but, 0.021, 0.036, 0.15), rect(but + 0.05, 0.021, 0.03, 0.138), rect(-0.06, 0.017, 0.014, 0.062), rect(0.03, 0.018, 0.004, 0.05), rect(0.16, 0.02, -0.004, 0.036), rect(fore, 0.0135, 0.0, 0.022)]); out.push(s.part(w, bone, vis, 0.55));

@@ -23,7 +23,7 @@ export class Shape {
   }
   // profile of [radius, height] spun around y
   lathe(prof: [number, number][], seg = 8, o: V3 = [0, 0, 0], sx = 1, sz = 1) {
-    return this.loft(prof.map(([r, y]) => Array.from({ length: seg }, (_, k) => { const a = (-k / seg) * Math.PI * 2; return [o[0] + Math.sin(a) * r * sx, o[1] + y, o[2] + Math.cos(a) * r * sz] as V3; })), true, prof[0][0] > 1e-5, prof[prof.length - 1][0] > 1e-5);
+    return this.loft(prof.map(([r, y]) => Array.from({ length: seg }, (_, k) => { const a = (k / seg) * Math.PI * 2; return [o[0] + Math.sin(a) * r * sx, o[1] + y, o[2] + Math.cos(a) * r * sz] as V3; })), true, prof[0][0] > 1e-5, prof[prof.length - 1][0] > 1e-5);
   }
   // tube along a path
   tube(path: V3[], r: number | number[], seg = 6) {
@@ -33,7 +33,7 @@ export class Shape {
       if (Math.abs(d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) > 0.95) up = Math.abs(d[1]) > 0.8 ? [0, 0, 1] : [0, 1, 0];
       let s: V3 = [d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0]]; const sl = Math.hypot(...s) || 1; s = [s[0] / sl, s[1] / sl, s[2] / sl];
       const t: V3 = [s[1] * d[2] - s[2] * d[1], s[2] * d[0] - s[0] * d[2], s[0] * d[1] - s[1] * d[0]]; const q = Array.isArray(r) ? r[i] : r;
-      rings.push(Array.from({ length: seg }, (_, k) => { const an = (k / seg) * Math.PI * 2, c = Math.cos(an) * q, e = Math.sin(an) * q; return [p[0] + s[0] * c + t[0] * e, p[1] + s[1] * c + t[1] * e, p[2] + s[2] * c + t[2] * e] as V3; }));
+      rings.push(Array.from({ length: seg }, (_, k) => { const an = (-k / seg) * Math.PI * 2, c = Math.cos(an) * q, e = Math.sin(an) * q; return [p[0] + s[0] * c + t[0] * e, p[1] + s[1] * c + t[1] * e, p[2] + s[2] * c + t[2] * e] as V3; }));
     });
     return this.loft(rings);
   }
