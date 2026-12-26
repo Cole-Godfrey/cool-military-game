@@ -173,8 +173,8 @@ export const rorkesdrift: Battle = {
         brief: 'Ten miles away 1,300 men have just been wiped out, and two riders have come in to say so. You have a hospital, a storehouse, a hundred men who can stand, and a great many sacks of maize. You cannot run, because of the wounded. The sacks are piled chest high. The Zulu regiments have crossed the river.',
         tip: 'You cannot hold all of it. Decide which wall you will give up, and where you will stand after that.',
         zone: [[-60, -30, 50, 24]],
-        start: { cha: plan(hold(), -30, 22), bro: plan(hold(), -8, 22), dal: plan(hold(), 14, 22), sou: plan(hold(), 36, 22), kra: plan(hold(), -52, 20), bou: plan(hold(), -54, -4), hos: plan(hold(), -52, -20), sic: plan(hold(), -34, -26) },
-        best: { cha: plan(hold(), 12, 12, 20), bro: plan(hold(start, [-10, 10]), 32, 12, 20), dal: plan(hold(), -10, 12, 18), sou: plan(hold(), 4, -5, 22, 180), kra: plan(hold(), -28, 12, 10), bou: plan(hold(), -8, 4, 9), hos: plan(hold(), 38, 8, 10, 90), sic: plan(hold(), -14, -5, 12, 180) },
+        start: { cha: plan(hold(), -46, -8, 14), bro: plan(hold(), -46, -14, 14), dal: plan(hold(), -46, -20, 14), sou: plan(hold(), -46, -26, 14), kra: plan(hold(), -25, -23, 16), bou: plan(hold(), -57, -5, 9), hos: plan(hold(), -48, 14, 14), sic: plan(hold(), -46, 7, 12) },
+        best: { cha: plan(hold(), 12, 12, 20, 0), bro: plan(hold(start, [-10, 10]), 32, 12, 20, 0), dal: plan(hold(), -10, 12, 18, 0), sou: plan(hold(), 4, -5, 22, 180), kra: plan(hold(), -28, 12, 10, 0), bou: plan(hold(), -8, 4, 9, 0), hos: plan(hold(), 38, 8, 10, 90), sic: plan(hold(), -14, -5, 12, 180) },
       },
     },
     {

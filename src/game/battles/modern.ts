@@ -109,7 +109,7 @@ export const gettysburg: Battle = {
         brief: 'General Lee wants the centre of the Union line. It is a long walk across open fields to that wall, with guns on it all the way. You have told him no fifteen thousand men ever arrayed for battle could take that position. He has given the order anyway.',
         tip: 'A wide front gives them more to shoot at. Keep moving at the fences, and bring everything to one short piece of wall.',
         zone: [[-210, 110, 210, 210]],
-        start: { garnett: { orders: { do: 'advance' } }, kemper: { orders: { do: 'advance' } }, armi: { orders: { do: 'advance' } }, pett: { orders: { do: 'advance' } }, pett2: { orders: { do: 'advance' } }, trim: { orders: { do: 'advance' } } },
+        start: { garnett: { orders: { do: 'advance' } }, kemper: { orders: { do: 'advance' } }, armi: { orders: { do: 'hold' } }, pett: { orders: { do: 'advance' } }, pett2: { orders: { do: 'hold' } }, trim: { orders: { do: 'hold' } } },
         best: { garnett: { x: 10, z: 140, files: 40, orders: { do: 'charge' } }, kemper: { x: 50, z: 140, files: 40, orders: { do: 'charge', path: [[30, -60]] } }, armi: { x: 10, z: 160, files: 40, orders: { do: 'charge' } }, pett: { x: -34, z: 140, files: 40, orders: { do: 'charge', path: [[-24, -60]] } }, trim: { x: -30, z: 162, files: 40, orders: { do: 'charge', path: [[-10, -60]] } }, pett2: { x: -80, z: 144, files: 40, orders: { do: 'charge', path: [[-60, -60]] } } },
       },
     },
