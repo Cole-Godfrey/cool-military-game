@@ -15,7 +15,7 @@ export const breitenfeld: Battle = {
     {
       name: 'Sweden and Saxony', short: 'Swedes', color: '#2f62a8', flag: 'sweden', banners: { sax: 'saxony', yel: 'sweden:#e0b23c:#2a5490', blu: 'sweden:#3b67a8', sco: 'sweden:#3f7a4a', pik: 'sweden:#e0b23c:#2a5490' }, music: 'trumpets',
       units: [
-        mine('king', 'Gustavus and the Finnish horse', 'harquebusier', 90, -120, -64, 23, { leader: { name: 'Gustavus Adolphus', look: 'gustavus' }, note: 'He is short-sighted and leads from the front anyway.' }), mine('ban', 'Banér\'s horse', 'harquebusier', 80, -86, -64, 20), mine('mus', 'Musketeers between the horses', 'swede', 60, -102, -52, 20),
+        mine('king', 'Gustavus and the Finnish horse', 'harquebusier', 90, -120, -64, 23, { leader: { name: 'Gustavus Adolphus', look: 'gustavus' }, note: 'He is short-sighted and leads from the front anyway.' }), mine('ban', 'Banér\'s horse', 'harquebusier', 80, -85, -64, 20), mine('mus', 'Musketeers between the horses', 'swede', 60, -102, -52, 20),
         mine('yel', 'Yellow Brigade', 'swede', 120, -32, -64, 40), mine('blu', 'Blue Brigade', 'swede', 120, 16, -64, 40), mine('pik', 'Pikes of both brigades', 'swedepike', 120, -8, -78, 24), mine('sco', 'Scots Brigade', 'swede', 90, -8, -112, 30), mine('hor', 'Horn\'s horse', 'harquebusier', 90, 62, -64, 23, { note: 'On the left, next to the Saxons.' }), mine('gun', 'Torstensson\'s guns', 'regpiece', 25, -8, -48, 5),
         mine('sax', 'Saxon army', 'musketeer', 170, 128, -60, 43, { fixed: true, note: 'New uniforms, never been in a battle. Their Elector is somewhere behind them.' }),
       ],
@@ -372,7 +372,7 @@ export const bunkerhill: Battle = {
         brief: 'You were told to fortify Bunker Hill and in the dark you fortified Breed\'s Hill, which is closer to the British. They noticed. Two thousand regulars have rowed across from Boston and are forming neat lines below you. You have a square of dirt, a rail fence stuffed with hay, and very little powder.',
         tip: 'Fill the gap between the earthwork and the beach first. The British are going to look for it.',
         zone: [[-110, -170, 172, -50]],
-        start: { pre: plan(hold(), -30, -136, 37), brk: plan(hold(), 14, -136, 40), kno: plan(hold(), 58, -140, 40), sta: plan(hold(), 10, -164, 48), put: plan(hold(), -76, -140, 40), lit: plan(hold(), -50, -164), gun: plan(hold(), -10, -118, 2) },
+        start: { pre: plan(hold(), -30, -136, 37), brk: plan(hold(), 16, -135, 40), kno: plan(hold(), 58, -140, 40), sta: plan(hold(), 10, -164, 48), put: plan(hold(), -76, -140, 40), lit: plan(hold(), -50, -164), gun: plan(hold(), -10, -118, 2) },
         best: { pre: plan(hold(), -24, -63, 38), brk: plan(hold(), 30, -72, 44), kno: plan(hold(), 94, -101, 44), sta: plan(hold(), 142, -105, 48), put: plan(advance(once('pre', 'breaks'), [-20, -80]), -14, -96, 40), lit: plan(hold(), -62, -74, 34), gun: plan(hold(), 62, -76, 2) },
       },
     },
@@ -428,7 +428,7 @@ export const trenton: Battle = {
     {
       name: 'The Hessian garrison', short: 'Hessians', color: '#b08424', flag: 'hessian', music: 'trumpets',
       units: [
-        theirs('ral', 'Regiment Rall', 'hessian', 110, 14, 56, 37, { leader: { name: 'Johann Rall', look: 'rall' }, note: 'There is an unread note in his pocket telling him about the attack.' }, hold(at(16), [18, 16])), theirs('los', 'Regiment Lossberg', 'hessianB', 110, 4, 88, 37, hold(at(20), [62, 30])), theirs('kny', 'Regiment Knyphausen', 'hessian', 110, -30, 92, 37, hold(at(30), [-34, 40])), theirs('jag', 'Pickets', 'hessian', 30, 2, -36, 15, hold(start), hold(at(6), [6, 20])), theirs('gun', 'Regimental guns', 'hessgun', 10, 14, 30, 2),
+        theirs('ral', 'Regiment Rall', 'hessian', 110, 14, 56, 37, { leader: { name: 'Johann Rall', look: 'rall' }, note: 'There is an unread note in his pocket telling him about the attack.' }, hold(at(16), [18, 16])), theirs('los', 'Regiment Lossberg', 'hessianB', 110, 4, 88, 37, hold(at(20), [62, 30])), theirs('kny', 'Regiment Knyphausen', 'hessian', 110, -30, 92, 37, hold(at(30), [-34, 40])), theirs('jag', 'Pickets', 'hessian', 30, 2, -36, 15, hold(start), hold(at(6), [6, 20])), theirs('gun', 'Regimental guns', 'hessgun', 10, 14, 29, 2),
       ],
       play: {
         who: 'Colonel Johann Rall', goal: { kind: 'last', t: 185 }, time: 187,
@@ -527,7 +527,7 @@ export const pyramids: Battle = {
         brief: 'You were bought as a boy, trained for years, and you can cut a melon in half at full gallop. In front of you are foreigners on foot without a horse between them. Their little general is in the block in the middle. Ibrahim Bey is watching from the other side of the river, and taking notes.',
         tip: 'Do not charge every square. Spend everyone on one side of one of them, one wave after another.',
         zone: [[-190, 40, 90, 170]],
-        start: { mur: plan(hold()), m1: plan(hold()), m2: plan(hold()), m3: plan(hold()), m4: plan(hold()), alb: plan(hold(), 60, 60), f1: plan(hold(), 40, 80), gun: plan(hold(), 69, 56) },
+        start: { mur: plan(hold()), m1: plan(hold()), m2: plan(hold()), m3: plan(hold()), m4: plan(hold()), alb: plan(hold(), 60, 60), f1: plan(hold(), 40, 80), gun: plan(hold(), 69, 54) },
         best: { mur: plan(charge(at(34)), -16, 70, 18), m1: plan(charge(at(10)), -20, 50, 18), m2: plan(charge(at(18)), -14, 54, 18), m3: plan(charge(at(24), [-30, 0]), -44, 60, 18), m4: plan(charge(at(28), [0, 0]), 20, 60, 18), alb: plan(advance(), 0, 44, 34), f1: plan(charge(at(2)), -16, 46, 50), gun: plan(hold(), 30, 44, 3) },
       },
     },
@@ -606,7 +606,7 @@ export const neworleans: Battle = {
         brief: 'The peace treaty was signed two weeks ago in Belgium. Nobody here knows. You have a mile of mud wall between the Mississippi and a cypress swamp, and behind it frontiersmen, regulars, Choctaws, Creole gentlemen, free Black battalions and a crew of pirates. The men who beat Napoleon are coming across the stubble.',
         tip: 'They have to cross half a mile of nothing. Put the rifles where the column is heading, near the swamp.',
         zone: [[-166, -170, 122, -48]],
-        start: { car: plan(hold(), -120, -80, 40), cof: plan(hold(), -80, -80, 36), ken: plan(hold(), -40, -80, 36), i7: plan(hold(), 0, -90, 36), i44: plan(hold(), 30, -90, 36), fre: plan(hold(), 60, -90, 32), vol: plan(hold(), 96, -90, 30), pir: plan(hold(), -140, -70, 2), bat: plan(hold(), -110, -70, 2) },
+        start: { car: plan(hold(), -120, -80, 40), cof: plan(hold(), -80, -80, 36), ken: plan(hold(), -40, -80, 36), i7: plan(hold(), -2, -90, 36), i44: plan(hold(), 30, -90, 36), fre: plan(hold(), 60, -90, 32), vol: plan(hold(), 96, -90, 30), pir: plan(hold(), -140, -70, 2), bat: plan(hold(), -110, -70, 2) },
         best: { car: plan(hold(), 44, -56, 44), cof: plan(hold(), 96, -56, 40), ken: plan(hold(), 60, -64, 40), i7: plan(hold(), -120, -56, 36), i44: plan(hold(), -4, -56, 40), fre: plan(hold(), -46, -56, 32), vol: plan(hold(), 20, -70, 30), pir: plan(hold(), 18, -56, 2), bat: plan(hold(), 72, -56, 2) },
       },
     },
@@ -760,7 +760,7 @@ export const alamo: Battle = {
         brief: 'You have an old mission with a quarter of a mile of wall round it and fewer than two hundred men to put on the wall. The Mexican army has been shelling you for twelve days. A red flag flies from the church in town, which means no prisoners. The guns stopped last night so that everyone would sleep, and it worked. It is half past five and there is something moving in the dark on the north side.',
         tip: 'There are not enough of you to man every wall. The north side is the weakest and they know it. Keep men in the middle of the plaza, because somewhere they will get over.',
         zone: [[-22, -71, 24, 44], [-52, -44, -34, 12], [-33, -66, -14, -46]],
-        start: { tra: plan(hold(), -8, -14, 18), wes: plan(hold(), 10, -14, 18, 90), low: plan(hold(), 0, -26, 16, 180), cro: plan(hold(), -8, -50, 14, 180), lon: plan(hold(), -8, 4, 18), gon: plan(hold(), 6, 14, 18), g1: plan(hold(), 0, 28, 2), g2: plan(hold(), 14, -46, 1, 180), g3: plan(hold(), -16, -56, 1, 180) },
+        start: { tra: plan(hold(), -8, -14, 18), wes: plan(hold(), 10, -14, 18, 90), low: plan(hold(), 0, -28, 16, 180), cro: plan(hold(), -8, -50, 14, 180), lon: plan(hold(), -8, 4, 18), gon: plan(hold(), 6, 14, 18), g1: plan(hold(), 0, 28, 2), g2: plan(hold(), 14, -46, 1, 180), g3: plan(hold(), -16, -56, 1, 180) },
         best: { tra: plan(hold(), 0, 44, 36), wes: plan(hold(), 24, 0, 22, 90), low: plan(hold(), 8, -68, 20, 180), cro: plan(hold(), -24, -66, 16, 180), lon: plan(hold(once('tra', 'breaks'), [0, 0]), -18, 32, 14, 300), gon: plan(hold(once('tra', 'fights'), [0, 36]), 0, 8, 26), g1: plan(hold(), 12, 42, 2), g2: plan(hold(), 21, 36, 1, 0), g3: plan(hold(), -28, -64, 1, 180) },
       },
     },
@@ -780,7 +780,7 @@ export const alamo: Battle = {
         brief: 'You could wait two days for the heavy guns and knock the walls flat. Your officers would like to wait. You have marched this army six hundred miles through snow to make an example, and you would like it to be a loud one. Four columns go in from four sides before it is light. They have orders not to shout. Somebody will shout.',
         tip: 'Men bunch up under a wall and get shot there. Hit several sides at the same moment so that there are not enough rifles for all of them, then send the reserve in where the first men get over.',
         zone: [[-120, 74, 110, 164], [-160, -60, -84, 74], [50, -164, 110, 74], [-90, -164, 50, -110]],
-        start: { duq: plan(charge(), -6, 124, 60), cos: plan(charge(at(30)), 60, 124, 60, 180), rom: plan(charge(at(60)), -72, 124, 60, 180), mor: plan(charge(at(80)), -1, 146, 40, 180), zap: plan(hold()), dra: plan(hold()) },
+        start: { duq: plan(charge(), -6, 124, 60), cos: plan(charge(at(30)), 60, 124, 60, 180), rom: plan(charge(at(60)), -72, 124, 60, 180), mor: plan(charge(at(80)), -1, 144, 40, 180), zap: plan(hold()), dra: plan(hold()) },
         best: { duq: plan(charge(start, [-8, 58]), -8, 90, 20), cos: plan(charge(start, [22, 58]), 34, 90, 20, 200), rom: plan(charge(at(2), [-40, 34]), -90, 40, 18, 100), mor: plan(charge(at(2), [-24, -84]), -24, -118, 16, 0), zap: plan(charge(at(10), [6, 58]), 8, 120, 24), dra: plan(charge(at(60), [-40, -100])) },
       },
     },

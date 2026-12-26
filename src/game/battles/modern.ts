@@ -43,7 +43,7 @@ export const prokhorovka: Battle = {
         { id: 'gren1', name: '1st Grenadier Company', troop: 'wehr', men: 80, x: -77, z: 62, face: 180, files: 40 },
         { id: 'gren2', name: '2nd Grenadier Company', troop: 'wehr', men: 80, x: 76, z: 60, face: 180, files: 40 },
         { id: 'pak', name: 'Anti-tank guns', troop: 'pak', men: 20, x: 0, z: 56, face: 180 },
-        { id: 'mg', name: 'Machine guns', troop: 'mg42', men: 12, x: -30, z: 58, face: 180 },
+        { id: 'mg', name: 'Machine guns', troop: 'mg42', men: 12, x: -31, z: 57, face: 180 },
       ],
       play: {
         who: 'the panzer division on the hill', goal: { kind: 'hold', zone: [0, 72, 34], t: 240 }, time: 250,

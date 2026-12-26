@@ -15,13 +15,13 @@ export const hydaspes: Battle = {
       name: 'Macedon', short: 'Macedon', color: '#7a4fae', flag: 'macedon', music: 'greek',
       units: [
         { id: 'alex', name: 'Royal squadron', troop: 'companion', men: 100, x: -70, z: -96, face: 0, files: 20, leader: { name: 'Alexander', look: 'alexander', horse: 'h_pad' }, note: 'Alexander rides at the point.' },
-        { id: 'koinos', name: 'Squadron of Koinos', troop: 'companion', men: 90, x: -100, z: -96, face: 0, files: 18 },
+        { id: 'koinos', name: 'Squadron of Koinos', troop: 'companion', men: 90, x: -101, z: -96, face: 0, files: 18 },
         { id: 'dahai', name: 'Dahai horse archers', troop: 'bactrian', men: 80, x: -84, z: -70, face: 0, files: 20, note: 'Allies from the steppe.' },
         { id: 'hyp', name: 'Shield bearers', troop: 'hypaspist', men: 150, x: -26, z: -84, face: 0, files: 19 },
         { id: 'phal1', name: 'Phalanx of Kleitos', troop: 'phalanx', men: 208, x: 8, z: -84, face: 0, files: 26 },
         { id: 'phal2', name: 'Phalanx of Antigenes', troop: 'phalanx', men: 208, x: 38, z: -84, face: 0, files: 26 },
         { id: 'agr', name: 'Agrianians', troop: 'agrian', men: 90, x: 0, z: -54, face: 0, files: 30, note: 'Javelins. Elephants hate them.' },
-        { id: 'arch', name: 'Archers', troop: 'cretan', men: 90, x: 36, z: -54, face: 0, files: 30 },
+        { id: 'arch', name: 'Archers', troop: 'cretan', men: 90, x: 38, z: -54, face: 0, files: 30 },
       ],
       play: {
         who: 'Alexander, across the river by night', goal: { kind: 'rout', share: 0.75 }, time: 240,

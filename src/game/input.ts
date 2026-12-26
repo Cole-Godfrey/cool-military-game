@@ -3,12 +3,11 @@ import type { Orders } from '../sim/types.ts';
 import type { Pt } from '../render/marks.ts';
 import type { Session, UnitView } from './session.ts';
 import { keep, save } from './daily.ts';
-import { ui } from './session.ts';
+import { canWiden, ui } from './session.ts';
 import { TROOPS } from './troops.ts';
 
 type Mode = 'none' | 'pan' | 'orbit' | 'unit' | 'turn' | 'left' | 'right' | 'dot';
 const loose = (o: Partial<Orders> | undefined) => (o?.shape === 'loose' ? 2.1 : o?.shape === 'wall' ? 0.86 : 1);
-export const canWiden = (u: UnitView, shape?: string) => u.kind !== 'crew' && !u.fixed && shape !== 'square' && shape !== 'wedge';
 export class Input {
   private pts = new Map<number, Pt>(); private mode: Mode = 'none'; private from: Pt = [0, 0]; private at: Pt = [0, 0]; private moved = 0; private grab: Pt = [0, 0]; private dot = -1; private job: (() => void) | null = null; private keys = new Set<string>(); private pinch: { d: number; a: number } | null = null; private off: (() => void)[] = []; private btn = 0; private sign: UnitView | null = null;
   constructor(private s: Session, private el: HTMLCanvasElement) {

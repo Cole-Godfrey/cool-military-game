@@ -151,8 +151,9 @@ export class Session {
     this.redraw = false; this.kDrawn = this.k; const ph = ui.phase.value, m: MarkSet = { blocks: [], routes: [], rings: [], zones: [], dots: [] }, P = play(), g = P.goal; if (g.kind === 'hold' || g.kind === 'take') m.rings.push({ x: g.zone[0], z: g.zone[1], r: g.zone[2], color: '#f4d35e' });
     if (ph === 'plan') {
       m.zones.push({ rects: P.zone, color: '#ffffff' }); for (const u of ui.units.value) { if (u.waiting) continue; const on = u.mine && u.id === ui.sel.value; m.blocks.push({ x: u.x, z: u.z, yaw: u.yaw, hw: u.hw, hd: u.hd, color: u.color, strong: on, bad: on && ui.bad.value, ghost: !u.mine }); if (!u.mine) continue; const o: Partial<Orders> = this.specOf(u.id).orders ?? {}, pts = o.path ?? [], c = Math.cos(u.yaw), s = Math.sin(u.yaw), st: Pt = [u.x + (u.hd + 2.4 * this.k) * s, u.z + (u.hd + 2.4 * this.k) * c]; if (pts.length) m.routes.push({ pts: [st, ...pts], color: u.color, kind: 'solid', strong: on }); else if (o.do === 'advance' || o.do === 'charge' || o.do === 'skirmish') { const L = (o.do === 'charge' ? 20 : 13) * this.k; m.routes.push({ pts: [st, [st[0] + s * L, st[1] + c * L]], color: u.color, kind: o.do === 'skirmish' ? 'dash' : 'solid', strong: on, w: o.do === 'charge' ? 1.9 : 1.1 }); }
-        if (on && !u.fixed) { const h = this.handles(u); m.dots.push({ x: h.turn[0], z: h.turn[1], r: 1.25, color: u.color }, { x: h.left[0], z: h.left[1], r: 0.95, color: u.color }, { x: h.right[0], z: h.right[1], r: 0.95, color: u.color }); } if (on) for (const q of pts) m.dots.push({ x: q[0], z: q[1], r: 1, color: u.color }); } }
+        if (on && !u.fixed) { const h = this.handles(u); m.dots.push({ x: h.turn[0], z: h.turn[1], r: 1.05, color: u.color, turn: [s, c] }); if (canWiden(u, o.shape)) for (const p of [h.left, h.right]) m.dots.push({ x: p[0], z: p[1], r: 0.95, color: u.color, pull: [c, -s] }); } if (on) for (const q of pts) m.dots.push({ x: q[0], z: q[1], r: 1, color: u.color }); } }
     this.marks.set(m, this.k);
   }
 }
+export const canWiden = (u: UnitView, shape?: string) => u.kind !== 'crew' && !u.fixed && shape !== 'square' && shape !== 'wedge';
 export { wrap, deg };

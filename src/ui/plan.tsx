@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { canWiden } from '../game/input.ts';
-import { play, ui, type UnitView } from '../game/session.ts';
+import { canWiden, play, ui, type UnitView } from '../game/session.ts';
 import { TROOPS } from '../game/troops.ts';
 import type { Order, Orders, Shape, When } from '../sim/types.ts';
 import { session, sheet } from './app.tsx';
