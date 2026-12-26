@@ -8,14 +8,14 @@ type Box = [left: number, top: number, right: number, bottom: number];
 const wide = (u: UnitView) => (u.name.length + (u.arrive ? 9 : 0)) * 3.5 + 9; // half the width of its name
 const hits = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
-// put every sign over its unit. where two would cover each other the further one moves up, names give way first, and nothing covers the handles of the chosen unit
+// put every sign over its unit. where two would cover each other the further one moves up, names give way first, and nothing covers the handles and the route of the chosen unit
 function place(s: Session, box: HTMLElement, lift: number[]) {
   const units = ui.units.value, plan = ui.phase.value === 'plan', near = s.lineK < 1.5, taken: Box[] = [], sel = plan ? units.find(u => u.mine && u.id === ui.sel.value) : null, shown: { el: HTMLElement; u: UnitView; x: number; y: number }[] = [];
   for (let i = 0; i < box.children.length; i++) {
     const el = box.children[i] as HTMLElement, u = units[i], p = u && !u.gone && !u.waiting ? s.screen(u.x, u.z, (plan ? 3.4 : 3.2) + (u.kind === 'horse' ? 0.8 : u.kind === 'elephant' ? 1.6 : 0)) : null;
     if (!p || p[0] < -60 || p[1] < -40 || p[0] > s.size[0] + 60 || p[1] > s.size[1] + 40) { el.hidden = true; lift[i] = 0; continue; } el.hidden = false; shown.push({ el, u, x: p[0], y: p[1] });
   }
-  if (sel && !sel.fixed) { const h = s.handles(sel); for (const g of [h.turn, h.left, h.right]) { const p = s.screen(g[0], g[1], 0.3); if (p) taken.push([p[0] - 16, p[1] - 12, p[0] + 16, p[1] + 12]); } }
+  if (sel && !sel.fixed) { const h = s.handles(sel); for (const g of [h.turn, h.left, h.right, ...(s.specOf(sel.id).orders?.path ?? [])]) { const p = s.screen(g[0], g[1], 0.3); if (p) taken.push([p[0] - 16, p[1] - 12, p[0] + 16, p[1] + 12]); } }
   shown.sort((a, b) => b.y - a.y);
   for (const q of shown) {
     let up = 0; const w = q.u === sel ? wide(q.u) : 14, h = q.u === sel ? 43 : 19, at = (): Box => [q.x - w, q.y - up - h, q.x + w, q.y - up + 6]; for (let k = 0; k < 6; k++) { const t = taken.find(b => hits(at(), b)); if (!t) break; up = q.y + 7 - t[1]; } taken.push(at());
