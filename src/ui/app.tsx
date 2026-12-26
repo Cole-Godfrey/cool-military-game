@@ -1,6 +1,6 @@
 import { effect, signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { dayNo, dateOf, type Pick, pickFor, recOf } from '../game/daily.ts';
+import { dayNo, dateOf, keep, type Pick, pickFor, recOf, save } from '../game/daily.ts';
 import { Sound } from '../audio/sound.ts';
 import { Input } from '../game/input.ts';
 import { play, Session, ui } from '../game/session.ts';
@@ -21,7 +21,7 @@ function first() { const q = new URLSearchParams(location.search), b = q.get('ba
 export const today = signal(dayNo()), toToday = () => go(pickFor(today.value), today.value);
 // the page may stay open past midnight. a briefing nobody has acted on turns to the new battle, anything else waits for the player
 setInterval(() => { const n = dayNo(), old = today.value, r = route.value; if (n === old) return; today.value = n; if (r.day === old && ui.phase.value === 'brief' && !sheet.value && !recOf(old, r.pick).tries.length) toToday(); }, 1000);
-export const go = (pick: Pick, day: number | null) => { sheet.value = ''; route.value = { pick, day, n: route.value.n + 1 }; };
+export const go = (pick: Pick, day: number | null) => { sheet.value = ''; ui.phase.value = 'load'; ui.load.value = 0; route.value = { pick, day, n: route.value.n + 1 }; };
 
 export function App() {
   const r = route.value, b = ui.battle.value, color = b.sides[ui.me.value]?.color ?? '#c9372c', ph = ui.phase.value;
@@ -40,9 +40,15 @@ export function App() {
     </div>
   );
 }
+// phones take the graphics card away from tabs left in the background. load the battle again and go back to the line-up. if that doesn't last, try a simpler picture
+let lostAt = -1e9, back = false;
+function lost(e: Event) {
+  e.preventDefault(); const again = () => { const soon = performance.now() - lostAt < 15000; if (soon && save.value.quality === 0.4) { ui.phase.value = 'load'; ui.error.value = 'lost'; return; } if (soon) keep({ quality: 0.4 }); lostAt = performance.now(); back = ui.phase.value !== 'brief' && ui.phase.value !== 'load'; go(route.value.pick, route.value.day); };
+  if (document.hidden) document.addEventListener('visibilitychange', again, { once: true }); else again();
+}
 function Field() {
   const el = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { const s = new Session(el.current!), i = new Input(s, el.current!), a = new Sound(s); session.value = s; if (import.meta.env.DEV) Object.assign(window, { __s: s, __ui: ui, __play: play, __snd: a }); s.open(route.value.pick, route.value.day).then(() => { a.open(); (window as any).__ready = true; }, e => { ui.error.value = String(e?.message ?? e); console.error(e); }); const stop = effect(() => { const v = ui.sel.value; void v; s.mark(); }); return () => { stop(); i.close(); a.close(); s.close(); session.value = null; }; }, []);
+  useEffect(() => { const s = new Session(el.current!), i = new Input(s, el.current!), a = new Sound(s); session.value = s; if (import.meta.env.DEV) Object.assign(window, { __s: s, __ui: ui, __play: play, __snd: a }); s.open(route.value.pick, route.value.day).then(() => { a.open(); if (back) s.toPlan(); back = false; (window as any).__ready = true; }, e => { ui.error.value = String(e?.message ?? e); console.error(e); }); const stop = effect(() => { const v = ui.sel.value; void v; s.mark(); }); const c = el.current!; c.addEventListener('webglcontextlost', lost); return () => { c.removeEventListener('webglcontextlost', lost); stop(); i.close(); a.close(); s.close(); session.value = null; }; }, []);
   return <canvas class="field" ref={el} />;
 }
 function Loading() {
@@ -51,7 +57,7 @@ function Loading() {
       <div>
         <h1 class="title" style={{ '--len': longest(b.name) }}>{b.name}</h1>
         <p>{b.date}. {b.place}.</p>
-        {ui.error.value ? <p class="err">This battle could not be loaded. Your browser needs WebGL 2. <button type="button" class="link" onClick={() => location.reload()}>Try again</button></p> : <div class="bar" role="progressbar" aria-label="Loading" aria-valuenow={Math.round(ui.load.value * 100)}><i style={{ width: `${ui.load.value * 100}%` }} /></div>}
+        {ui.error.value ? <p class="err">{ui.error.value === 'lost' ? 'Your graphics card gave up on this battle.' : 'This battle could not be loaded. Your browser needs WebGL 2.'} <button type="button" class="link" onClick={() => location.reload()}>Try again</button></p> : <div class="bar" role="progressbar" aria-label="Loading" aria-valuenow={Math.round(ui.load.value * 100)}><i style={{ width: `${ui.load.value * 100}%` }} /></div>}
       </div>
       <p class="mark">Muster{day ? `, ${longDate(dateOf(day))}` : ''}</p>
     </div>);
