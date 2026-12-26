@@ -22,6 +22,7 @@ export interface Missile {
   ammo: number;
   moving?: boolean;     // can shoot on the move
   close?: number;       // javelins and pistols: only thrown this near
+  bite?: number;        // share of hits on a shield that go through it
 }
 export interface Troop {
   name: string;

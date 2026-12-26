@@ -70,7 +70,7 @@ export const TROOPS: Record<string, Troop> = {
   gaulnoble: foot('Gallic nobles', 'gaulnoble', { melee: w('sw', 1.45, 56, 0.28, 1.3), armour: 0.38, shield: 0.5, cover: 0.62, skill: 0.66, nerve: 72, ranks: 4, hp: 110 }),
   gaulcav: horse('Gallic cavalry', 'gaulnoble', 'h_roman', { melee: W.xyston, side: W.sabre, armour: 0.32, shield: 0.25, skill: 0.66, nerve: 70 }),
   heavycav: horse('Spanish and Gallic horse', 'gaulnoble eques', 'h_roman', { melee: W.xyston, side: W.heavysabre, armour: 0.36, shield: 0.25, skill: 0.74, nerve: 80, hp: 112 }),
-  parthbow: horse('Parthian horse archers', 'parthbow', 'h_steppe', { melee: W.sabre, shot: { ...M.horsebow, ammo: 80 }, armour: 0.04, skill: 0.74, nerve: 70, run: 10, file: 2.2, rank: 3.6, tint: BRIGHT }),
+  parthbow: horse('Parthian horse archers', 'parthbow', 'h_steppe', { melee: W.sabre, shot: { ...M.horsebow, ammo: 80, dmg: 42, pen: 0.5, bite: 0.25 }, armour: 0.04, skill: 0.62, nerve: 70, run: 10, file: 2.2, rank: 3.6, tint: BRIGHT }),
   cataphract: horse('Cataphracts', 'cataphract', 'h_lamel', { melee: { ...W.lance, reach: 3.4, dmg: 80 }, side: W.heavysabre, armour: 0.66, skill: 0.78, nerve: 84, hp: 118, run: 7.8 }),
   numidian: horse('Numidian cavalry', 'numidian', 'h_bare', { melee: W.sabre, shot: M.javelin, shield: 0.15, armour: 0.02, skill: 0.6, nerve: 58, run: 10, tint: EARTH, file: 1.9, rank: 3.4 }),
   slinger: foot('Balearic slingers', 'slinger', { melee: W.knife, shot: M.sling, skill: 0.56, nerve: 46, run: 4.5, file: 1.4, rank: 1.6, ranks: 3, tint: EARTH }),
