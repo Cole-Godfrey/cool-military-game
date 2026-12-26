@@ -11,12 +11,16 @@ export class Director {
   private r() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; }
   private heat: number[] = []; private seen = new Map<number, number>(); private cuts = 1; private away = 0;
   reset() { this.shot = null; this.last = null; this.heat = ui.units.value.map(() => 0); this.seen.clear(); this.cuts = 1; }
+  // buildings push the camera up as it comes close, so it never ends up inside one
+  roof = (x: number, z: number): number => { let top = -1e9; const H = this.s.world.height; for (const b of this.s.field.houses) { const dx = x - b.at[0], dz = z - b.at[1]; if (Math.abs(dx) + Math.abs(dz) > 40) continue; const a = ((b.rot ?? 0) * Math.PI) / 180, d = Math.hypot(Math.max(0, Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) - b.w / 2), Math.max(0, Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) - b.l / 2)); top = Math.max(top, H(b.at[0], b.at[1]) + (b.h ?? 5) + Math.min(b.w, b.l) * 0.5 + 1.2 - Math.max(0, d - 1) * 2.2); } return top; };
+  // how much further the camera has to tilt down to see over what stands in the way
+  private look4 = 0; private over(v: View): number { for (const trees of [true, false]) for (let r = 0; r < 1.2; r += 0.1) { const p = v.pitch + r; if (p > 1.4) break; if (this.clear({ ...v, pitch: p }, trees)) return r; } return 0; }
   // nothing tall between the camera and what it looks at
-  private clear(v: View): boolean {
+  private clear(v: View, trees = true): boolean {
     const f = this.s.field, H = this.s.world.height, [x, y, z, ty] = eye(v, H), n = Math.ceil(v.dist / 0.8);
     for (let i = 0; i <= n; i++) { const t = i / n, px = x + (v.x - x) * t, pz = z + (v.z - z) * t, py = y + (ty - y) * t; if (t < 0.92 && py < H(px, pz) + 0.35) return false;
-      for (const b of f.houses) { const a = ((b.rot ?? 0) * Math.PI) / 180, dx = px - b.at[0], dz = pz - b.at[1]; const m = i < 6 ? 3.5 : 1.2; if (Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < b.w / 2 + m && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < b.l / 2 + m && py < H(b.at[0], b.at[1]) + (b.h ?? 5) + b.w * 0.6 + 1) return false; } }
-    for (const q of f.trees) { const dx = v.x - x, dz = v.z - z, k = Math.max(0, Math.min(0.85, ((q.x - x) * dx + (q.z - z) * dz) / (dx * dx + dz * dz))); const d = Math.hypot(x + dx * k - q.x, z + dz * k - q.z) / q.s; if (d > 4.4) continue; const h = (y + (ty - y) * k - H(q.x, q.z)) / q.s; if (/bush|hedge|scrub/.test(q.kind) ? h < 3 && d < 2 : h > 3.2 ? h < 13 : d < 1.3) return false; } return true; // a tree is a trunk with a wide crown from about three metres up
+      for (const b of f.houses) { const a = ((b.rot ?? 0) * Math.PI) / 180, dx = px - b.at[0], dz = pz - b.at[1]; const m = i < 6 ? 3.5 : i > n - 5 ? 0.2 : 1.2; if (Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < b.w / 2 + m && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < b.l / 2 + m && py < H(b.at[0], b.at[1]) + (b.h ?? 5) + b.w * 0.6 + 1) return false; } }
+    if (trees) for (const q of f.trees) { const dx = v.x - x, dz = v.z - z, k = Math.max(0, Math.min(0.85, ((q.x - x) * dx + (q.z - z) * dz) / (dx * dx + dz * dz))); const d = Math.hypot(x + dx * k - q.x, z + dz * k - q.z) / q.s; if (d > 4.4) continue; const h = (y + (ty - y) * k - H(q.x, q.z)) / q.s; if (/bush|hedge|scrub/.test(q.kind) ? h < 3 && d < 2 : h > 3.2 ? h < 13 : d < 1.3) return false; } return true; // a tree is a trunk with a wide crown from about three metres up
   }
   // look for the spot with the most soldiers in front of it, ours close by and theirs behind them
   private base: { u: UnitView; off: number } | null = null; private wide: View | null = null; private key = ''; snap = false; // snap: the panels have just appeared, so jump
@@ -42,7 +46,7 @@ export class Director {
   }
   update(dt: number) {
     const L = ui.units.value, live = L.filter(u => !u.gone && !u.waiting), rig = this.s.rig; if (!live.length) return; const cool = Math.exp(-dt / 3); for (let i = 0; i < this.heat.length; i++) this.heat[i] *= cool;
-    if (ui.cam.value === 'follow') { const u = L.find(q => q.id === ui.sel.value) ?? live.find(q => q.mine); if (!u || u.gone) { ui.cam.value = 'free'; return; } if (this.after !== u.id) { this.after = u.id; if (rig.want.dist > 62) rig.set({ dist: 30 + u.hw * 0.9 + u.hd, pitch: 0.34 }); } rig.stiff = 3; rig.set({ x: u.x + Math.sin(u.yaw) * u.hd, z: u.z + Math.cos(u.yaw) * u.hd, lift: 0 }); return; } this.after = '';
+    if (ui.cam.value === 'follow') { const u = L.find(q => q.id === ui.sel.value) ?? live.find(q => q.mine); if (!u || u.gone) { ui.cam.value = 'free'; return; } if (this.after !== u.id) { this.after = u.id; if (rig.want.dist > 62) rig.set({ dist: 30 + u.hw * 0.9 + u.hd, pitch: 0.34 }); } rig.stiff = 3; rig.set({ x: u.x + Math.sin(u.yaw) * u.hd, z: u.z + Math.cos(u.yaw) * u.hd, lift: 0 }); if ((this.look4 -= dt) < 0) { this.look4 = 0.2; rig.raise = this.over(rig.want); } return; } this.after = '';
     const q = this.shot; if (!q || (q.t += dt) > q.for || L[q.u].gone || (q.kind !== 'high' && L[q.u].broken && q.t > 3)) { this.cut(live); return; } rig.stiff = 3; rig.set(this.frame(q, q.t / q.for));
   }
   // when it is over, come down to whoever is left standing

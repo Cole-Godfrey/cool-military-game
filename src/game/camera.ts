@@ -13,6 +13,7 @@ export function project(v: View, e: [number, number, number, number], p: [number
 }
 export class Rig {
   want: Required<View> = { x: 0, z: 0, yaw: 0, pitch: 0.5, dist: 60, lift: 0 }; now: Required<View> = { ...this.want }; stiff = 9; private gy = 0; free = 0; private shake = 0; private t = 0; private still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  raise = 0; private up = 0; roof: ((x: number, z: number) => number) | null = null; // raise: tilted down by this much more to see over something. roof: height the camera has to keep above buildings
   constructor(private cam: THREE.PerspectiveCamera, private height: (x: number, z: number) => number, private limit: number) {}
   set(v: Partial<View>, snap = false) { Object.assign(this.want, v); this.want.dist = clamp(this.want.dist, 3.5, 330); this.want.pitch = clamp(this.want.pitch, 0.03, 1.45); this.want.x = clamp(this.want.x, -this.limit, this.limit); this.want.z = clamp(this.want.z, -this.limit, this.limit); if (snap) { this.now = { ...this.want }; this.gy = this.height(this.now.x, this.now.z); } }
   // move over the ground, in screen terms
@@ -20,8 +21,8 @@ export class Rig {
   turn(dyaw: number, dpitch: number) { this.set({ yaw: this.want.yaw + dyaw, pitch: this.want.pitch + dpitch }); }
   zoom(k: number, at?: [number, number]) { const d0 = this.want.dist, d1 = clamp(d0 * k, 3.5, 330); if (at) { const q = 1 - d1 / d0; this.set({ x: this.want.x + (at[0] - this.want.x) * q, z: this.want.z + (at[1] - this.want.z) * q }); } this.set({ dist: d1 }); }
   update(dt: number, stiff = this.stiff) {
-    const k = 1 - Math.exp(-dt * stiff), n = this.now, w = this.want; n.x += (w.x - n.x) * k; n.z += (w.z - n.z) * k; n.yaw += wrap(w.yaw - n.yaw) * k; n.pitch += (w.pitch - n.pitch) * k; n.dist += (w.dist - n.dist) * k; n.lift += (w.lift - n.lift) * k;
-    const g = this.height(n.x, n.z); this.gy += (g - this.gy) * (1 - Math.exp(-dt * 5)); const c = this.cam, cp = Math.cos(n.pitch), up = 1.1 + n.lift, X = n.x - Math.sin(n.yaw) * cp * n.dist, Z = n.z - Math.cos(n.yaw) * cp * n.dist; let Y = this.gy + up + Math.sin(n.pitch) * n.dist; const floor = this.height(X, Z) + 1.15; if (Y < floor) Y = floor; c.position.set(X, Y, Z); c.lookAt(n.x, this.gy + up, n.z);
+    const k = 1 - Math.exp(-dt * stiff), n = this.now, w = this.want; n.x += (w.x - n.x) * k; n.z += (w.z - n.z) * k; n.yaw += wrap(w.yaw - n.yaw) * k; n.pitch += (w.pitch - n.pitch) * k; n.dist += (w.dist - n.dist) * k; n.lift += (w.lift - n.lift) * k; this.up += (this.raise - this.up) * (1 - Math.exp(-dt * (this.raise > this.up ? 4 : 1.3)));
+    const g = this.height(n.x, n.z); this.gy += (g - this.gy) * (1 - Math.exp(-dt * 5)); const c = this.cam, tilt = Math.min(1.45, n.pitch + this.up), cp = Math.cos(tilt), up = 1.1 + n.lift, X = n.x - Math.sin(n.yaw) * cp * n.dist, Z = n.z - Math.cos(n.yaw) * cp * n.dist; let Y = this.gy + up + Math.sin(tilt) * n.dist; const floor = Math.max(this.height(X, Z) + 1.15, this.roof?.(X, Z) ?? -1e9); if (Y < floor) Y = floor; c.position.set(X, Y, Z); c.lookAt(n.x, this.gy + up, n.z);
     if (this.shake > 0.0002) { this.t += dt; const a = this.shake, t = this.t; c.rotateX(Math.sin(t * 61) * a); c.rotateY(Math.sin(t * 47 + 1) * a * 0.6); c.rotateZ(Math.sin(t * 39 + 2) * a * 0.5); this.shake *= Math.exp(-dt * 6.5); }
   }
   // the ground jumps a little when something blows up nearby
